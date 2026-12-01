@@ -231,7 +231,7 @@ function renderLeads(){
     document.getElementById('re').onclick = loadLeads;
   const rows = visibleLeads(), count = t => rows.filter(l => l.Type === t).length;
   shell(`<div class="stats"><div class="stat"><b>${rows.length}</b><span>Leads shown</span></div>
-      <div class="stat"><b>${count('Booking')}</b><span>Bookings</span></div><div class="stat"><b>${count('Call back')}</b><span>Call backs</span></div><div class="stat"><b>${count('Lead')}</b><span>Reached checkout</span></div></div>
+      <div class="stat"><b>${count('Booking')}</b><span>Bookings</span></div><div class="stat"><b>${count('Call back')}</b><span>Call backs</span></div><div class="stat"><b>${count('Lead')}</b><span>Reached checkout</span></div><div class="stat"><b>${count('Number only')}</b><span>Number only</span></div></div>
     <div class="filters">
       <div><label>Search</label><input type="search" id="fq" value="${esc(filt.q)}" placeholder="Name, business, phone"></div>
       <div><label>Type</label><select id="ft">${opt(uniq('Type'), filt.type)}</select></div>

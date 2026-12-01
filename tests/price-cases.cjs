@@ -113,19 +113,17 @@ console.log('\n--- Safety rules');
   check('show_price_as is Fixed (label "Price")', w.eval('priceLabel')(), 'Price');
 }
 
-console.log('\n--- Launch offer: list price 30% up, 30% off the first two bookings');
+console.log('\n--- Launch offer: normal price, 25% off the first booking');
 {
   const t = loadApp(true);
   const svc = t.byId('toilet_cleaning'), st = svc.init();
   CASES[0][3](st);
   const quote = () => t.w.eval('quoteFor')(svc, st, svc.calc(st));
-  check('1st booking: list 312, pays 218', `${quote().list}/${quote().pay}/${quote().off}`, '312/218/true');
-  t.w.eval("bookings.push({status:'ok'})");
-  check('2nd booking still gets the offer', quote().pay, 218);
+  check('1st booking: price 240, pays 180', `${quote().list}/${quote().pay}/${quote().off}`, '240/180/true');
   t.w.eval("bookings.push({status:'care'})");
-  check('A call back does not use up the offer', quote().pay, 218);
+  check('A call back does not use up the offer', quote().pay, 180);
   t.w.eval("bookings.push({status:'ok'})");
-  check('3rd booking pays the list price', `${quote().pay}/${quote().off}`, '312/false');
+  check('2nd booking pays the normal price', `${quote().pay}/${quote().off}`, '240/false');
 }
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');

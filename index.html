@@ -148,6 +148,26 @@ footer{margin-top:64px;background:#F5F6F8}
 .offer30{display:flex;flex-direction:column;gap:2px;background:var(--hi);border-radius:14px;padding:12px 16px}
 .offer30 b{font-family:var(--display);font-size:17px}
 .offer30 span{font-size:13.5px;color:var(--body)}
+.wasave{display:flex;align-items:center;gap:12px;border:1px solid #B7E0C8;border-radius:14px;padding:10px 12px 10px 16px;font-size:13.5px;line-height:1.4}
+.wasave span{flex:1 1 auto}
+.wasave b{flex:none;background:#0B7A43;color:#FFFFFF;border-radius:999px;padding:8px 16px}
+.cbcard{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;background:var(--tint);border-radius:16px;padding:24px}
+.cbt{flex:1 1 300px;min-width:0}
+.cbt h2{font-size:22px;font-weight:800}
+.cbt p{color:var(--body);margin-top:4px}
+.cbrow{flex:1 1 300px;display:flex;gap:8px;min-width:0}
+.cbrow input{flex:1 1 auto;min-width:0;height:48px;border:1px solid var(--line2);border-radius:12px;padding:0 14px;font:500 16px var(--font);color:var(--fg);background:#FFFFFF}
+.cbrow .btn{flex:none}
+.cbnote{flex-basis:100%;font-weight:600;font-size:14px}
+.cbnote:empty{display:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.exit{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(14,27,51,.45)}
+.exitbox{background:#FFFFFF;border-radius:22px 22px 0 0;padding:22px 20px calc(16px + env(safe-area-inset-bottom,0px));width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px}
+.exitbox b{font-family:var(--display);font-size:19px}
+.exitbox p{color:var(--muted)}
+.exitbox a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:#0B7A43;color:#FFFFFF;font-weight:700}
+.exitbox button{background:none;border:0;min-height:40px;font:600 14px var(--font);color:var(--muted);cursor:pointer}
+@media (min-width:761px){ .exit{align-items:center} .exitbox{border-radius:20px} }
 .wafab{position:fixed;right:16px;bottom:20px;z-index:25;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px;border-radius:999px;background:#0B7A43;color:#FFFFFF;font-weight:700;font-size:14px;box-shadow:0 8px 22px rgba(14,27,51,.28)}
 
 /* tablet */
@@ -258,7 +278,8 @@ footer{margin-top:64px;background:#F5F6F8}
         <h1>Reliable help for your business, fast</h1>
         <p class="lead">Day-to-day business services for restaurants and retail, by trained staff. Book instantly.</p>
       </div>
-      <a class="offer30" href="/app" data-app><b>30% off your first 2 bookings</b><span>Pay only after the service is completed.</span></a>
+      <a class="offer30" href="/app" data-app><b>25% off your first booking</b><span>Pay only after the service is completed.</span></a>
+      <a class="wasave" data-wa="website_top" target="_blank" rel="noopener" href="https://wa.me/918610852323?text=Hi%20Shyft%20On%2C%20I%20am%20saving%20your%20number%20for%20when%20I%20need%20a%20fixer%20at%20short%20notice."><span>Save our WhatsApp for when you need a fixer at short notice.</span><b>Save</b></a>
       <div class="picker">
         <h2>What are you looking for?</h2>
         <div class="pgrid" id="pgrid"></div>
@@ -271,7 +292,7 @@ footer{margin-top:64px;background:#F5F6F8}
     </div>
     <div class="hero-r" aria-hidden="true">
       <div class="tx"><span class="eb">Short-staffed today?</span><b>Pick a service, choose a time. A fixer comes to you.</b></div>
-      <div class="phone"><img src="/assets/app-home.jpg?v=4" alt="" width="621" height="1300" loading="lazy" decoding="async"></div>
+      <div class="phone"><img src="/assets/app-home.jpg?v=5" alt="" width="621" height="1300" loading="lazy" decoding="async"></div>
     </div>
   </section>
 
@@ -298,6 +319,16 @@ footer{margin-top:64px;background:#F5F6F8}
     <div class="rows" id="shop"></div>
   </section>
 
+  <section class="blk" aria-labelledby="cbh">
+    <form class="cbcard" id="cbform" novalidate>
+      <div class="cbt"><h2 id="cbh">Get a call back when you need staff</h2><p>Just your number. No code to enter. We only contact you about staffing.</p></div>
+      <div class="cbrow ph-no-capture"><input id="cbphone" type="tel" inputmode="tel" autocomplete="tel" aria-label="Mobile number" placeholder="10-digit mobile number">
+        <button class="btn" type="submit">Call me</button></div>
+      <input class="hp" id="cbweb" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="cbnote" id="cbnote" aria-live="polite"></p>
+    </form>
+  </section>
+
   <section class="blk" aria-labelledby="costh">
     <div class="cost">
       <div class="ct">
@@ -307,8 +338,8 @@ footer{margin-top:64px;background:#F5F6F8}
       </div>
       <div class="bars">
         <div class="bar"><div class="bl"><span>Permanent staff</span><b>₹18,000 / month</b></div><div class="tr"><i style="width:100%;background:#3A4A66"></i></div></div>
-        <div class="bar"><div class="bl"><span>Fixer for 12 busy days</span><b>₹10,920 / month</b></div><div class="tr"><i style="width:61%;background:var(--blue)"></i></div></div>
-        <div class="save"><b>₹7,080</b><span>saved every month</span></div>
+        <div class="bar"><div class="bl"><span>Fixer for 12 busy days</span><b>₹8,400 / month</b></div><div class="tr"><i style="width:47%;background:var(--blue)"></i></div></div>
+        <div class="save"><b>₹9,600</b><span>saved every month</span></div>
       </div>
     </div>
   </section>
@@ -487,18 +518,79 @@ footer{margin-top:64px;background:#F5F6F8}
         session_recording: {maskAllInputs: true}});
     } catch (e) {}
     send('site_viewed');
+    window.addEventListener('load', function () { send('site_loaded', {load_seconds: Math.round(performance.now() / 100) / 10}); });
   }
+  var SHEET_URL = 'https://script.google.com/macros/s/AKfycbzDBtH3CnTf57cXnbbITxyAMEAw7UQh9GKj7hoKkjprE1-xxX77Q2OQU552JgY7Vfju/exec';
+  var WA = 'https://wa.me/918610852323?text=' + encodeURIComponent('Hi Shyft On, I am saving your number for when I need a fixer at short notice.');
+  function contact() { try { localStorage.setItem('instaff.reach', '1'); } catch (e) {} if (!internal && window.fbq) fbq('track', 'Contact'); }
+  var leaving = false;   // they tapped through to the app
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a');
     if (!a) return;
-    if (a.id === 'wafab') {
-      send('whatsapp_clicked', {source: 'website'});
-      if (!internal && window.fbq) fbq('track', 'Contact');
-    } else if (a.getAttribute('href') && a.getAttribute('href').indexOf('/app') === 0) {
-      var s = (a.getAttribute('href').match(/[?&]s=([a-z_]+)/) || [])[1] || '';
-      send('site_app_clicked', {service_id: s});
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('https://wa.me/') === 0) {
+      send('whatsapp_clicked', {source: a.dataset.wa || 'website_float'});
+      contact();
+    } else if (href.indexOf('/app') === 0) {
+      leaving = true;
+      send('site_app_clicked', {service_id: (href.match(/[?&]s=([a-z_]+)/) || [])[1] || ''});
     }
   });
+
+  // Number only, no code: a "Number only" row in the Sheet.
+  var form = document.getElementById('cbform');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var note = document.getElementById('cbnote'), btn = form.querySelector('button');
+    var d = document.getElementById('cbphone').value.replace(/\D/g, '');
+    if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+    if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+    if (!/^[6-9]\d{9}$/.test(d)) { note.textContent = 'Enter a 10-digit mobile number.'; return; }
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = 'Sending...';
+    fetch(SHEET_URL, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({
+      source: 'instaff-prototype', website: document.getElementById('cbweb').value, ref: 'CB' + Math.floor(100000 + Math.random() * 899999),
+      type: 'Number only', service: 'Call back when staff is needed', name: 'Not given', business: '', phone: '+91' + d, area: '',
+      details: 'Left a number on the website', utm_source: internal ? 'internal' : utm.utm_source, utm_medium: utm.utm_medium,
+      utm_campaign: utm.utm_campaign, utm_content: utm.utm_content})})
+      .then(function () {
+        form.querySelector('.cbrow').hidden = true;
+        note.textContent = 'Thanks. We will call you on +91 ' + d + '.';
+        send('number_lead_submitted', {source: 'website'}); contact();
+      })
+      .catch(function () { btn.disabled = false; btn.textContent = 'Call me'; note.textContent = 'That did not go through. Try again.'; });
+  });
+
+  // Exit card, once per visit: after they have looked around (scrolled past the first screen or opened the
+  // search), shown when they come back after switching away, sit idle, or move the mouse off the top.
+  var looked = false, hiddenAt = 0, idle = null;
+  function showExit(trigger) {
+    if (!looked || leaving || document.getElementById('exitcard')) return;
+    try { if (localStorage.getItem('instaff.reach') === '1' || sessionStorage.getItem('instaff.exit')) return; sessionStorage.setItem('instaff.exit', '1'); } catch (e) {}
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    var el = document.createElement('div');
+    el.className = 'exit'; el.id = 'exitcard';
+    el.innerHTML = '<div class="exitbox" role="dialog" aria-modal="true" aria-label="Save our WhatsApp"><b>Not booking today?</b>' +
+      '<p>Save our WhatsApp for when you need a fixer at short notice, like when someone does not turn up.</p>' +
+      '<a data-wa="website_exit" target="_blank" rel="noopener" href="' + WA + '">Save on WhatsApp</a><button type="button">Not now</button></div>';
+    document.body.appendChild(el);
+    send('exit_card_shown', {trigger: trigger, source: 'website'});
+    el.addEventListener('click', function (e) {
+      if (e.target === el || e.target.tagName === 'BUTTON') { send('exit_card_dismissed', {source: 'website'}); el.remove(); }
+      else if (e.target.tagName === 'A') setTimeout(function () { el.remove(); }, 0);
+    });
+  }
+  function arm() { clearTimeout(idle); idle = setTimeout(function () { showExit('idle'); }, 30000); }
+  window.addEventListener('scroll', function () { if (window.scrollY > 500) looked = true; arm(); }, {passive: true});
+  ['pointerdown', 'keydown', 'touchmove'].forEach(function (t) { document.addEventListener(t, arm, {passive: true}); });
+  document.getElementById('q').addEventListener('focus', function () { looked = true; });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt >= 5000) showExit('returned');
+  });
+  document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && e.clientY <= 0) showExit('mouse_leave'); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) leaving = false; });
+  arm();
 })();
 </script>
 </body>
