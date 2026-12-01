@@ -9,7 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23EEEEEE'/><rect x='34' y='34' width='32' height='32' rx='8' fill='%232373F4' transform='rotate(45 50 50)'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="preconnect" href="https://vmsvcbyxthsjnujyigly.supabase.co" crossorigin>
 <style>
 :root{
   /* Shyft On palette: light grey page, white cards, blue actions, cyan and yellow highlights */
@@ -97,6 +98,13 @@ button{font-family:inherit;cursor:pointer}
 .hbtitle{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
 .hbsub{font-size:12.5px;line-height:1.45;color:#EAF1FE}
 .hbtags{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.wafab{position:absolute;right:max(12px,calc((100% - var(--colw,480px))/2));z-index:40;display:flex;align-items:center;gap:7px;height:44px;padding:0 15px;border-radius:999px;background:#0B7A43;color:#FFFFFF;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 6px 18px rgba(14,27,51,.28)}
+.screen::after{content:"";display:block;flex:0 0 40px}
+.offtag{font-style:normal;font-size:10.5px;font-weight:800;background:var(--hi);color:var(--text);border-radius:999px;padding:2px 8px;margin-left:4px}
+.estv s{font-size:.68em;color:var(--muted);font-weight:600;margin-right:7px}
+.offnote{display:block;margin-top:2px;font-size:11px;font-weight:600;color:var(--muted)}
+.moreloc{display:flex;flex-direction:column;gap:8px;background:var(--white);border:1px solid var(--card-border);border-radius:14px;padding:14px;font-size:13px;color:var(--muted)}
+.moreloc b{color:var(--text);font-size:14px}
 .payafter{display:flex;align-items:center;gap:12px;background:var(--tint);border:1px solid var(--tint-border);border-radius:14px;padding:11px 14px;color:var(--dark);flex:0 0 auto}
 .payafter svg{flex:0 0 auto}
 .payafter span{display:flex;flex-direction:column;font-size:12.5px;line-height:1.35;color:var(--muted)}
@@ -483,8 +491,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 </head>
 <body>
 <div id="app">
-  <div class="topbar" id="topbar"></div>
-  <div class="screen" id="screen"></div>
+  <div class="topbar" id="topbar"><div class="tbrow home"><div class="brand"><span class="brandmark"></span>Shyft On</div></div></div>
+  <div class="screen" id="screen"><div class="hb2d"><div class="hbtext"><div class="hbtitle">Trained fixers for your business</div><div class="hbsub">Loading services...</div></div></div></div>
   <div id="footer"></div>
 </div>
 
@@ -598,7 +606,9 @@ function pixel(event, props){
     name = 'InitiateCheckout';
     if (p.price_rs) data = Object.assign({value:Number(p.price_rs), currency:'INR'}, sid);
   }
-  else if (event === 'lead_sent' && p.success) name = p.care ? 'Contact' : 'Lead';
+  else if (event === 'lead_captured') name = 'Lead';
+  else if (event === 'lead_sent' && p.success) name = p.care ? 'Contact' : 'Schedule';
+  else if (event === 'whatsapp_clicked') name = 'Contact';
   if (!name) return;
   try { fbq('track', name, data); } catch(e){}
 }
@@ -1847,6 +1857,17 @@ function priceFor(s, st, r){
   }
 }
 const inr = n => '\u20B9' + Number(n).toLocaleString('en-IN');
+// Launch offer. priceFor() is the price from app/prices.js; the list price is that plus PRICE_MARKUP, and a customer's
+// first INTRO_BOOKINGS bookings get INTRO_OFF off the list price. From the next booking the list price is charged.
+// The app counts the bookings made on this phone; the team checks the mobile number in the Sheet.
+const PRICE_MARKUP = 1.3, INTRO_OFF = 0.3, INTRO_BOOKINGS = 2;
+const offerNumber = () => bookings.filter(b => b.status === 'ok').length + 1;   // which booking this would be
+function quoteFor(s, st, r){
+  const base = priceFor(s, st, r);
+  if (base === null) return null;
+  const list = Math.round(base * PRICE_MARKUP), off = offerNumber() <= INTRO_BOOKINGS;
+  return {list, pay: off ? Math.round(list * (1 - INTRO_OFF)) : list, off};
+}
 const priceLabel = () => { const m = String(pSet('', 'show_price_as')).toLowerCase(); return m && m !== 'fixed' ? 'Estimated price' : 'Price'; };   // Fixed or blank: "Price"
 // A service with setting.live = N is hidden from the home page. Y or blank shows it.
 const serviceLive = id => String(pSet(id, 'live')).toUpperCase() !== 'N';
@@ -1914,8 +1935,13 @@ function result(){ return svc ? svc.calc(st) : null; }
 let CONTENT = {};
 try { CONTENT = JSON.parse(localStorage.getItem('instaff.content') || '{}') || {}; } catch(e){ CONTENT = {}; }
 const IMG_BASE = SUPABASE_URL + '/storage/v1/object/public/service-images/';
+// Small copies (360px) of the photos uploaded so far, served with the site. A new admin upload is not in the
+// list and loads from Supabase, already shrunk by the admin.
+const THUMBS = new Set(['busser_table_support-1794484342377','garbage_waste-1794484566867','guest_assistance_server-1794484282301','kitchen_equipment_cleaning-1794484268761','kst_dishwashing-1794482289644','loading_unloading-1794484802144','opening_closing-1794484136539','packing_tagging_scanning-1794484427349','pos_support-1794484303998','service_time_cleaning-1794481766768','stock_counting-1794484354914','store_cleaning-1794484259930','toilet_cleaning-1794484055289']);
+const smallImg = u => { const n = u.slice(IMG_BASE.length).replace('/tile_image-', '-').replace(/\.webp$/, ''); return THUMBS.has(n) ? '/assets/thumbs/' + n + '.jpg' : u; };
 function safeImg(u){
-  return (SUPABASE_URL && typeof u === 'string' && u.indexOf(IMG_BASE) === 0 && !/["'<>\s]/.test(u)) ? u : '';
+  if (!(SUPABASE_URL && typeof u === 'string' && u.indexOf(IMG_BASE) === 0 && !/["'<>\s]/.test(u))) return '';
+  return smallImg(u);
 }
 function txt(v){ return typeof v === 'string' ? v.trim() : ''; }
 function svcContent(id){ return (CONTENT.services && CONTENT.services[id]) || {}; }
@@ -1954,6 +1980,23 @@ async function loadContent(){
 const $top = document.getElementById('topbar');
 const $screen = document.getElementById('screen');
 const $footer = document.getElementById('footer');
+// "Chat on WhatsApp", floating above the bottom bar, with the open service already typed into the message.
+const $fab = (() => {
+  if (!WHATSAPP_NUMBER || DEMO) return null;
+  const a = document.createElement('a');
+  a.className = 'wafab'; a.id = 'wafab'; a.target = '_blank'; a.rel = 'noopener';
+  a.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c.3 2.6 2.9 5.2 5.5 5.5"/></svg><span>Chat on WhatsApp</span>';
+  a.onclick = () => track('whatsapp_clicked', {source:'float', screen:view, service_id: svc ? svc.id : ''});
+  $screen.parentElement.appendChild(a);
+  return a;
+})();
+function placeFab(){
+  if (!$fab) return;
+  $fab.hidden = view === 'done';   // the confirmation has its own WhatsApp button
+  const msg = svc ? 'Hi Shyft On, I am interested in ' + svc.name + '. Please share the details.' : 'Hi Shyft On, I want to book a fixer for my business.';
+  $fab.href = 'https://wa.me/' + WHATSAPP_NUMBER.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
+  $fab.style.bottom = ($footer.offsetHeight + 12) + 'px';
+}
 
 // Redrawing the same screen keeps its scroll position; only a new screen starts at the top.
 let lastScreenKey = '';
@@ -1963,6 +2006,7 @@ function render(){
   $screen.parentElement.dataset.view = view;   // lets the stylesheet pick a column width per screen
   const top = k === lastScreenKey ? $screen.scrollTop : 0;
   renderView();
+  placeFab();
   $screen.scrollTop = top;
   lastScreenKey = k;
   // Screen events fire once per screen, not on every redraw of the same screen.
@@ -1977,16 +2021,16 @@ function trackScreen(){
   if (view === 'care')
     return track('care_shown', {service_id:svc.id, reason:careReasonOf(r)});
   if (view === 'review' && r && !r.care){
-    const p = priceFor(svc, st, r);
+    const q = quoteFor(svc, st, r);
     return track('review_viewed', {service_id:svc.id,
       workload_minutes: r.workload,
       professionals: r.blocks ? r.people : r.pros,
       time_on_site_minutes: r.blocks ? r.per*60 : r.onsite,
-      price_shown: p !== null, price_rs: p});
+      price_shown: q !== null, price_rs: q && q.pay, list_price_rs: q && q.list, intro_offer: !!(q && q.off)});
   }
   if (view === 'details' && leadMode !== 'care' && r && !r.care){
-    const p = priceFor(svc, st, r);
-    return track('checkout_viewed', {service_id:svc.id, price_shown: p !== null, price_rs: p});
+    const q = quoteFor(svc, st, r);
+    return track('checkout_viewed', {service_id:svc.id, price_shown: q !== null, price_rs: q && q.pay, list_price_rs: q && q.list, intro_offer: !!(q && q.off)});
   }
 }
 function openService(t, facility){
@@ -2131,7 +2175,7 @@ function renderHome(){
       </div>
       ${hbImg ? `<img src="${hbImg}" alt="">` : ''}
     </div>
-    <div class="payafter">${ICO_PAY}<span><b>Pay after the service is completed</b>Nothing to pay when you book.</span></div>
+    <div class="payafter">${ICO_PAY}<span><b>${INTRO_OFF*100}% off your first ${INTRO_BOOKINGS} bookings</b>Pay only after the service is completed.</span></div>
     <h1 class="bizq">What type of business are you?</h1>
     <div class="bizpick" role="tablist" aria-label="Type of business">
       ${FACILITIES.map(x => `<button class="biz" role="tab" data-filter="${x.id}" aria-selected="${x.id === f.id}">${x.icon}<span>${x.name}</span></button>`).join('')}
@@ -2195,7 +2239,6 @@ async function reverseGeocode(lat, lng){
   } catch(e){ return null; }
 }
 let locAccuracy = 0;
-let autoTried = false;   // the phone is asked for its location once, when the customer first reaches checkout
 // The location in the home header opens this screen. It reuses the checkout's address search and
 // "Use my current location". Back leaves the saved location as it was.
 let locPrev = null;
@@ -2226,28 +2269,13 @@ function renderLocation(){
     view = back; render();
   };
 }
-async function sendLocationLead(){
+async function sendLocationLead(ref, details){
   if (!verifiedPhone && !normPhone(lead.phone)) return;   // a browsing visitor has no number yet; the booking carries the pin
-  sendLead({source:'instaff-prototype', website:'', ref:'LC' + Math.floor(100000 + Math.random()*899999), type:'Location',
-    service:'', facility:'', name:lead.name.trim(), business:'', phone:'+91' + normPhone(lead.phone || verifiedPhone),
+  return sendLead({source:'instaff-prototype', website:'', ref: ref || 'LC' + Math.floor(100000 + Math.random()*899999), type:'Location',
+    service:'', facility:'', details: details || '', name:lead.name.trim(), business:lead.business.trim(), phone:'+91' + normPhone(lead.phone || verifiedPhone),
     area:lead.area.trim(), address:lead.address.trim(), lat:lead.lat, lng:lead.lng, id_token:await authToken(),
     utm_source: INTERNAL ? 'internal' : UTM.utm_source, utm_medium:UTM.utm_medium, utm_campaign:UTM.utm_campaign, utm_content:UTM.utm_content});
 }
-function autoLocate(){
-  if (DEMO || !navigator.geolocation) return;
-  navigator.geolocation.getCurrentPosition(async p => {
-    lead.lat = p.coords.latitude.toFixed(6); lead.lng = p.coords.longitude.toFixed(6); lead.pinSrc = 'gps';
-    locAccuracy = Math.round(p.coords.accuracy);
-    const g = await reverseGeocode(lead.lat, lead.lng);
-    if (g){ lead.address = g.text; if (!lead.area.trim() && g.area) lead.area = g.area; }
-    saveLead(); track('location_captured', {method:'auto'});
-    if (view === 'home') render();   // show the area in the header
-    else if (view === 'details' && su.step !== 'code') render();   // the checkout offers the found address to confirm
-    // It also goes to the Sheet, so a customer who signs in but never books still leaves a pin.
-    sendLocationLead();
-  }, () => track('location_denied'), {enableHighAccuracy:false, timeout:12000, maximumAge:300000});
-}
-
 async function sendOtp(goId){
   const go = document.getElementById(goId);
   if (!normPhone(lead.phone) || go.dataset.busy) return;
@@ -2388,10 +2416,12 @@ function approxText(r){
 function estimateLine(r){
   if (!r) return '';
   if (r.care) return `<div class="estimate care">${I.clock}<span>Needs a call</span></div>`;
-  const p = svc ? priceFor(svc, st, r) : null;
-  return p === null
-    ? `<div class="estimate"><span class="estk">Price</span><span class="estv tbcv">Confirmed on call</span></div>`
-    : `<div class="estimate"><span class="estk">${priceLabel()}</span><span class="estv">${inr(p)}</span></div>`;
+  const q = svc ? quoteFor(svc, st, r) : null;
+  if (q === null) return `<div class="estimate"><span class="estk">Price</span><span class="estv tbcv">Confirmed on call</span></div>`;
+  return q.off
+    ? `<div class="estimate"><span class="estk">${priceLabel()} <em class="offtag">${INTRO_OFF*100}% off</em></span><span class="estv"><s aria-label="List price ${inr(q.list)}">${inr(q.list)}</s>${inr(q.pay)}</span>
+        <small class="offnote">On your first ${INTRO_BOOKINGS} bookings, checked by mobile number.</small></div>`
+    : `<div class="estimate"><span class="estk">${priceLabel()}</span><span class="estv">${inr(q.list)}</span></div>`;
 }
 
 /* ---------- profile ---------- */
@@ -2533,7 +2563,7 @@ function renderSlot(r){
         `<button class="slot" data-v="${t}" aria-pressed="${slot.time===t}">${fmt12(t)}</button>`).join('') + `</div>`);
   bindInputs();
   footerBar(`<button class="btn" id="next" ${slot.time?'':'disabled'}>Continue</button>`);
-  document.getElementById('next').onclick = () => { leadMode = 'booking'; leadError = ''; su.step = 'form'; su.error = ''; locConfirmed = false; view = 'details'; render(); };
+  document.getElementById('next').onclick = () => { leadMode = 'booking'; leadError = ''; su.step = 'form'; su.error = ''; newCheckout(); view = 'details'; render(); };
 }
 
 /* ---------- customer details (smoke test lead capture) ---------- */
@@ -2550,7 +2580,20 @@ function leadValid(){
 // The location found at sign-in, or saved from a past visit, only counts once the customer confirms it at checkout.
 let locConfirmed = false;
 function addressOk(){ return locConfirmed && (lead.address.trim().length > 5 || !!lead.lat); }
-function detailsOk(care){ return leadValid() && addressOk(); }   // name, verified phone and a location, for bookings and call backs
+function detailsOk(care){ return leadValid() && lead.business.trim().length > 1; }   // name, number and outlet; location is optional
+let checkoutRef = '', capturedKey = '';
+const newCheckout = () => { checkoutRef = 'IN' + Math.floor(100000 + Math.random()*899999); };
+// Saves the customer's contact details as soon as they tap the checkout button, before the code and the booking,
+// so someone who stops there can still be called. A "Lead" row with no later Booking row under the same Ref needs follow up.
+function captureLead(r){
+  const p = buildLead(r, checkoutRef);
+  const key = [p.ref, p.phone, p.name, p.business].join('|');
+  if (key === capturedKey) return;
+  capturedKey = key; saveLead();
+  const price = p.price_rs === '' ? '' : 'Price seen: Rs ' + p.price_rs;
+  sendLead(Object.assign({}, p, {type:'Lead', details:['Reached checkout' + (leadMode === 'care' ? ' (call back)' : ''), price, p.details].filter(Boolean).join(' | '), terms_accepted:false}));
+  track('lead_captured', {service_id:svc.id, care: leadMode === 'care'});
+}
 function isoDate(d){
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
@@ -2569,6 +2612,7 @@ function buildLead(r, ref){
   // A call back can come from tapping "More than 4", so the on-screen answers may not be what
   // the customer wants. Send only the reason; the team gets the details on the call.
   const lines = care ? [] : reviewLines(r);
+  const q = care ? null : quoteFor(svc, st, r);
   return {
     source:'instaff-prototype', website:lead.website, ref,
     type: care ? 'Call back' : 'Booking',
@@ -2578,13 +2622,14 @@ function buildLead(r, ref){
     time: care ? '' : slot.time,
     team: care ? '' : teamText(r),
     onsite: care ? '' : (r.blocks ? hhmm(r.per*60) + ' each' : hhmm(r.onsite)),
-    details: (care ? ['Reason: ' + careReasonOf(r)] : []).concat(lines).join(' | '),
+    details: (care ? ['Reason: ' + careReasonOf(r)] : []).concat(lines,
+      !care && q && q.off ? ['Offer: ' + (INTRO_OFF*100) + '% off, list price Rs ' + q.list + ', booking ' + offerNumber() + ' of ' + INTRO_BOOKINGS + ' (check the number)'] : []).join(' | '),
     note: st.note || '',
     name: lead.name.trim(), business: lead.business.trim(),
     phone: '+91' + normPhone(lead.phone), area: lead.area.trim(),
     address: lead.address.trim(), lat: lead.lat, lng: lead.lng,
     terms_accepted: !care && !!termsAccepted[svc.id],
-    price_shown: !care && priceFor(svc, st, r) !== null, price_rs: care ? '' : (priceFor(svc, st, r) === null ? '' : priceFor(svc, st, r)),
+    price_shown: !care && !!q, price_rs: !care && q ? q.pay : '',
     utm_source: INTERNAL ? 'internal' : UTM.utm_source, utm_medium: UTM.utm_medium, utm_campaign: UTM.utm_campaign, utm_content: UTM.utm_content
   };
 }
@@ -2643,6 +2688,7 @@ function addressBlock(){
       </div>
       <div class="sugg ph-no-capture" id="sugg"></div>
       <button class="locbtn" id="locbtn" type="button">${ICO_AIM}<span>Use my current location</span></button>
+      <div class="qhelp">So we send someone from your nearest area.</div>
       </div>
       <div class="pinned ph-no-capture" id="pinned" ${lead.lat ? '' : 'hidden'}><span class="tk">${ICO_TICK}</span><div><b>Location confirmed</b><span id="pinnote"></span></div></div>
       <div class="aerr ph-no-capture" id="locnote"></div>
@@ -2752,7 +2798,7 @@ function renderDetails(r){
   const ds = days(), d = ds[slot.day];
   // A new customer proves their phone here, after they have seen the price: send a code, then the booking goes.
   const needOtp = OTP_ON && !verifiedPhone && !DEMO, codeStep = needOtp && su.step === 'code';
-  if (!autoTried && !lead.lat && !lead.address.trim()){ autoTried = true; autoLocate(); }
+  if (!checkoutRef) newCheckout();
   const field = (key, label, ph, type, req, help) => `<div class="q">
       <div class="qlabel">${label}${req ? '' : '<span class="opt">optional</span>'}</div>
       ${help ? `<div class="qhelp">${help}</div>` : ''}
@@ -2764,13 +2810,14 @@ function renderDetails(r){
       ? `<div class="warnnote"><strong>${esc(careReasonOf(r))}.</strong> Leave your details and our team will call you to plan the fixers, the time and the price.</div>`
       : big(`${slot.day===0?'Today':d.name} ${d.num} ${d.mon} · ${fmt12(slot.time)}`, approxText(r)))
     + field('name', 'Your name', 'Full name', 'text', true)
-    + field('phone', 'Phone number', '10-digit mobile number', 'tel', true,
-        needOtp ? "We'll send a one-time code to this number. Our team also calls it to confirm." : "We'll use this number to confirm your booking.")
+    + field('phone', 'WhatsApp number', '10-digit mobile number', 'tel', true,
+        needOtp ? "We'll send a one-time code to this number. Our team may WhatsApp or call you about this booking." : "Our team may WhatsApp or call you about this booking.")
     + (codeStep ? `<div class="q"><div class="qlabel">6-digit code</div>
         <div class="qhelp">Sent to +91 ${esc(lead.phone)}.</div>
         <input class="tinput big" id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
         <button class="btn ghost" id="changenum" type="button">Use a different number</button></div>` : '')
-    + addressBlock()
+    + field('business', 'Outlet name', 'Shop, restaurant or company name', 'text', true)
+    + field('area', 'Area or pincode', 'Example: Koramangala or 560034', 'text', false, "So we send someone from your nearest area.")
     + (needOtp ? `<div class="tcnote">By continuing you agree to our <a class="tclink" href="/terms/" target="_blank" rel="noopener">Terms &amp; conditions</a>.</div>` : '')
     + `<input class="hp" data-lead="website" tabindex="-1" autocomplete="off" aria-hidden="true">`
     + (leadError ? `<div class="warnnote">${leadError}</div>` : '')
@@ -2793,10 +2840,9 @@ function renderDetails(r){
     document.getElementById('otp').oninput = () => { btn.disabled = !canGo(); };
     document.getElementById('changenum').onclick = () => { su = {step:'form', error:'', confirm:null, verifier:null}; render(); };
   }
-  bindAddress(() => { btn.disabled = !canGo(); });
   const doSubmit = async () => {
     btn.dataset.busy = '1'; btn.disabled = true; btn.textContent = 'Sending…';
-    const ref = 'IN' + Math.floor(100000 + Math.random()*899999);
+    const ref = checkoutRef;
     const payload = buildLead(r, ref);
     payload.id_token = await authToken();
     track('details_submitted', {service_id:svc.id});
@@ -2819,10 +2865,11 @@ function renderDetails(r){
            payload.address ? 'Address: ' + payload.address : '',
            payload.lat ? `Map: https://www.google.com/maps?q=${payload.lat},${payload.lng}` : ''].filter(Boolean).join('\n')
     });
-    saveBookings(); view = 'done'; render();
+    checkoutRef = ''; saveBookings(); view = 'done'; render();
   };
   btn.onclick = () => {
     if (!detailsOk(care) || btn.dataset.busy) return;
+    if (!codeStep) captureLead(r);
     if (!needOtp) return doSubmit();
     if (!codeStep){ su.error = ''; return sendOtp('submit'); }
     return verifyOtp('submit', doSubmit);
@@ -2840,6 +2887,7 @@ function renderDone(){
       <div class="donetitle">${care ? "We'll call you back" : "You're booked"}</div>
       <div class="caretext">${b.name}<br>${care ? esc(b.team) : b.when}</div>
       <div class="ref">${b.ref}</div>
+      <div style="width:100%;text-align:left">${moreLocHTML(b)}</div>
       ${DEMO ? '<div class="warnnote">This is a demo. Nothing was booked or sent.</div>' : ''}
       <div class="caretext ph-no-capture">We'll call you on ${esc(b.phone)} to confirm your fixer and the price before anyone is sent. Nothing is charged here.</div>
     </div>`;
@@ -2847,10 +2895,44 @@ function renderDone(){
       ? `<a class="btn alt" href="https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g,'')}?text=${encodeURIComponent(b.wa)}" target="_blank" rel="noopener" id="wa">Send these details on WhatsApp</a>` : '')
     + `<button class="btn" id="home">Back to services</button>
        <button class="btn ghost" id="mine">See my bookings</button>`);
+  bindMoreLoc(b);
   const wa = document.getElementById('wa');
-  if (wa) wa.onclick = () => track('whatsapp_clicked');
+  if (wa) wa.onclick = () => track('whatsapp_clicked', {source:'after_booking'});
   document.getElementById('home').onclick = () => { view = 'home'; svc = null; slot = {day:0,time:null}; render(); };
   document.getElementById('mine').onclick = () => { view = 'bookings'; svc = null; slot = {day:0,time:null}; render(); };
+}
+
+// The optional step after a booking or call back: the exact spot, by typing or with the phone's location.
+function moreLocHTML(b){
+  if (b.locSent) return `<div class="moreloc"><b>Thanks, we have your location</b></div>`;
+  return `<div class="moreloc ph-no-capture"><b>Add your location <span class="opt">optional</span></b>
+    <span>So we send someone from your nearest area.</span>
+    <input class="tinput big" id="mltext" type="text" autocomplete="street-address" placeholder="Area, pincode or full address" value="${esc(lead.address || lead.area || '')}">
+    <button class="locbtn" id="mlgps" type="button">${ICO_AIM}<span>Use my current location</span></button>
+    <div class="aerr" id="mlnote" aria-live="polite"></div>
+    <button class="btn ghost" id="mlsave" type="button">Send location</button></div>`;
+}
+function bindMoreLoc(b){
+  const save = document.getElementById('mlsave'); if (!save) return;
+  const text = document.getElementById('mltext'), note = document.getElementById('mlnote');
+  document.getElementById('mlgps').onclick = () => {
+    if (!navigator.geolocation){ note.textContent = 'This phone cannot share its location. Type your area instead.'; return; }
+    note.textContent = 'Finding you...';
+    navigator.geolocation.getCurrentPosition(p => {
+      lead.lat = p.coords.latitude.toFixed(6); lead.lng = p.coords.longitude.toFixed(6); lead.pinSrc = 'gps';
+      note.textContent = 'Location found. Tap Send location.'; track('location_captured', {method:'after_booking'});
+    }, () => { note.textContent = 'Location not shared. Type your area or pincode instead.'; track('location_denied'); }, {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
+  };
+  save.onclick = async () => {
+    const v = text.value.trim();
+    if (v.length < 3 && !lead.lat){ note.textContent = 'Type your area or pincode, or use your current location.'; return; }
+    if (v){ lead.address = v; if (!lead.area.trim()) lead.area = areaFromAddress(v); }
+    save.disabled = true; save.textContent = 'Sending...';
+    const res = await sendLocationLead(b.ref, 'Location for ' + b.ref);
+    if (res === 'failed'){ save.disabled = false; save.textContent = 'Send location'; note.textContent = 'That did not go through. Try again.'; return; }
+    saveLead(); track('location_confirmed', {method: lead.lat ? 'gps' : 'typed'});
+    b.locSent = true; saveBookings(); render();
+  };
 }
 
 // Shown after every booking or call-back request while the service is not open in the customer's area.
@@ -2863,10 +2945,12 @@ function renderNotAvailable(b, care){
       <div class="donecircle">${I.clock}</div>
       <div class="donetitle">Not available in your area yet</div>
       <div class="caretext">Our service is currently not available in your area. We will update you shortly.</div>
+      <div style="width:100%;text-align:left">${moreLocHTML(b)}</div>
       <div style="width:100%;text-align:left">${UI.sec('Your selections',
         `<div class="list">${rows.map(([k, v]) => `<div class="li"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('')}</div>`)}</div>
     </div>`;
   footerBar(`<button class="btn" id="home">Back to services</button>`);
+  bindMoreLoc(b);
   document.getElementById('home').onclick = () => { view = 'home'; svc = null; slot = {day:0,time:null}; render(); };
 }
 
@@ -2886,7 +2970,7 @@ function renderCare(r){
     <button class="btn ghost" id="chg">Change my answers</button>`);
   document.getElementById('callback').onclick = () => {
     track('callback_requested', {service_id:svc.id, reason:careReasonOf(r)});
-    leadMode = 'care'; leadError = ''; su.step = 'form'; su.error = ''; locConfirmed = false; view = 'details'; render(); };
+    leadMode = 'care'; leadError = ''; su.step = 'form'; su.error = ''; newCheckout(); view = 'details'; render(); };
   document.getElementById('chg').onclick = () => { view = 'form'; render(); };
 }
 

@@ -113,5 +113,20 @@ console.log('\n--- Safety rules');
   check('show_price_as is Fixed (label "Price")', w.eval('priceLabel')(), 'Price');
 }
 
+console.log('\n--- Launch offer: list price 30% up, 30% off the first two bookings');
+{
+  const t = loadApp(true);
+  const svc = t.byId('toilet_cleaning'), st = svc.init();
+  CASES[0][3](st);
+  const quote = () => t.w.eval('quoteFor')(svc, st, svc.calc(st));
+  check('1st booking: list 312, pays 218', `${quote().list}/${quote().pay}/${quote().off}`, '312/218/true');
+  t.w.eval("bookings.push({status:'ok'})");
+  check('2nd booking still gets the offer', quote().pay, 218);
+  t.w.eval("bookings.push({status:'care'})");
+  check('A call back does not use up the offer', quote().pay, 218);
+  t.w.eval("bookings.push({status:'ok'})");
+  check('3rd booking pays the list price', `${quote().pay}/${quote().off}`, '312/false');
+}
+
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');
 process.exit(failed ? 1 : 0);

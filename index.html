@@ -7,7 +7,8 @@
 <meta name="description" content="Instant booking for trained fixers in Chennai: cleaning, kitchen, counter and loading help for restaurants, shops and warehouses.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="preconnect" href="https://vmsvcbyxthsjnujyigly.supabase.co" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 <style>
 /* Layout: marketplace home in the style of a services app. Header with search, a hero with the service picker
    and the app on a phone, offer banners, most booked, services by business type, who a fixer is, join as a fixer. */
@@ -144,6 +145,10 @@ footer{margin-top:64px;background:#F5F6F8}
 .fgrid a,.fgrid span{color:var(--muted)}
 .fgrid a:hover{color:var(--fg)}
 .bookbar{display:none}
+.offer30{display:flex;flex-direction:column;gap:2px;background:var(--hi);border-radius:14px;padding:12px 16px}
+.offer30 b{font-family:var(--display);font-size:17px}
+.offer30 span{font-size:13.5px;color:var(--body)}
+.wafab{position:fixed;right:16px;bottom:20px;z-index:25;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px;border-radius:999px;background:#0B7A43;color:#FFFFFF;font-weight:700;font-size:14px;box-shadow:0 8px 22px rgba(14,27,51,.28)}
 
 /* tablet */
 @media (max-width:1100px){
@@ -208,6 +213,7 @@ footer{margin-top:64px;background:#F5F6F8}
   .join .thumb{display:none}
   footer{margin-top:28px}
   .fgrid{padding-bottom:110px}
+  .wafab{bottom:calc(88px + env(safe-area-inset-bottom,0px));height:44px;font-size:13px;right:12px}
   .bookbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:20;background:#FFFFFF;border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
   .bookbar .btn{width:100%;height:52px;font-size:16px}
 }
@@ -252,6 +258,7 @@ footer{margin-top:64px;background:#F5F6F8}
         <h1>Reliable help for your business, fast</h1>
         <p class="lead">Day-to-day business services for restaurants and retail, by trained staff. Book instantly.</p>
       </div>
+      <a class="offer30" href="/app" data-app><b>30% off your first 2 bookings</b><span>Pay only after the service is completed.</span></a>
       <div class="picker">
         <h2>What are you looking for?</h2>
         <div class="pgrid" id="pgrid"></div>
@@ -264,7 +271,7 @@ footer{margin-top:64px;background:#F5F6F8}
     </div>
     <div class="hero-r" aria-hidden="true">
       <div class="tx"><span class="eb">Short-staffed today?</span><b>Pick a service, choose a time. A fixer comes to you.</b></div>
-      <div class="phone"><img src="/assets/app-home.jpg?v=3" alt="" width="860" height="1800"></div>
+      <div class="phone"><img src="/assets/app-home.jpg?v=4" alt="" width="621" height="1300" loading="lazy" decoding="async"></div>
     </div>
   </section>
 
@@ -300,8 +307,8 @@ footer{margin-top:64px;background:#F5F6F8}
       </div>
       <div class="bars">
         <div class="bar"><div class="bl"><span>Permanent staff</span><b>₹18,000 / month</b></div><div class="tr"><i style="width:100%;background:#3A4A66"></i></div></div>
-        <div class="bar"><div class="bl"><span>Fixer for 12 busy days</span><b>₹8,400 / month</b></div><div class="tr"><i style="width:47%;background:var(--blue)"></i></div></div>
-        <div class="save"><b>₹9,600</b><span>saved every month</span></div>
+        <div class="bar"><div class="bl"><span>Fixer for 12 busy days</span><b>₹10,920 / month</b></div><div class="tr"><i style="width:61%;background:var(--blue)"></i></div></div>
+        <div class="save"><b>₹7,080</b><span>saved every month</span></div>
       </div>
     </div>
   </section>
@@ -328,6 +335,7 @@ footer{margin-top:64px;background:#F5F6F8}
   </div>
 </footer>
 
+<a class="wafab" id="wafab" target="_blank" rel="noopener" href="https://wa.me/918610852323?text=Hi%20Shyft%20On%2C%20I%20want%20to%20book%20a%20fixer%20for%20my%20business."><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c.3 2.6 2.9 5.2 5.5 5.5"/></svg><span>Chat on WhatsApp</span></a>
 <div class="bookbar"><a class="btn" href="/app" data-app>Book a fixer</a></div>
 
 <script>
@@ -428,6 +436,7 @@ footer{margin-top:64px;background:#F5F6F8}
 
   // Service photos come from the admin, so a new upload shows here too.
   var IMG = {};
+  var THUMBS = ['busser_table_support-1794484342377','garbage_waste-1794484566867','guest_assistance_server-1794484282301','kitchen_equipment_cleaning-1794484268761','kst_dishwashing-1794482289644','loading_unloading-1794484802144','opening_closing-1794484136539','packing_tagging_scanning-1794484427349','pos_support-1794484303998','service_time_cleaning-1794481766768','stock_counting-1794484354914','store_cleaning-1794484259930','toilet_cleaning-1794484055289'];
   var BASE = 'https://vmsvcbyxthsjnujyigly.supabase.co', KEY = 'sb_publishable_kT_tqnOMqszanNmHDenqnQ_UHznHdeN';
   function paint() {
     document.querySelectorAll('[data-img]').forEach(function (el) {
@@ -442,11 +451,54 @@ footer{margin-top:64px;background:#F5F6F8}
       var ok = BASE + '/storage/v1/object/public/service-images/';
       Object.keys(sv).forEach(function (id) {
         var u = sv[id] && sv[id].tile_image;
-        if (typeof u === 'string' && u.indexOf(ok) === 0 && !/["'<>\s]/.test(u)) IMG[id] = u;
+        if (typeof u === 'string' && u.indexOf(ok) === 0 && !/["'<>\s]/.test(u)) {
+          var n = u.slice(ok.length).replace('/tile_image-', '-').replace(/\.webp$/, '');
+          IMG[id] = THUMBS.indexOf(n) >= 0 ? '/assets/thumbs/' + n + '.jpg' : u;
+        }
       });
       paint();
     })
     .catch(function () {});
+})();
+</script>
+<script>
+/* Visit tracking (PostHog), the same project as the app, so a visit here and a booking there join up.
+   No names or numbers; the team's own phones (?internal=1) are left out. */
+(function () {
+  var internal = false;
+  try {
+    var f = new URLSearchParams(location.search).get('internal');
+    if (f === '1') localStorage.setItem('instaff.internal', '1');
+    if (f === '0') localStorage.removeItem('instaff.internal');
+    internal = localStorage.getItem('instaff.internal') === '1';
+  } catch (e) {}
+  var utm = {};
+  try { utm = (JSON.parse(localStorage.getItem('instaff.utm') || 'null') || {}).v || {}; } catch (e) {}
+  function send(event, props) {
+    if (internal) return;
+    try { window.posthog.capture(event, Object.assign({}, utm, props || {})); } catch (e) {}
+  }
+  if (!internal) {
+  // Official PostHog snippet, from the project settings.
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="th ih nh sh ah init Lh Nh Ah Oh zh Gu Dh Hh Eh Zh Jh Kh Xh Yh td capture getExtension qh dr rd calculateEventProperties nd register register_once register_for_session unregister unregister_for_session ud Rh od getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys onActiveMatchingSurveysChanged renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync hd identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset dd shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty ad Vh createPersonProfile setInternalOrTestUser ld fh hh opt_in_capturing opt_out_capturing dh has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing Uh debug Qu Os getPageViewId captureTraceFeedback captureTraceMetric Ch".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  try {
+      posthog.init('phc_mTuiJPMhZLkcPxJdNqhWZkViTTnuT6qh8SufujKv4SES', {api_host: 'https://us.i.posthog.com', defaults: '2026-05-30',
+        person_profiles: 'identified_only', autocapture: false, capture_pageview: false, capture_pageleave: false,
+        session_recording: {maskAllInputs: true}});
+    } catch (e) {}
+    send('site_viewed');
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    if (a.id === 'wafab') {
+      send('whatsapp_clicked', {source: 'website'});
+      if (!internal && window.fbq) fbq('track', 'Contact');
+    } else if (a.getAttribute('href') && a.getAttribute('href').indexOf('/app') === 0) {
+      var s = (a.getAttribute('href').match(/[?&]s=([a-z_]+)/) || [])[1] || '';
+      send('site_app_clicked', {service_id: s});
+    }
+  });
 })();
 </script>
 </body>

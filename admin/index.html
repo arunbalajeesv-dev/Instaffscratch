@@ -182,11 +182,11 @@ function renderContent(note){
 // Redraw without losing the page position or the unsaved-changes state.
 function keep(){ const y = window.scrollY; renderContent(); window.scrollTo(0, y); }
 
-// Shrinks the picture in the browser (max 1000px, WebP) so the customer app stays fast.
+// Shrinks the picture in the browser (WebP; 480px for the small home photo, 1000px otherwise) so the app stays fast.
 async function uploadImage(file, id, kind){
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Use a JPG, PNG or WebP image.');
   if (file.size > 10 * 1024 * 1024) throw new Error('That image is over 10 MB.');
-  const bmp = await createImageBitmap(file), max = 1000, sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const bmp = await createImageBitmap(file), max = kind === 'tile_image' ? 480 : 1000, sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
   cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
   const blob = await new Promise(r => cv.toBlob(r, 'image/webp', 0.85));
@@ -229,9 +229,9 @@ function opt(list, cur){ return '<option value="">All</option>' + list.map(v => 
 function renderLeads(){
   if (leadsError || !leads) return shell(`<div class="msg err">${esc(leadsError || 'No data.')}</div><button class="btn" id="re">Try again</button>`),
     document.getElementById('re').onclick = loadLeads;
-  const rows = visibleLeads(), cb = rows.filter(l => l.Type === 'Call back').length;
+  const rows = visibleLeads(), count = t => rows.filter(l => l.Type === t).length;
   shell(`<div class="stats"><div class="stat"><b>${rows.length}</b><span>Leads shown</span></div>
-      <div class="stat"><b>${rows.length - cb}</b><span>Bookings</span></div><div class="stat"><b>${cb}</b><span>Call backs</span></div></div>
+      <div class="stat"><b>${count('Booking')}</b><span>Bookings</span></div><div class="stat"><b>${count('Call back')}</b><span>Call backs</span></div><div class="stat"><b>${count('Lead')}</b><span>Reached checkout</span></div></div>
     <div class="filters">
       <div><label>Search</label><input type="search" id="fq" value="${esc(filt.q)}" placeholder="Name, business, phone"></div>
       <div><label>Type</label><select id="ft">${opt(uniq('Type'), filt.type)}</select></div>
