@@ -19,7 +19,6 @@ opening_closing,sofa_qty,25,Sofa cleaning,per sofa
 opening_closing,carpet_sqft,40,Carpet cleaning (100 to 500 sqft),per 100 sqft
 opening_closing,outdoor_sqft,70,"Outdoor cleaning (250 to 1,500 sqft)",per 250 sqft
 opening_closing,glass_section_qty,50,High glass (up to 6 ft),per section
-opening_closing,stain_zone_qty,15,Stain removal,per spot
 opening_closing,setting.method,package,,
 opening_closing,setting.rate_per_worker_hour,,,
 opening_closing,setting.min_price,,,

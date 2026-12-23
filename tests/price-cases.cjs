@@ -27,8 +27,8 @@ function loadApp(withPrices, tweak) {
 const CASES = [
   ['Toilet, 2 WC, 2 urinals, 2 basins, 1 mirror (base 99 + 60 + 40 + 30 + 10)', 239, 'toilet_cleaning',
     st => { Object.assign(st.qty, { wc_qty: 2, urinal_qty: 2, wash_basin_qty: 2, mirror_qty: 1, countertop_qty: 0 }); }],
-  ['Opening & Closing, closing, medium, 2 fans, 250 sqft carpet, 500 sqft outdoor', 520, 'opening_closing',
-    st => { st.service = 'closing'; st.pkg = 'pkg_medium'; Object.assign(st.qty, { fan_qty: 2, carpet_sqft: 250, outdoor_sqft: 500 }); }],
+  ['Restaurant Ready, medium, 2 fans, 250 sqft carpet, 500 sqft outdoor', 520, 'opening_closing',
+    st => { st.pkg = 'pkg_medium'; Object.assign(st.qty, { fan_qty: 2, carpet_sqft: 250, outdoor_sqft: 500 }); }],
   ['Store, SC03, 10 deep racks, 250 sqft wall, 7 fixtures', 620, 'store_cleaning',
     st => { st.size = 'SC03'; Object.assign(st.qty, { deep_rack_bays: 10, wall_area_sqft: 250, fixture_count: 7 }); }],
   ['KST, 151 to 350 pcs, 2 trolleys, 150 pcs bulk sanitisation', 250, 'kst_dishwashing',
@@ -209,6 +209,26 @@ console.log('\n--- Kitchen Cleaning, Equipment Cleaning and Equipment Deep Clean
   const lines = dc.rows(st, {}).map(([k, v]) => k + ': ' + v).join(' | ');
   check('Its list holds the machine and the other item', /Dishwasher: 1 \(under-counter\)/.test(lines) && /Other: Deep fryer: 1/.test(lines), true);
   check('The price is never shown (no price rule)', t.w.priceFor(dc, st, dc.calc(st)), null);
+}
+
+console.log('\n--- Restaurant Ready Cleaning: add-ons and the ready-by time');
+{
+  const t = loadApp(true);
+  const sv = t.byId('opening_closing');
+  check('The service is named Restaurant Ready Cleaning', sv.name, 'Restaurant Ready Cleaning');
+  check('It has five add-ons (stain removal is gone)', t.w.eval('OC_ADDONS').map(a => a.id).join(','), 'fan_qty,sofa_qty,carpet_sqft,outdoor_sqft,glass_section_qty');
+  const run = (pkg, qty) => { const st = sv.init(); st.pkg = pkg; Object.assign(st.qty, qty || {}); const r = sv.calc(st); return { r, p: t.w.priceFor(sv, st, r) }; };
+  check('Seating packages: 60/90/120/150 minutes for 180/230/300/350', ['pkg_small', 'pkg_medium', 'pkg_large', 'pkg_xl'].map(k => { const x = run(k); return `${x.r.onsite}/${x.p}`; }).join(' '), '60/180 90/230 120/300 150/350');
+  check('Above 100 seats goes to a call', `${!!run('pkg_over').r.care}/${run('pkg_over').p}`, 'true/null');
+  let x = run('pkg_xl', { carpet_sqft: 500, outdoor_sqft: 1500, fan_qty: 20 });
+  check('Staffing rule is kept: 150 + 75 + 90 + 200 = 515 minutes is above 480, so a call', `${!!x.r.care}`, 'true');
+  x = run('pkg_xl', { fan_qty: 15, carpet_sqft: 500, outdoor_sqft: 750 });
+  check('150 + 150 + 75 + 45 = 420 minutes: 2 professionals, 210 each', `${x.r.workload}/${x.r.pros}/${x.r.onsite}`, '420/2/210');
+  // ready-by: the start time is the finish minus the time on site
+  const readyStart = (finish, onsite) => { const m = parseInt(finish, 10) * 60 + parseInt(finish.slice(3, 5), 10) - onsite; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  check('Ready by 11:00 with 150 minutes on site starts at 08:30', readyStart('11:00', 150), '08:30');
+  check('Ready by 07:30 with 85 minutes on site starts at 06:05', readyStart('07:30', 85), '06:05');
+  check('A start before midnight is not offered; one after is', `${t.w.eval('readyOk')(1, -30)}/${t.w.eval('readyOk')(1, 0)}`, 'false/true');
 }
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');

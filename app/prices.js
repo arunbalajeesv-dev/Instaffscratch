@@ -39,8 +39,7 @@ window.INSTAFF_PRICES = {
     "sofa_qty": 25,
     "carpet_sqft": 40,
     "outdoor_sqft": 70,
-    "glass_section_qty": 50,
-    "stain_zone_qty": 15
+    "glass_section_qty": 50
    },
    "settings": {
     "method": "package",
