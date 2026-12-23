@@ -1297,7 +1297,7 @@ const SERVICES = [
     {title:'Your kitchen', build:st => {
       const s = KE_SIZES.find(x => x.id === st.size);
       return UI.q('How big is your kitchen?', '', UI.cards('size', KE_SIZES, st.size, {sub:'sqft'}))
-        + (s.care ? '' : UI.q('Would you like the wall tiles cleaned?', 'Routine splash-wall wiping is already included.',
+        + (s.care ? '' : UI.q('Would you like the wall tiles cleaned?', '',
             UI.seg('tile', [{v:'yes', n:'Yes'}, {v:'no', n:'No'}], st.tile ? 'yes' : 'no')));
     }},
     {title:'Equipment', bind:sc => bindWaLinks(sc), build:st =>
