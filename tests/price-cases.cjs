@@ -183,8 +183,8 @@ console.log('\n--- Kitchen Cleaning, Equipment Cleaning and Equipment Deep Clean
   check('2 ovens + a mixer add 95 and 35 minutes to a Kitchen Cleaning booking', `${x.p - y.p}/${x.r.workload - y.r.workload}`, '95/35');
   x = mk('kitchen_equipment_cleaning', st => { st.size = 'over'; });
   check('Kitchen above 1,500 sq ft goes to a call', `${!!x.r.care}/${x.p}`, 'true/null');
-  const gasOf = (id, set) => { const sv = t.byId(id), st = sv.init(); set(st); const d = sv.disclaimerFor(st); return d ? 'gas:' + sv.acceptTextFor(st) : 'none'; };
-  const GA = 'gas:I confirm this and accept the service terms';
+  const gasOf = (id, set) => { const sv = t.byId(id), st = sv.init(); set(st); const d = sv.disclaimerFor(st); return d ? 'gas:' + d.title : 'none'; };
+  const GA = 'gas:Gas and safety';
   check('Kitchen Cleaning with no equipment: no gas confirmation', gasOf('kitchen_equipment_cleaning', st => {}), 'none');
   check('Kitchen Cleaning with only a fridge and a dishwasher: no gas confirmation', gasOf('kitchen_equipment_cleaning', st => { st.qty.fridge_2door = 1; st.qty.dishwasher = 1; }), 'none');
   check('Kitchen Cleaning with an oven: gas confirmation asked', gasOf('kitchen_equipment_cleaning', st => { st.qty.oven = 1; }), GA);
@@ -193,19 +193,21 @@ console.log('\n--- Kitchen Cleaning, Equipment Cleaning and Equipment Deep Clean
   check('Equipment Cleaning with a gas range, burner, griddle or tandoor: asked', ['gas_range', 'burner', 'griddle', 'tandoor'].every(k => gasOf('equipment_cleaning', st => { st.qty[k] = 1; }) === GA), true);
   // Equipment Deep Cleaning: a quote
   const dc = t.byId('equipment_deep_cleaning');
+  const dcNeeds = s => t.w.eval('dcNeedsGas')(s);
   const st = dc.init();
-  check('Deep Cleaning: a fridge with a quantity is valid with no gas box at all', dc.valid(st), true);
-  st.cat = 'oven_group'; dc.calc(st); st.rows[0].qty = 1;
-  check('...an oven needs the gas box ticked', dc.valid(st), false);
-  st.gas = true; check('...valid once ticked', dc.valid(st), true);
-  st.cat = 'freezer'; dc.calc(st); st.other.push({ name: 'Deep fryer', qty: 1 }); st.gas = false;
-  check('...a freezer plus a typed Deep fryer needs the box', dc.valid(st), false);
-  st.other.length = 0; st.gas = false;
+  check('Deep Cleaning: a fridge with a quantity is valid, with nothing to tick', dc.valid(st), true);
+  st.cat = 'oven_group'; dc.calc(st);
+  check('An oven group needs at least one unit', dc.valid(st), false);
+  st.rows[0].qty = 1; check('...valid with an oven, and still nothing to tick', dc.valid(st), true);
+  check('...the gas notice applies to an oven and not to a refrigerator', `${dcNeeds(st)}/${(st.cat = 'refrigerator', dcNeeds(st))}`, 'true/false');
+  st.cat = 'freezer'; dc.calc(st); st.other.push({ name: 'Deep fryer', qty: 1 });
+  check('...a typed Deep fryer brings the gas notice in', dcNeeds(st), true);
+  st.other.length = 0;
   st.cat = 'dishwasher'; check('A dishwasher needs its machine type typed', dc.valid(st), false);
   st.rows[0].text = 'under-counter'; check('...valid once the type is typed', dc.valid(st), true);
-  st.other.push({ name: 'Deep fryer', qty: 1 }); st.gas = true;
+  st.other.push({ name: 'Deep fryer', qty: 1 }); 
   const lines = dc.rows(st, {}).map(([k, v]) => k + ': ' + v).join(' | ');
-  check('Its list holds the machine, the other item and the confirmation', /Dishwasher: 1 \(under-counter\)/.test(lines) && /Other: Deep fryer: 1/.test(lines) && /Confirmed/.test(lines), true);
+  check('Its list holds the machine and the other item', /Dishwasher: 1 \(under-counter\)/.test(lines) && /Other: Deep fryer: 1/.test(lines), true);
   check('The price is never shown (no price rule)', t.w.priceFor(dc, st, dc.calc(st)), null);
 }
 
