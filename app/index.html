@@ -1453,20 +1453,19 @@ const SERVICES = [
   id:'kst_dishwashing', name:'Dishwashing', cat:'Cleaning', icon:I.dish,
   tagline:'Utensil washing support for the time you book',
   sub:'Utensil washing support for the time you book.',
-  skipDetails:true,
+  skipDetails:true, noTick:true,
   careReason:'More than 4 hours of work for one fixer',
   content:{
     included:['Plates and bowls','Cups and glasses','Cutlery','Small cookware',
       'Regular pots and kadai under 30 L','GN containers','Trays','Other regular utensils'],
     notIncludedTitle:'Service conditions',
     notIncluded:['Continuous support for the booked time; clearing every accumulated utensil is not guaranteed',
-      'You provide water, a washing station, dishwashing equipment and the necessary utilities',
-      'Oversized or unusually difficult vessels need customer-care assistance'],
+      'You provide water, a washing station, dishwashing equipment and the necessary utilities'],
     ready:null,
     how:['Choose how long you need a professional','Add anything beyond regular utensils',
          'We work out the price and the approximate time']
   },
-  init:() => ({pkg:'dur_60', qty:Object.fromEntries(DW_ADDONS.map(a=>[a.id,0])), difficult:false, accepted:false}),
+  init:() => ({pkg:'dur_60', qty:Object.fromEntries(DW_ADDONS.map(a=>[a.id,0])), accepted:false}),
   steps:[
     {title:'Duration', content:true, build:st =>
       UI.q('How long do you need?','One professional washes for the whole time. No need to count utensils.',
@@ -1474,13 +1473,10 @@ const SERVICES = [
     {title:'Add-ons', build:st => ''
       + UI.q('Anything beyond regular utensils?','All optional, and each one adds time and a small charge.',
           addonRows(DW_ADDONS, st.qty))
-      + UI.q('Oversized or unusually difficult vessels?','Burnt-on, very large or delicate items.',
-          UI.toggle('difficult','Needs customer-care assistance','We take this one over a call so the fixer can see what is involved first.', st.difficult))
       }
   ],
   calc:st => {
     const p = DW_PACKAGES.find(x => x.id === st.pkg);
-    if (st.difficult) return {care:true, reason:'Oversized or unusually difficult vessels', p};
     const lines = addonLines(DW_ADDONS, st.qty);
     const workload = p.base + lines.reduce((s,l)=>s+l.mins,0);
     return Object.assign({p, lines}, staffing(workload, {limit:DW_LIMIT, one:true, reason:'More than 4 hours of work for one fixer'}));
@@ -1489,8 +1485,7 @@ const SERVICES = [
     .concat(r.lines.map(l => [l.a.name, addonText(l.a, l.qty)])),
   disclaimer:{
     title:'Before you confirm',
-    text:'The fixer and the platform are not responsible for accidental breakage, cracks, dents, scratches or damage to utensils, cookware, glassware, equipment accessories or other items during handling and cleaning.',
-    accept:'I understand and accept the breakage and damage disclaimer'
+    text:'The fixer and the platform are not responsible for accidental breakage, cracks, dents, scratches or damage to utensils, cookware, glassware, equipment accessories or other items during handling and cleaning.'
   }
 },
 
@@ -2685,7 +2680,8 @@ function termsHTML(){
 // Stands between the review and the date and time: the terms, then "I accept the service terms".
 function openTerms(asking = true){
   closeTerms();
-  let ok = !!termsAccepted[svc.id];
+  const noTick = !!svc.noTick;                 // a notice only: no "I accept" tick, just Continue
+  let ok = noTick || !!termsAccepted[svc.id];
   const el = document.createElement('div');
   el.className = 'tsheet'; el.id = 'tsheet';
   el.innerHTML = `<div class="tsbox" role="dialog" aria-modal="true" aria-labelledby="tstitle" tabindex="-1">
@@ -2693,8 +2689,8 @@ function openTerms(asking = true){
       <button class="tsclose" type="button" aria-label="Close">&times;</button></div>
     <div class="tsbody">${termsHTML()}</div>
     ${asking ? `<div class="tsfoot">
-      <button class="acceptrow" type="button" id="tsok" aria-pressed="${ok}"><span class="box">${ok ? I.tick : ''}</span>
-        <span class="accepttext">I accept the service terms</span></button>
+      ${noTick ? '' : `<button class="acceptrow" type="button" id="tsok" aria-pressed="${ok}"><span class="box">${ok ? I.tick : ''}</span>
+        <span class="accepttext">I accept the service terms</span></button>`}
       <button class="btn" id="tsgo" type="button" ${ok ? '' : 'disabled'}>Continue to date and time</button>
       <div class="tcnote" style="margin-top:0;text-align:center">See also our <a class="tclink" href="/terms/" target="_blank" rel="noopener">Terms &amp; conditions</a>.</div>
     </div>` : ''}</div>`;
@@ -2704,7 +2700,7 @@ function openTerms(asking = true){
   el.querySelector('.tsclose').onclick = closeTerms;
   if (asking){
     const tick = el.querySelector('#tsok'), go = el.querySelector('#tsgo');
-    tick.onclick = () => {
+    if (tick) tick.onclick = () => {
       ok = !ok; tick.setAttribute('aria-pressed', ok); tick.querySelector('.box').innerHTML = ok ? I.tick : ''; go.disabled = !ok;
     };
     go.onclick = () => {

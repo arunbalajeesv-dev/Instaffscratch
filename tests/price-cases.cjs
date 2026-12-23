@@ -248,5 +248,12 @@ console.log('\n--- Dishwashing: duration, add-ons, 240-minute limit');
   check('Package 200 + add-ons (30 + 15 + 40 + 20 + 10 + 40 + 40) = 395', x.p, 395);
 }
 
+{
+  const t = loadApp(true);
+  const sv = t.byId('kst_dishwashing');
+  check('Dishwashing has no difficult-vessel option', JSON.stringify(sv.init()).includes('difficult'), false);
+  check('Dishwashing is a notice only (no tick)', `${!!sv.noTick}/${!!sv.disclaimer && !sv.disclaimer.accept}`, 'true/true');
+}
+
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');
 process.exit(failed ? 1 : 0);
