@@ -802,7 +802,7 @@ function blockSteps(labels){
       + (max > 0 ? UI.q('Need longer?', `Add up to ${plural(max,'more hour')}.`,
           `<div class="rows">` + UI.stepRow('extra','Extra hours',
             st.extra >= max ? 'maximum reached' : (max-st.extra)+' more available', st.extra, 0, max, st.extra>0) + `</div>`) : '')
-      + UI.q('Any special instruction?','Optional. Goes straight to your fixer.', UI.note('note', st.note, labels.notePh));
+      ;
   }};
   return [howMany, howLong];
 }
@@ -1154,7 +1154,7 @@ const SERVICES = [
           }).join('') + `</div>`)
         + (total === 0 ? `<div class="warnnote"><strong>Pick at least one fixture.</strong> There is nothing to clean yet.</div>` : '')
         + `<div class="note" style="margin-top:9px">For large public facilities, or if you think you need more than one fixer, choose your counts anyway. We will take it over a call and WhatsApp.</div>`
-        + UI.q('Any special instruction?','Optional. Goes straight to your fixer.', UI.note('note', st.note, 'Second floor washroom, key is at reception'));
+        ;
     }}
   ],
   valid:st => Object.values(st.qty).reduce((a,b)=>a+b,0) > 0,
@@ -1194,7 +1194,7 @@ const SERVICES = [
     {title:'Add-ons', build:st => ''
       + UI.q('Anything beyond the standard clean?','All optional. Leave them at zero if you only want the standard clean.',
           addonRows(OC_ADDONS, st.qty))
-      + UI.q('Any special instruction?','Optional. Goes straight to your fixer.', UI.note('note', st.note, 'Entrance glass gets heavy fingerprints, please do that first'))}
+      }
   ],
   calc:st => {
     const p = OC_PACKAGES.find(x => x.id === st.pkg);
@@ -1240,7 +1240,7 @@ const SERVICES = [
     }},
     {title:'Add-ons', build:st => ''
       + UI.q('Anything beyond live cleaning?','All optional, each added on top of your live-cleaning time.', addonRows(STC_ADDONS, st.qty))
-      + UI.q('Any special instruction?','Optional. Goes straight to your fixer.', UI.note('note', st.note, 'Lunch rush is 12:30 to 2:30, focus on the window section'))}
+      }
   ],
   calc:st => {
     const p = STC_PACKAGES.find(x => x.id === st.pkg);
@@ -1282,7 +1282,7 @@ const SERVICES = [
       + UI.q('Need dustbins cleaned?','',
           `<div class="gotocard"><span class="rname">Dustbin cleaning<span class="rsub">Available through Garbage & Waste Handling. Book it separately.</span></span>
            <button class="gotobtn" data-goto="garbage_waste">Book it</button></div>`)
-      + UI.q('Any special instruction?','Optional. Goes straight to your fixer.', UI.note('note', st.note, 'Store opens at 10, please finish the trial rooms first'))}
+      }
   ],
   calc:st => {
     const s = SC_SIZES.find(x => x.id === st.size);
@@ -1350,7 +1350,7 @@ const SERVICES = [
           }).join('') + `</div>`)
         + UI.q('Wall tiles','Sized to your kitchen.',
             UI.toggle('tile','Tile cleaning, up to 6 ft', `For a ${s.name.toLowerCase()} kitchen`, st.tile))
-        + UI.q('Any special instruction?','Optional. Goes straight to your fixer.', UI.note('note', st.note, 'Fryer oil is drained, chimney filters are in the sink'));
+        ;
     }}
   ],
   calc:st => {
@@ -1398,7 +1398,7 @@ const SERVICES = [
           addonRows(DW_ADDONS, st.qty))
       + UI.q('Anything unusually difficult?','Burnt-on vessels, delicate or antique items.',
           UI.toggle('difficult','Needs special handling','We take this one over a call so the fixer can see what is involved first.', st.difficult))
-      + UI.q('Any special instruction?','Optional. Goes straight to your fixer.', UI.note('note', st.note, 'Wash area is behind the kitchen, hot water tap on the left'))}
+      }
   ],
   calc:st => {
     const p = DW_PACKAGES.find(x => x.id === st.pkg);
@@ -1460,7 +1460,7 @@ const SERVICES = [
         <div class="qhelp">Add one line for each kind of item. Mixed sizes go on separate lines.</div></div>`
       + st.lines.map((l,i) => luLineCard(l, i, st.lines.length)).join('')
       + `<button class="addline" id="addline">+ Add another item</button>`
-      + UI.q('Any special instruction?','Optional. Goes straight to your fixer.', UI.note('note', st.note, 'Truck parks at the back gate, dock 2'))}
+      }
   ],
   valid:st => st.lines.length > 0 && st.lines.every(luLineValid),
   calc:st => {
@@ -1538,7 +1538,6 @@ const SERVICES = [
         `<div class="rows">` + UI.stepRow('extraFt','Extra distance',
           st.extraFt ? `${GARB_FT_INCLUDED + st.extraFt*FT_STEP} ft in total` : `None beyond the ${GARB_FT_INCLUDED} ft included`,
           st.extraFt, 0, 20, st.extraFt>0, {fmt:'ft25'}) + `</div>`);
-      h += UI.q('Any special instruction?','Optional. Goes straight to your fixer.', UI.note('note', st.note, 'Bins are behind the kitchen, gate code 4410'));
       return h;
     }}
   ],
@@ -1596,7 +1595,7 @@ const SERVICES = [
     {title:'How much', build:st => ''
       + UI.q('How many types of products?','Each extra type adds handling time.', UI.chips('sku_band', SC_SKU, st.sku_band))
       + UI.q('How many units in total?','A rough count is fine.', UI.chips('quantity_band', SC_QTY, st.quantity_band))
-      + UI.q('Any special instruction?','Optional. Goes straight to your fixer.', UI.note('note', st.note, 'Back store room first, then the shop floor'))}
+      }
   ],
   calc:st => {
     const sku = SC_SKU.find(s => s.id === st.sku_band), qty = SC_QTY.find(q => q.id === st.quantity_band);
@@ -1649,7 +1648,7 @@ const SERVICES = [
           UI.seg('stock_condition', [{v:'sorted',n:'Sorted'},{v:'mixed',n:'Mixed'}], st.stock_condition))
       + UI.q('What packaging are you using?','Yours, kept ready at the work area.',
           UI.chips('packaging_type', PK_PACKAGING, st.packaging_type))
-      + UI.q('Any special instruction?','Optional. Goes straight to your fixer.', UI.note('note', st.note, 'Labels go on the top right of each box'))}
+      }
   ],
   calc:st => {
     const task = PK_TASKS.find(t => t.id === st.task);
@@ -1690,7 +1689,7 @@ const SERVICES = [
   block:true,
   init:() => ({dur:'dur_4', extra:0, people:2, note:''}),
   steps:blockSteps({contentOn:'count', sub:{dur_2:'short service', dur_4:'full service'}, countQ:'How many servers?',
-    unit:'server', notePh:'Section by the window, formal service, black shirts please'}),
+    unit:'server'}),
   calc:blockCalc,
   rows:(st,r) => [['Servers', r.people],['Base duration', r.base + ' hours']]
     .concat(r.extra ? [['Extra hours','+' + r.extra + ' each']] : [])
@@ -1720,7 +1719,7 @@ const SERVICES = [
   block:true,
   init:() => ({dur:'dur_4', extra:0, people:2, note:''}),
   steps:blockSteps({contentOn:'duration', sub:{dur_2:'peak cover', dur_4:'half shift'}, countQ:'How many fixers?',
-    unit:'fixer', notePh:'Counter 2 only, the till code is on a card by the screen'}),
+    unit:'fixer'}),
   calc:blockCalc,
   rows:(st,r) => [['Fixers', r.people],['Base duration', r.base + ' hours']]
     .concat(r.extra ? [['Extra hours','+' + r.extra + ' each']] : [])
@@ -1748,7 +1747,7 @@ const SERVICES = [
   block:true,
   init:() => ({dur:'dur_4', extra:0, people:2, note:''}),
   steps:blockSteps({contentOn:'duration', sub:{dur_2:'service rush', dur_4:'full service'}, countQ:'How many fixers on the floor?',
-    unit:'fixer', notePh:'Clear the terrace section first, drop point is behind the bar'}),
+    unit:'fixer'}),
   calc:blockCalc,
   rows:(st,r) => [['Fixers', r.people],['Base duration', r.base + ' hours']]
     .concat(r.extra ? [['Extra hours','+' + r.extra + ' each']] : [])
@@ -2640,7 +2639,7 @@ function renderReview(r){
   $screen.innerHTML = head
     + UI.sec('Your booking', `<div class="list">${rows.map(([k,v]) =>
         `<div class="li"><span class="k">${k}</span><span class="v">${esc(v)}</span></div>`).join('')
-        + (st.note ? `<div class="li"><span class="k">Note</span><span class="v">${esc(st.note.slice(0,32))}${st.note.length>32?'…':''}</span></div>` : '')}</div>`)
+}</div>`)
     + (svc.contentOnReview ? contentHTML(svc, st, 'review') : '');
   bindInputs();
   footerBar(`<button class="btn" id="next">Choose date and time</button>`);
