@@ -220,10 +220,12 @@ console.log('\n--- Restaurant Ready Cleaning: add-ons and the ready-by time');
   const run = (pkg, qty) => { const st = sv.init(); st.pkg = pkg; Object.assign(st.qty, qty || {}); const r = sv.calc(st); return { r, p: t.w.priceFor(sv, st, r) }; };
   check('Seating packages: 60/90/120/150 minutes for 180/230/300/350', ['pkg_small', 'pkg_medium', 'pkg_large', 'pkg_xl'].map(k => { const x = run(k); return `${x.r.onsite}/${x.p}`; }).join(' '), '60/180 90/230 120/300 150/350');
   check('Above 100 seats goes to a call', `${!!run('pkg_over').r.care}/${run('pkg_over').p}`, 'true/null');
-  let x = run('pkg_xl', { carpet_sqft: 500, outdoor_sqft: 1500, fan_qty: 20 });
-  check('Staffing rule is kept: 150 + 75 + 90 + 200 = 515 minutes is above 480, so a call', `${!!x.r.care}`, 'true');
-  x = run('pkg_xl', { fan_qty: 15, carpet_sqft: 500, outdoor_sqft: 750 });
-  check('150 + 150 + 75 + 45 = 420 minutes: 2 professionals, 210 each', `${x.r.workload}/${x.r.pros}/${x.r.onsite}`, '420/2/210');
+  let x = run('pkg_xl', { fan_qty: 2 });
+  check('170 minutes: one fixer', `${!!x.r.care}/${x.r.pros}`, 'false/1');
+  x = run('pkg_xl', { carpet_sqft: 500 });
+  check('150 + 75 = 225 minutes: still one fixer', `${!!x.r.care}/${x.r.pros}/${x.r.onsite}`, 'false/1/225');
+  x = run('pkg_xl', { carpet_sqft: 500, fan_qty: 2 });
+  check('150 + 75 + 20 = 245 minutes is above 240, so a call', `${!!x.r.care}`, 'true');
   // ready-by: the start time is the finish minus the time on site
   const readyStart = (finish, onsite) => { const m = parseInt(finish, 10) * 60 + parseInt(finish.slice(3, 5), 10) - onsite; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
   check('Ready by 11:00 with 150 minutes on site starts at 08:30', readyStart('11:00', 150), '08:30');

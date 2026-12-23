@@ -1253,7 +1253,7 @@ const SERVICES = [
     if (p.care) return {care:true, reason:'More than 100 seats', p};
     const lines = addonLines(OC_ADDONS, st.qty);
     const workload = p.base + lines.reduce((s,l)=>s+l.mins,0);
-    return Object.assign({p, lines}, staffing(workload));
+    return Object.assign({p, lines}, staffing(workload, {limit:240, one:true, reason:'More than 4 hours of work for one fixer'}));
   },
   rows:(st,r) => [['Seating capacity', r.p.name + ' · ' + r.p.seats]]
     .concat(r.lines.map(l => [l.a.name, addonText(l.a, l.qty)]))
