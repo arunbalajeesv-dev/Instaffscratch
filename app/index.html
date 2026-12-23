@@ -944,8 +944,8 @@ const PK_PACKAGING = [
 ];
 
 /* ---------- 7. Kitchen Cleaning and Equipment Cleaning (new logic 23 Dec) ---------- */
-// Kitchen Cleaning keeps the id kitchen_equipment_cleaning. Base TIMES are the existing ones with the wall tiles added in (tiles are no longer a choice); the base PRICES are
-// pending (blank in the price file), so a Kitchen Cleaning booking shows "Confirmed on call" until they are filled in.
+// Kitchen Cleaning keeps the id kitchen_equipment_cleaning. Base TIMES and PRICES are the old base plus the old wall-tile time and
+// charge (tiles are no longer a choice).
 const KE_SIZES = [
   {id:'small',  name:'Small',       sqft:'Up to 300 sq ft',     base:85},    // 60 + wall tiles 25
   {id:'medium', name:'Medium',      sqft:'301 to 600 sq ft',    base:120},   // 90 + 30

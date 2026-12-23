@@ -88,6 +88,10 @@ window.INSTAFF_PRICES = {
   },
   "kitchen_equipment_cleaning": {
    "items": {
+    "small": 135,
+    "medium": 190,
+    "large": 245,
+    "xl": 280,
     "fridge_1door": 30,
     "fridge_2door": 45,
     "fridge_3door": 60,
