@@ -409,6 +409,7 @@ a.btn{text-decoration:none}
   display:grid;place-items:center;color:var(--warn-text)}
 .caretitle{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .caretext{font-size:13px;color:var(--muted);line-height:1.5;max-width:31ch}
+.carewa{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;margin-top:14px;border-radius:999px;background:#0B7A43;color:#FFFFFF;font-weight:700;font-size:14px;text-decoration:none}
 .carenum{font-size:15px;font-weight:800;color:var(--dark);font-variant-numeric:tabular-nums}
 
 /* ---- slot ---- */
@@ -668,10 +669,12 @@ const BAND = w => w <= 240 ? 1 : 2; // 0-240 = 1 professional, 241-480 = 2
 const ROUND_TO = 5;                 // time on site rounds up to 5 min, set 21 Oct (was 15, then 10)
 const roundUp = m => Math.ceil(m / ROUND_TO) * ROUND_TO;
 
-function staffing(workload){
+// opts (per service, optional): limit = most minutes booked online, one = always a single professional, reason = text for the call screen.
+function staffing(workload, opts){
+  opts = opts || {};
   workload = Math.round(workload * 1e6) / 1e6;   // clears float dust such as 120.00000000000003
-  if (workload > LIMIT) return {care:true, reason:'More than 8 hours of work'};
-  const pros = BAND(workload);
+  if (workload > (opts.limit || LIMIT)) return {care:true, reason:opts.reason || 'More than 8 hours of work'};
+  const pros = opts.one ? 1 : BAND(workload);
   const each = workload / pros;
   return {care:false, workload, pros, each, onsite:roundUp(each)};
 }
@@ -806,23 +809,18 @@ function blockSteps(labels){
 function big(v,l){ return `<div class="bigblock"><span class="bigv">${v}</span><span class="bigl">${l}</span></div>`; }
 
 /* ---------- 1. Toilet Cleaning ---------- */
-const TOILET_FACILITY = [
-  {id:'fac_single', name:'Single toilet', sqft:'Up to 300 sqft',      help:'Small QSR or cafe',              base:15},
-  {id:'fac_small',  name:'Small',         sqft:'300 to 600 sqft',     help:'Restaurant or small retail',     base:15},
-  {id:'fac_medium', name:'Medium',        sqft:'600 to 1,000 sqft',   help:'Retail, office or restaurant',   base:20},
-  {id:'fac_large',  name:'Large',         sqft:'1,000 to 2,000 sqft', help:'Office or hotel',                base:25},
-  {id:'fac_xl',     name:'Very large',    sqft:'2,000 to 4,000 sqft', help:'Large office or facility',       base:30},
-  {id:'fac_complex',name:'Complex',       sqft:'Above 4,000 sqft',    help:'Mall, cinema or office complex', base:40}
-];
-// Fixture minutes moved to the nearest 5, set 21 Oct (sheet had urinal 7, basin 6, mirror 3, countertop 3, cubicle 4).
+// Pilot rates, 23 Dec: one flat base for the whole booking (no facility size), the cubicle time is inside the WC line.
+// Minimum price (149) is the setting.min_price row in the price file. The 25% launch offer is taken off AFTER that minimum.
+const TOILET_BASE_MIN = 10;      // floors, wall spot cleaning, touchpoints and drying, once across all washrooms
+const TOILET_MIN_MINS = 20;      // shortest visit
+const TOILET_LIMIT = 240;        // one fixer, 4 hours at most; above this the booking goes to a call
 const TOILET_FIX = [
-  {id:'wc_qty', name:'WC / toilets', min:10, max:100},
-  {id:'urinal_qty', name:'Urinals', min:5, max:100},
-  {id:'wash_basin_qty', name:'Wash basins', min:5, max:100},
-  {id:'mirror_qty', name:'Mirrors', min:5, max:100},
-  {id:'countertop_qty', name:'Countertops', min:5, max:50}
+  {id:'wc_qty', name:'WC with cubicle', min:6, max:100},
+  {id:'urinal_qty', name:'Urinals', min:3, max:100},
+  {id:'wash_basin_qty', name:'Washbasins', min:3, max:100},
+  {id:'mirror_qty', name:'Mirrors', min:2, max:100},
+  {id:'countertop_qty', name:'Countertops', min:2, max:50}
 ];
-const CUBICLE_MIN = 5;
 
 /* ---------- 2. Opening & Closing Cleaning ---------- */
 const OC_PACKAGES = [
@@ -1132,33 +1130,30 @@ const SERVICES = [
 {
   id:'toilet_cleaning', name:'Toilet Cleaning', cat:'Cleaning', icon:I.wc,
   skipDetails:true, contentOnReview:true,
-  tagline:'Washroom cleaning priced on facility size and fixture counts',
-  sub:'Toilet cleaning based on facility type and fixture quantities.',
+  tagline:'Washroom cleaning priced on your fixture counts',
+  sub:'Routine washroom cleaning for restaurants, stores and other business premises.',
+  careReason:'This is a large job for one fixer',
   content:{
-    included:['WC and toilet cleaning','Urinal cleaning','Wash basin and mirror cleaning',
-      'Cubicle and partition cleaning','Countertop cleaning','Floor cleaning and final mop','Wall tiles up to 6 ft'],
-    notIncluded:null,
+    included:['Clean Indian and Western WCs and urinals','Wipe cubicle doors, partitions and handles','Clean basins, taps, mirrors and counters',
+      'Wipe flush buttons and other touchpoints','Spot-clean splashes on accessible walls','Scrub, mop and dry washroom floors'],
+    notIncluded:['Heavy stains, limescale or acid washing','Drain or toilet unblocking and repairs','Ceilings, vents and exhaust fans',
+      'Emptying bins or removing waste','Sewage spills or hazardous waste cleanup'],
     ready:['Cleaning material, provided by the facility'],
-    how:['Choose your facility type and the fixture counts',
-         'Floor, final mop and wall tiles up to 6 ft are already included',
+    how:['Count each type of fixture across all your washrooms',
+         'Floors, wall spot cleaning, touchpoints and drying are covered once by the base',
          'We work out the price and the approximate time']
   },
-  init:() => ({facility:'fac_small', qty:{wc_qty:1, urinal_qty:0, wash_basin_qty:1, mirror_qty:1, countertop_qty:0}, note:'', photo:''}),
+  init:() => ({qty:{wc_qty:1, urinal_qty:0, wash_basin_qty:1, mirror_qty:1, countertop_qty:0}, note:'', photo:''}),
   steps:[
-    {title:'Your facility', build:st =>
-      UI.q('What kind of place is it?',
-        'Go by the floor area. This sets the base allowance that covers the floor, the final mop and wall tiles up to 6 ft.',
-        UI.cards('facility', TOILET_FACILITY, st.facility, {sub:'sqft'}))},
     {title:'Fixtures', build:st => {
-      const f = TOILET_FACILITY.find(x => x.id === st.facility);
       const total = Object.values(st.qty).reduce((a,b)=>a+b,0);
-      return UI.q('How many of each?', `The ${f.name.toLowerCase()} facility size already covers the floor, the final mop and wall tiles up to 6 ft.`,
+      return UI.q('How many of each?', 'Count each type across all the washrooms at your place. Floors, wall spot cleaning, touchpoints and drying are covered once, for the whole booking.',
           `<div class="rows">` + TOILET_FIX.map(x => {
             const v = st.qty[x.id];
-            const per = x.id === 'wc_qty' ? x.min + CUBICLE_MIN : x.min;
             return UI.stepRow('qty.'+x.id, x.name, '', v, 0, x.max, v>0);
           }).join('') + `</div>`)
         + (total === 0 ? `<div class="warnnote"><strong>Pick at least one fixture.</strong> There is nothing to clean yet.</div>` : '')
+        + `<div class="note" style="margin-top:9px">For large public facilities, or if you think you need more than one fixer, choose your counts anyway. We will take it over a call and WhatsApp.</div>`
         + UI.q('Add a photo','Optional. Helps your fixer see the space before they arrive.',
             `<label class="upload"><input type="file" accept="image/*" data-input="photo" data-key="photo">
              ${st.photo ? `<span class="uplabel">${esc(st.photo)}</span><span class="upsub">Tap to choose a different photo</span>`
@@ -1168,14 +1163,12 @@ const SERVICES = [
   ],
   valid:st => Object.values(st.qty).reduce((a,b)=>a+b,0) > 0,
   calc:st => {
-    const f = TOILET_FACILITY.find(x => x.id === st.facility);
     const parts = TOILET_FIX.map(x => ({name:x.name, qty:st.qty[x.id], mins:st.qty[x.id]*x.min}));
-    const cubMins = st.qty.wc_qty * CUBICLE_MIN;
-    const workload = f.base + parts.reduce((a,p)=>a+p.mins,0) + cubMins;
-    return Object.assign({f, parts, cubMins}, staffing(workload));
+    // The base is added once; a visit is never shorter than TOILET_MIN_MINS.
+    const workload = Math.max(TOILET_MIN_MINS, TOILET_BASE_MIN + parts.reduce((a,p)=>a+p.mins,0));
+    return Object.assign({parts}, staffing(workload, {limit:TOILET_LIMIT, one:true, reason:'More than 4 hours of work for one fixer'}));
   },
-  rows:(st,r) => [['Facility', r.f.name + ' · ' + r.f.sqft.toLowerCase()]]
-    .concat(TOILET_FIX.filter(x => st.qty[x.id] > 0).map(x => [x.name, st.qty[x.id]]))
+  rows:(st,r) => TOILET_FIX.filter(x => st.qty[x.id] > 0).map(x => [x.name, st.qty[x.id]])
     .concat(st.photo ? [['Photo', st.photo]] : [])
 },
 
@@ -1802,7 +1795,7 @@ const pAddons = (id, list, qty) => list.reduce((t, a) => {
 }, 0);
 const pBlockPrice = (id, st, r) => r.people * (pNeed(id, st.dur) + (r.extra ? r.extra * pNeed(id, 'extra_hour') : 0));
 const PRICERS = {
-  toilet_cleaning:(id, st) => pNeed(id, st.facility)
+  toilet_cleaning:(id, st) => pNeed(id, 'base')
     + TOILET_FIX.reduce((t, x) => st.qty[x.id] ? t + st.qty[x.id] * pNeed(id, x.id) : t, 0),
   opening_closing:(id, st) => {
     if (pFollows(id, 'same_price_open_close', true) === false) throw NO_PRICE;   // separate opening and closing prices are not supported
@@ -3082,7 +3075,9 @@ function renderCare(r){
       <div class="caretext">${reason}. Our team will plan the fixers and the time with you, and confirm a price before anything starts.</div>
       <div class="caretext">Leave your number and we'll call you back.</div>
       ${CARE_NUMBER ? `<a class="carenum" href="tel:${esc(CARE_NUMBER.replace(/[^\d+]/g,''))}">Or call us on ${esc(CARE_NUMBER)}</a>` : ''}
+      <a class="carewa" data-wa="care_screen" href="${waLink('Hi Shyft On, I need a quote for ' + svc.name + '. ' + reason + '.')}" target="_blank" rel="noopener">Get a quote on WhatsApp</a>
     </div>`;
+  bindWaLinks($screen);
   footerBar(`<div class="estimate care">${I.clock}<span>Needs a call</span></div>
     <button class="btn" id="callback">Request a call back</button>
     <button class="btn ghost" id="chg">Change my answers</button>`);

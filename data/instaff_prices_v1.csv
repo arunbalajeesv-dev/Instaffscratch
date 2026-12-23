@@ -1,18 +1,13 @@
 service_id,item_key,value,item,charged_per
-toilet_cleaning,fac_single,70,Single toilet (up to 300 sqft),per booking
-toilet_cleaning,fac_small,100,Small (300 to 600 sqft),per booking
-toilet_cleaning,fac_medium,150,"Medium (600 to 1,000 sqft)",per booking
-toilet_cleaning,fac_large,200,"Large (1,000 to 2,000 sqft)",per booking
-toilet_cleaning,fac_xl,250,"Very large (2,000 to 4,000 sqft)",per booking
-toilet_cleaning,fac_complex,320,"Complex (above 4,000 sqft)",per booking
-toilet_cleaning,wc_qty,15,WC / toilets,each
-toilet_cleaning,urinal_qty,15,Urinals,each
-toilet_cleaning,wash_basin_qty,10,Wash basins,each
+toilet_cleaning,base,99,"Base for the whole booking (floors, wall spot cleaning, touchpoints, drying)",per booking
+toilet_cleaning,wc_qty,30,WC with cubicle,each
+toilet_cleaning,urinal_qty,20,Urinals,each
+toilet_cleaning,wash_basin_qty,15,Washbasins,each
 toilet_cleaning,mirror_qty,10,Mirrors,each
-toilet_cleaning,countertop_qty,15,Countertops,each
+toilet_cleaning,countertop_qty,10,Countertops,each
 toilet_cleaning,setting.method,package,,
 toilet_cleaning,setting.rate_per_worker_hour,,,
-toilet_cleaning,setting.min_price,,,
+toilet_cleaning,setting.min_price,149,,
 toilet_cleaning,setting.two_pro_extra,,,
 toilet_cleaning,setting.live,Y,,
 opening_closing,pkg_small,180,Small (0 to 20 seats),per booking

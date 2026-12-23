@@ -13,22 +13,17 @@ window.INSTAFF_PRICES = {
  "services": {
   "toilet_cleaning": {
    "items": {
-    "fac_single": 70,
-    "fac_small": 100,
-    "fac_medium": 150,
-    "fac_large": 200,
-    "fac_xl": 250,
-    "fac_complex": 320,
-    "wc_qty": 15,
-    "urinal_qty": 15,
-    "wash_basin_qty": 10,
+    "base": 99,
+    "wc_qty": 30,
+    "urinal_qty": 20,
+    "wash_basin_qty": 15,
     "mirror_qty": 10,
-    "countertop_qty": 15
+    "countertop_qty": 10
    },
    "settings": {
     "method": "package",
     "rate_per_worker_hour": "",
-    "min_price": "",
+    "min_price": "149",
     "two_pro_extra": "",
     "live": "Y"
    },
