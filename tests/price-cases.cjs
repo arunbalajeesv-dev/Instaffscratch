@@ -31,8 +31,6 @@ const CASES = [
     st => { st.service = 'closing'; st.pkg = 'pkg_medium'; Object.assign(st.qty, { fan_qty: 2, carpet_sqft: 250, outdoor_sqft: 500 }); }],
   ['Store, SC03, 10 deep racks, 250 sqft wall, 7 fixtures', 620, 'store_cleaning',
     st => { st.size = 'SC03'; Object.assign(st.qty, { deep_rack_bays: 10, wall_area_sqft: 250, fixture_count: 7 }); }],
-  ['Kitchen, medium, tile, 2 extra counters, 1 two-door fridge, 1 extra hob', 365, 'kitchen_equipment_cleaning',
-    st => { st.size = 'medium'; st.tile = true; Object.assign(st.qty, { extra_counters_qty: 2, fridge_2door: 1, extra_hob_qty: 1 }); }],
   ['KST, 151 to 350 pcs, 2 trolleys, 150 pcs bulk sanitisation', 250, 'kst_dishwashing',
     st => { st.pkg = 'pkg_moderate'; Object.assign(st.qty, { trolley_qty: 2, bulk_sanitisation_qty: 150 }); }],
   ['POS, 3 people, 2 hours + 1 extra hour', 1080, 'pos_support',
@@ -105,7 +103,7 @@ console.log('\n--- Safety rules');
 {
   const ids = Object.keys(w.INSTAFF_PRICES.services).sort().join(',');
   const app = SERVICES.map(s => s.id).sort().join(',');
-  check('The price file and the app list the same 13 services', ids === app, true);
+  check('The price file and the app list the same 15 services', ids === app, true);
   const A = w.INSTAFF_PRICES.all.settings;
   check('tax_included is Y (no GST added)', A.tax_included, 'Y');
   check('show_price_as is Fixed (label "Price")', w.eval('priceLabel')(), 'Price');
@@ -158,6 +156,47 @@ console.log('\n--- Restaurant Housekeeping: duration only, price pending');
   check('More than 4 hours goes to a call', `${!!x.r.care}/${x.p}`, 'true/null');
   x = run('dur_90', P => { P.services.service_time_cleaning.items.dur_90 = 400; });
   check('With a price filled in (400) it prices and the first booking gets 25% off', `${x.p}/${x.q.pay}`, '400/300');
+}
+
+console.log('\n--- Kitchen Cleaning, Equipment Cleaning and Equipment Deep Cleaning');
+{
+  const t = loadApp(true);
+  const mk = (id, set, tweak) => { const T = tweak ? loadApp(true, tweak) : t; const sv = T.byId(id), st = sv.init(); set(st); const r = sv.calc(st);
+    return { sv, st, r, T, p: T.w.priceFor(sv, st, r), q: T.w.eval('quoteFor')(sv, st, r) }; };
+  // Equipment Cleaning
+  let x = mk('equipment_cleaning', st => { st.qty.oven = 2; st.qty.mixer = 1; });
+  check('Equipment Cleaning: 2 ovens + 1 mixer = 100 base + 80 + 15', x.p, 195);
+  check('...and 15 + 30 + 5 = 50 minutes', `${x.r.workload}/${x.r.onsite}/${x.r.pros}`, '50/50/1');
+  check('...first booking pays 25% off (146)', x.q.pay, 146);
+  check('Equipment Cleaning needs at least one unit', x.sv.valid(x.sv.init()), false);
+  x = mk('equipment_cleaning', st => { st.qty.fridge_3door = 20; });
+  check('Equipment Cleaning above 240 minutes goes to a call', `${!!x.r.care}/${x.p}`, 'true/null');
+  // Kitchen Cleaning: base price pending
+  x = mk('kitchen_equipment_cleaning', st => { st.size = 'medium'; st.tile = true; st.qty.oven = 2; });
+  check('Kitchen Cleaning: base prices are pending, so the price is on call', x.p, null);
+  check('...time is the existing base 90 + tiles 30 + 2 ovens 30 = 150', `${x.r.workload}/${x.r.onsite}`, '150/150');
+  const withBase = P => { P.services.kitchen_equipment_cleaning.items.medium = 170; };
+  x = mk('kitchen_equipment_cleaning', st => { st.size = 'medium'; st.tile = true; st.qty.oven = 2; }, withBase);
+  const y = mk('kitchen_equipment_cleaning', st => { st.size = 'medium'; }, withBase);
+  check('Medium kitchen with a base of 170, tiles 20, two ovens 80 = 270', x.p, 270);
+  check('Tiles and two ovens add Rs 100 and 60 minutes to a medium kitchen package', `${x.p - y.p}/${x.r.workload - y.r.workload}`, '100/60');
+  x = mk('kitchen_equipment_cleaning', st => { st.size = 'medium'; st.tile = true; Object.assign(st.qty, { oven: 2, mixer: 1 }); }, withBase);
+  const z = mk('kitchen_equipment_cleaning', st => { st.size = 'medium'; st.tile = true; }, withBase);
+  check('2 ovens + a mixer add 95 and 35 minutes to a Kitchen Cleaning booking', `${x.p - z.p}/${x.r.workload - z.r.workload}`, '95/35');
+  x = mk('kitchen_equipment_cleaning', st => { st.size = 'over'; });
+  check('Kitchen above 1,500 sq ft goes to a call', `${!!x.r.care}/${x.p}`, 'true/null');
+  check('The three kitchen services all ask for the gas confirmation', ['kitchen_equipment_cleaning', 'equipment_cleaning'].every(id => /gas supply/.test(t.byId(id).disclaimer.text) && t.byId(id).acceptText), true);
+  // Equipment Deep Cleaning: a quote
+  const dc = t.byId('equipment_deep_cleaning');
+  const st = dc.init();
+  check('Deep Cleaning: nothing is valid until a unit is entered and the gas box is ticked', dc.valid(st), false);
+  st.gas = true; check('...ticked but no valid row still needs a quantity (default 1 door fridge x 1 is valid)', dc.valid(st), true);
+  st.cat = 'dishwasher'; check('A dishwasher needs its machine type typed', dc.valid(st), false);
+  st.rows[0].text = 'under-counter'; check('...valid once the type is typed', dc.valid(st), true);
+  st.other.push({ name: 'Deep fryer', qty: 1 });
+  const lines = dc.rows(st, {}).map(([k, v]) => k + ': ' + v).join(' | ');
+  check('Its list holds the machine, the other item and the confirmation', /Dishwasher: 1 \(under-counter\)/.test(lines) && /Other: Deep fryer: 1/.test(lines) && /Confirmed/.test(lines), true);
+  check('The price is never shown (no price rule)', t.w.priceFor(dc, st, dc.calc(st)), null);
 }
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');

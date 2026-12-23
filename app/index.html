@@ -943,46 +943,98 @@ const PK_PACKAGING = [
   {id:'pouch', label:'Pouch'},{id:'box', label:'Box'}
 ];
 
-/* ---------- 7. Kitchen Equipment Cleaning (workbook v2, 13 Oct; revised 21 Oct) ---------- */
+/* ---------- 7. Kitchen Cleaning, Equipment Cleaning, Equipment Deep Cleaning (new logic 23 Dec) ---------- */
+// Kitchen Cleaning keeps the id kitchen_equipment_cleaning. Base TIMES are the existing ones; the base PRICES are
+// pending (blank in the price file), so a Kitchen Cleaning booking shows "Confirmed on call" until they are filled in.
 const KE_SIZES = [
-  {id:'small',  name:'Small',  sqft:'Up to 300 sqft',   base:60,  tile:25, inc:{counter:2, shelf:2, storage:2, sink:1, hob:1, burner:1}},
-  {id:'medium', name:'Medium', sqft:'Up to 600 sqft',   base:90,  tile:30, inc:{counter:4, shelf:4, storage:4, sink:2, hob:1, burner:1}},
-  {id:'large',  name:'Large',  sqft:'Up to 1,000 sqft', base:105, tile:40, inc:{counter:6, shelf:6, storage:6, sink:2, hob:1, burner:1}},
-  {id:'xl',     name:'XL',     sqft:'Up to 1,500 sqft', base:150, tile:50, inc:{counter:8, shelf:8, storage:8, sink:3, hob:1, burner:1}},
-  {id:'over',   name:'Above 1,500 sqft', sqft:'needs a call', care:true}
+  {id:'small',  name:'Small',       sqft:'Up to 300 sq ft',     base:60,  tile:25},
+  {id:'medium', name:'Medium',      sqft:'301 to 600 sq ft',    base:90,  tile:30},
+  {id:'large',  name:'Large',       sqft:'601 to 1,000 sq ft',  base:105, tile:40},
+  {id:'xl',     name:'Extra large', sqft:'1,001 to 1,500 sq ft',base:150, tile:50},
+  {id:'over',   name:'Custom',      sqft:'Above 1,500 sq ft',   care:true}
 ];
-// Package items beyond the allowance. Hob and stove / burner moved to the equipment step, 21 Oct.
-const KE_EXTRAS = [
-  {id:'extra_counters_qty',         name:'Counters and work surfaces', inc:'counter', mins:10, max:30},
-  {id:'extra_shelf_exterior_qty',   name:'Shelf exteriors',            inc:'shelf',   mins:10, max:30},
-  {id:'extra_storage_exterior_qty', name:'Storage exteriors',          inc:'storage', mins:10, max:30},
-  {id:'extra_sink_qty',             name:'Sinks',                      inc:'sink',    mins:20, max:10}
+const KITCHEN_LIMIT = 240;       // one fixer, 4 hours at most; above this the booking goes to a call
+const EQ_STANDALONE_MIN = 15;    // Equipment Cleaning on its own: base time, once (the base price is the "base" row)
+const EQ_INT = 'Exterior + accessible interior', EQ_EXT = 'Accessible exterior';
+// One list for Equipment Cleaning and for the Kitchen Cleaning add-on. Rates are in the price file under both services.
+const EQ_LIST = [
+  {id:'fridge_1door', name:'Refrigerator, 1 door', scope:EQ_INT, mins:10},
+  {id:'fridge_2door', name:'Refrigerator, 2 doors', scope:EQ_INT, mins:15},
+  {id:'fridge_3door', name:'Refrigerator, 3 doors', scope:EQ_INT, mins:20},
+  {id:'freezer_140', name:'Freezer, up to 140 L', scope:EQ_INT, mins:10},
+  {id:'freezer_300', name:'Freezer, 141 to 300 L', scope:EQ_INT, mins:15},
+  {id:'freezer_750', name:'Freezer, 301 to 750 L', scope:EQ_INT, mins:20},
+  {id:'gas_range', name:'Gas range / hob', scope:EQ_EXT, mins:10},
+  {id:'burner', name:'Standalone stove / burner', scope:EQ_EXT, mins:10},
+  {id:'griddle', name:'Griddle / hot plate', scope:EQ_EXT, mins:10},
+  {id:'deep_fryer', name:'Deep fryer', scope:EQ_INT, mins:15},
+  {id:'oven', name:'Oven', scope:EQ_INT, mins:15},
+  {id:'tandoor', name:'Tandoor', scope:EQ_INT, mins:15},
+  {id:'microwave', name:'Microwave', scope:EQ_INT, mins:10},
+  {id:'mixer', name:'Mixer', scope:EQ_INT, mins:5},
+  {id:'grinder', name:'Grinder', scope:EQ_INT, mins:10},
+  {id:'blender', name:'Blender', scope:EQ_INT, mins:5},
+  {id:'chimney', name:'Chimney / exhaust hood', scope:EQ_EXT, mins:15},
+  {id:'dishwasher', name:'Dishwasher', scope:EQ_EXT, mins:10}
 ];
-const KE_EQUIP = [
-  {g:'Cooking', id:'extra_hob_qty', name:'Hob', mins:15, inc:'hob', max:10},
-  {g:'Cooking', id:'extra_burner_qty', name:'Stove / burner', mins:15, inc:'burner', max:10},
-  {g:'Cooking', id:'griddle', name:'Griddle / Hot plate', mins:15},
-  {g:'Cooking', id:'deep_fryer', name:'Deep fryer', mins:20},
-  {g:'Cooking', id:'oven', name:'Oven', mins:10},
-  {g:'Cooking', id:'tandoor', name:'Tandoor', mins:20},
-  {g:'Cooking', id:'microwave', name:'Microwave', mins:10},
-  {g:'Cold storage', id:'fridge_1door', name:'Refrigerator, 1 door', mins:20},
-  {g:'Cold storage', id:'fridge_2door', name:'Refrigerator, 2 door', mins:30},
-  {g:'Cold storage', id:'fridge_3door', name:'Refrigerator, 3 door', mins:40},
-  {g:'Cold storage', id:'freezer_70_140', name:'Freezer, 70 to 140 L', mins:20},
-  {g:'Cold storage', id:'freezer_150_300', name:'Freezer, 150 to 300 L', mins:30},
-  {g:'Cold storage', id:'freezer_300_750', name:'Freezer, 300 to 750 L', mins:45},
-  {g:'Surfaces', id:'rack_interior', name:'Rack / equipment stand, interior', mins:10},
-  {g:'Machines', id:'mixer', name:'Mixer / Grinder / Blender', mins:10},
-  {g:'Machines', id:'dishwasher', name:'Dishwasher machine', mins:20},
-  {g:'Machines', id:'exhaust_fan', name:'Exhaust fan', mins:15},
-  {g:'Machines', id:'chimney', name:'Chimney exterior', mins:20},
-  {g:'Other', id:'fan', name:'Fan', mins:10},
-  {g:'Other', id:'window', name:'Window', mins:20},
-  {g:'Other', id:'sanitisation', name:'Kitchen sanitisation', mins:15}
+const eqQty = () => Object.fromEntries(EQ_LIST.map(x => [x.id, 0]));
+const eqLines = qty => EQ_LIST.filter(x => (qty[x.id] || 0) > 0).map(x => ({x, qty:qty[x.id], mins:qty[x.id] * x.mins}));
+const eqTotal = qty => EQ_LIST.reduce((t, x) => t + (qty[x.id] || 0), 0);
+const eqRowsHTML = qty => `<div class="rows">` + EQ_LIST.map(x => {
+  const v = qty[x.id] || 0;
+  return UI.stepRow('qty.' + x.id, x.name, x.scope, v, 0, 20, v > 0);
+}).join('') + `</div>`;
+// The gas and isolation confirmation every kitchen service asks for.
+const GAS_TEXT = 'I confirm that authorised site staff will turn off the kitchen gas supply before cleaning and keep it off throughout the service. They will empty, cool and safely isolate equipment being cleaned before work begins.';
+const GAS_ACCEPT = 'I confirm this and accept the service terms';
+const EQ_NOT_LISTED = () => `<div class="note" style="margin-top:9px">Not listed, or a different size? Choose what you can, then <a class="tclink" data-wa="equipment_quote" href="${waLink('Hi Shyft On, I need a quote for equipment cleaning that is not on your list.')}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</div>`;
+
+// Equipment Deep Cleaning: a quote only. The customer lists the equipment; a specialist confirms scope, price and time.
+const DC_CATS = [
+  {id:'refrigerator', name:'Refrigerator', sub:'Number of doors and quantity', opts:['1 door','2 doors','3 doors'], optLabel:'Doors'},
+  {id:'freezer', name:'Freezer', sub:'Capacity in litres and quantity', opts:['Up to 140 L','141 to 300 L','301 to 750 L','Above 750 L'], optLabel:'Capacity'},
+  {id:'oven_group', name:'Oven, tandoor or microwave', sub:'Separate quantity for each appliance type', fixed:['Oven','Tandoor','Microwave']},
+  {id:'hood', name:'Chimney / exhaust hood', sub:'Hood only or hood with ducts, size and quantity', opts:['Hood only','Hood with ducts'], optLabel:'Type', sizeText:true},
+  {id:'dishwasher', name:'Dishwasher', sub:'Machine type and quantity', typeText:true}
 ];
-const KE_INC_LABEL = {counter:'Counters and work surfaces', shelf:'Shelf exteriors', storage:'Storage exteriors',
-                      sink:'Sinks', hob:'Hob', burner:'Stove / burner'};
+const DC_OTHER = ['Deep fryer','Gas range / hob','Griddle / hot plate','Oven','Tandoor','Microwave','Mixer','Grinder','Blender','Refrigerator','Freezer','Chimney / exhaust hood','Dishwasher'];
+const dcCat = st => DC_CATS.find(c => c.id === st.cat) || DC_CATS[0];
+function dcNewRows(c){
+  if (c.fixed) return c.fixed.map(n => ({opt:n, text:'', qty:0}));
+  return [{opt:c.opts ? c.opts[0] : '', text:'', qty:1}];
+}
+function dcEnsure(st){ if (st.rowsCat !== st.cat){ st.rowsCat = st.cat; st.rows = dcNewRows(dcCat(st)); } }
+const dcMain = st => (st.rows || []).reduce((t, r) => t + (r.qty || 0), 0);
+function dcValid(st){
+  dcEnsure(st);
+  const c = dcCat(st);
+  if (dcMain(st) < 1 || !st.gas) return false;
+  if (c.typeText && st.rows.some(r => (r.qty || 0) > 0 && !r.text.trim())) return false;
+  return true;
+}
+function dcRowCard(c, r, i, n){
+  const single = !!c.fixed;
+  if (single) return UI.stepRow('rows.' + i + '.qty', r.opt, '', r.qty, 0, 99, r.qty > 0);
+  return `<div class="linecard">
+    <div class="linehead"><span class="linetitle">${esc(c.name)} ${i + 1}</span>${n > 1 ? `<button class="linerm" data-dcrm="${i}">Remove</button>` : ''}</div>
+    ${c.opts ? `<div class="sectitle">${esc(c.optLabel)}</div><div class="chips">${c.opts.map(o =>
+      `<button class="chip" data-dcopt="${i}" data-v="${esc(o)}" aria-pressed="${r.opt === o}">${esc(o)}</button>`).join('')}</div>` : ''}
+    ${c.sizeText ? `<input class="tinput" data-dctext="${i}" placeholder="Size, for example 6 ft (optional)" value="${esc(r.text)}">` : ''}
+    ${c.typeText ? `<input class="tinput ${r.text.trim() ? '' : 'need'}" data-dctext="${i}" placeholder="Machine type, for example under-counter or hood type (required)" value="${esc(r.text)}">` : ''}
+    ${UI.stepRow('rows.' + i + '.qty', 'How many?', '', r.qty, 1, 99, false)}
+  </div>`;
+}
+function dcBind(screen){
+  const rows = st.rows, other = st.other;
+  screen.querySelectorAll('[data-dcopt]').forEach(b => b.onclick = () => { rows[+b.dataset.dcopt].opt = b.dataset.v; render(); });
+  screen.querySelectorAll('[data-dcrm]').forEach(b => b.onclick = () => { rows.splice(+b.dataset.dcrm, 1); render(); });
+  const add = screen.querySelector('#dcadd'); if (add) add.onclick = () => { rows.push(dcNewRows(dcCat(st))[0]); render(); };
+  screen.querySelectorAll('[data-dctext]').forEach(inp => inp.oninput = () => {
+    rows[+inp.dataset.dctext].text = inp.value; inp.classList.toggle('need', !inp.value.trim()); refreshFooter(); });
+  screen.querySelectorAll('[data-ocrm]').forEach(b => b.onclick = () => { other.splice(+b.dataset.ocrm, 1); render(); });
+  const oadd = screen.querySelector('#ocadd'); if (oadd) oadd.onclick = () => { other.push({name:'', qty:1}); render(); };
+  screen.querySelectorAll('[data-ocname]').forEach(inp => inp.oninput = () => { other[+inp.dataset.ocname].name = inp.value; });
+}
 
 /* ---------- 8. Loading & Unloading (brief 14 Oct; revised 21 Oct) ---------- */
 const LU_SERVICE = [
@@ -1272,75 +1324,132 @@ const SERVICES = [
   rows:(st,r) => [['Store size', r.s.name]].concat(r.lines.map(l => [l.a.name, addonText(l.a, l.qty)]))
 },
 
-/* ===== KITCHEN EQUIPMENT CLEANING ===== */
+/* ===== KITCHEN CLEANING (id kept as kitchen_equipment_cleaning) ===== */
 {
-  id:'kitchen_equipment_cleaning', name:'Kitchen Equipment Cleaning', cat:'Cleaning', icon:I.pot,
-  tagline:'Deep cleaning of cooking, cold-storage and prep equipment',
-  sub:'Deep cleaning of cooking, cold-storage and prep equipment. Your package scope loads from your kitchen size.',
+  id:'kitchen_equipment_cleaning', name:'Kitchen Cleaning', cat:'Cleaning', icon:I.pot,
+  tagline:'Book by kitchen size. Add wall tiles and equipment only when needed',
+  sub:'Book by kitchen size. Add wall tiles and equipment only when needed.',
+  careReason:'This is a large job for one fixer',
   skipDetails:true, contentOnReview:true,
   content:{
-    included:['Counters and work surfaces, up to the package allowance','Shelf and storage exteriors, up to the package allowance',
-      'Sinks, up to the package allowance','One hob and one stove / burner','Basic surface degreasing'],
-    notIncluded:['Extra equipment or items beyond the package allowance, unless you add them'],
+    included:['Floors','Accessible drain covers and surrounding areas','Sinks','Prep tables and counters','Splash walls','Accessible shelves',
+      'Bin exteriors and bin areas','Food-contact surfaces, cleaned and sanitised under your site procedure'],
+    notIncluded:['Equipment cleaning, unless you add it','Drain unblocking','Emptying bins','Waste transport'],
     ready:null,
-    how:['Choose your kitchen size and your package scope loads automatically','Add only the extra equipment and items you need',
+    how:['Choose your kitchen size and whether the wall tiles need cleaning','Add equipment surface cleaning only if you need it',
          'We work out the price and the approximate time']
   },
-  // On review, Included shows the actual quantities of the package they picked.
-  reviewIncluded:st => {
-    const s = KE_SIZES.find(x => x.id === st.size);
-    return [`${s.inc.counter} counters and work surfaces`, `${s.inc.shelf} shelf exteriors`, `${s.inc.storage} storage exteriors`,
-            plural(s.inc.sink,'sink'), 'One hob and one stove / burner', 'Basic surface degreasing'];
-  },
-  init:() => ({size:'medium',
-    qty:Object.fromEntries(KE_EXTRAS.map(x=>[x.id,0]).concat(KE_EQUIP.map(x=>[x.id,0]))),
-    tile:false, note:''}),
+  init:() => ({size:'medium', tile:false, qty:eqQty()}),
   steps:[
     {title:'Your kitchen', build:st => {
       const s = KE_SIZES.find(x => x.id === st.size);
-      return UI.q('How big is your kitchen?','Your package scope loads automatically.',
-          UI.cards('size', KE_SIZES, st.size, {sub:'sqft'}))
-        + (s.care ? '' : UI.sec(`Included in ${s.name}`,
-            `<div class="inclist">${Object.keys(KE_INC_LABEL).map(k =>
-              `<span>${KE_INC_LABEL[k]}</span><span>${s.inc[k]}</span>`).join('')}</div>
-             <div class="note" style="margin-top:9px">Basic surface degreasing is part of every package.</div>`));
+      return UI.q('How big is your kitchen?', '', UI.cards('size', KE_SIZES, st.size, {sub:'sqft'}))
+        + (s.care ? '' : UI.q('Would you like the wall tiles cleaned?', 'Routine splash-wall wiping is already included.',
+            UI.seg('tile', [{v:'yes', n:'Yes'}, {v:'no', n:'No'}], st.tile ? 'yes' : 'no')));
     }},
-    {title:'Equipment', build:st => {
-      const s = KE_SIZES.find(x => x.id === st.size);
-      const groups = ['Cooking','Cold storage','Surfaces','Machines','Other'];
-      return UI.q('Which equipment needs cleaning?','One hob and one stove / burner are in your package. Add anything else, or leave it at zero.',
-          groups.map(g => `<div class="grouplabel">${g}</div><div class="rows">` +
-            KE_EQUIP.filter(e => e.g === g).map(e => {
-              const v = st.qty[e.id];
-              const sub = e.inc ? `${s.inc[e.inc]} included` : '';
-              return UI.stepRow('qty.'+e.id, e.inc ? 'Extra ' + e.name.toLowerCase() : e.name,
-                sub, v, 0, e.max || 99, v>0);
-            }).join('') + `</div>`).join(''));
-    }},
-    {title:'Extra items', build:st => {
-      const s = KE_SIZES.find(x => x.id === st.size);
-      return UI.q('Need more than your package covers?','Only add the quantity above your allowance.',
-          `<div class="rows">` + KE_EXTRAS.map(x => {
-            const v = st.qty[x.id];
-            return UI.stepRow('qty.'+x.id, x.name, `${s.inc[x.inc]} included`, v, 0, x.max, v>0);
-          }).join('') + `</div>`)
-        + UI.q('Wall tiles','Sized to your kitchen.',
-            UI.toggle('tile','Tile cleaning, up to 6 ft', `For a ${s.name.toLowerCase()} kitchen`, st.tile))
-        ;
-    }}
+    {title:'Equipment', bind:sc => bindWaLinks(sc), build:st =>
+      UI.q('Equipment surface cleaning', 'Optional. Add only the equipment you need cleaned, or just continue.', eqRowsHTML(st.qty)) + EQ_NOT_LISTED()}
   ],
   calc:st => {
     const s = KE_SIZES.find(x => x.id === st.size);
-    if (s.care) return {care:true, reason:'A kitchen above 1,500 sqft', s};
-    const pick = list => list.filter(x => st.qty[x.id] > 0).map(x => ({x, qty:st.qty[x.id], mins:st.qty[x.id]*x.mins}));
-    const equip = pick(KE_EQUIP), extras = pick(KE_EXTRAS);
-    const workload = s.base + equip.concat(extras).reduce((a,l)=>a+l.mins,0) + (st.tile ? s.tile : 0);
-    return Object.assign({s, extras, equip}, staffing(workload));
+    if (s.care) return {care:true, reason:'A kitchen above 1,500 sq ft', s};
+    const equip = eqLines(st.qty);
+    const workload = s.base + (st.tile ? s.tile : 0) + equip.reduce((a, l) => a + l.mins, 0);
+    return Object.assign({s, equip}, staffing(workload, {limit:KITCHEN_LIMIT, one:true, reason:'More than 4 hours of work for one fixer'}));
   },
   rows:(st,r) => [['Kitchen', r.s.name + ' · ' + r.s.sqft.toLowerCase()]]
-    .concat(r.equip.map(l => [l.x.inc ? 'Extra ' + l.x.name.toLowerCase() : l.x.name, l.qty]))
-    .concat(r.extras.map(l => ['Extra ' + l.x.name.toLowerCase(), l.qty]))
-    .concat(st.tile ? [['Tile cleaning','Yes']] : [])
+    .concat(st.tile ? [['Wall tiles', 'Yes']] : [])
+    .concat(r.equip.map(l => [l.x.name, l.qty])),
+  disclaimer:{title:'Required customer confirmation', text:GAS_TEXT},
+  acceptText:GAS_ACCEPT
+},
+
+/* ===== EQUIPMENT CLEANING ===== */
+{
+  id:'equipment_cleaning', name:'Equipment Cleaning', cat:'Cleaning', icon:I.spray,
+  tagline:'Select quantities from one list and we clean the surfaces',
+  sub:'Select quantities from one list. The same list is used for a standalone visit or a kitchen add-on.',
+  careReason:'This is a large job for one fixer',
+  skipDetails:true, contentOnReview:true,
+  content:{
+    included:['Routine cleaning of the equipment you choose','Light residue on reachable surfaces, handles, doors, seals and tops'],
+    notIncluded:['Removing parts','Blades, gas fittings, ducts and heavy buildup','Unlisted equipment or sizes, which are quoted separately'],
+    ready:['Fryers drained by your staff before cleaning','Gas switched off and equipment emptied, cooled and isolated'],
+    how:['Choose the equipment and how many of each','We add the visit charge once, then each item',
+         'We work out the price and the approximate time']
+  },
+  init:() => ({qty:eqQty()}),
+  steps:[
+    {title:'Equipment', bind:sc => bindWaLinks(sc), build:st => {
+      const total = eqTotal(st.qty);
+      return UI.q('Which equipment needs cleaning?', 'Pick a quantity for each. A visit needs at least one. A built-in burner counts only as part of its range.', eqRowsHTML(st.qty))
+        + (total === 0 ? `<div class="warnnote"><strong>Pick at least one item.</strong> There is nothing to clean yet.</div>` : '')
+        + EQ_NOT_LISTED();
+    }}
+  ],
+  valid:st => eqTotal(st.qty) > 0,
+  calc:st => {
+    const equip = eqLines(st.qty);
+    const workload = EQ_STANDALONE_MIN + equip.reduce((a, l) => a + l.mins, 0);
+    return Object.assign({equip}, staffing(workload, {limit:KITCHEN_LIMIT, one:true, reason:'More than 4 hours of work for one fixer'}));
+  },
+  rows:(st,r) => r.equip.map(l => [l.x.name, l.qty]),
+  disclaimer:{title:'Required customer confirmation', text:GAS_TEXT},
+  acceptText:GAS_ACCEPT
+},
+
+/* ===== EQUIPMENT DEEP CLEANING (quote only) ===== */
+{
+  id:'equipment_deep_cleaning', name:'Equipment Deep Cleaning', cat:'Cleaning', icon:I.dish,
+  tagline:'Request a specialist quote for one or more units',
+  sub:'Request a specialist quote for one or more units. We confirm the scope before scheduling.',
+  quote:true,
+  skipDetails:true,
+  content:{
+    included:['A specialist confirms the price and time for each item before you pick a slot',
+      'The quote states the interiors and removable parts covered, any degreasing or descaling, and who reassembles the equipment',
+      'Ductwork only when it is quoted'],
+    notIncluded:[], ready:null,
+    how:['Choose the equipment type and tell us the quantities','Send it to us. Send photos on WhatsApp if you can',
+         'A specialist confirms the scope, price and time']
+  },
+  init:() => ({cat:'refrigerator', rowsCat:'', rows:[], other:[], gas:false}),
+  steps:[
+    {title:'Equipment type', build:st =>
+      UI.q('What needs deep cleaning?', 'Pick a category first. You enter quantities on the next screen.',
+        UI.cards('cat', DC_CATS, st.cat, {sub:'sub'}))},
+    {title:'Details', bind:dcBind, build:st => {
+      dcEnsure(st);
+      const c = dcCat(st), n = st.rows.length;
+      return UI.q(c.name, c.fixed ? 'Enter how many of each. At least one is needed.' : 'Enter the details. For different sizes, add another row.',
+          c.fixed ? `<div class="rows">${st.rows.map((r, i) => dcRowCard(c, r, i, n)).join('')}</div>`
+                  : st.rows.map((r, i) => dcRowCard(c, r, i, n)).join('') + `<button class="addline" id="dcadd">+ Add another row</button>`)
+        + UI.q('Add other equipment (optional)', 'Choose an appliance or type its name, and the quantity.',
+            `<datalist id="dclist">${DC_OTHER.map(o => `<option value="${esc(o)}">`).join('')}</datalist>`
+            + st.other.map((o, i) => `<div class="linecard">
+                <div class="linehead"><span class="linetitle">Other item ${i + 1}</span><button class="linerm" data-ocrm="${i}">Remove</button></div>
+                <input class="tinput" list="dclist" data-ocname="${i}" placeholder="Appliance name" value="${esc(o.name)}">
+                ${UI.stepRow('other.' + i + '.qty', 'How many?', '', o.qty, 1, 99, false)}</div>`).join('')
+            + `<button class="addline" id="ocadd">+ Add other equipment</button>`)
+        + UI.q('Before we send this', '', UI.toggle('gas', 'I confirm the gas and safety steps', GAS_TEXT, st.gas));
+    }}
+  ],
+  // Only the last screen has anything to check; the category screen can always continue.
+  valid:st => (view === 'form' && stepIx < svc.steps.length - 1) ? true : dcValid(st),
+  // A quote service: the first screen is a normal step, the last one ends on the call screen with the list.
+  calc:st => {
+    dcEnsure(st);
+    const last = (view === 'care') || (view === 'details' && leadMode === 'care') || (view === 'form' && stepIx >= svc.steps.length - 1);
+    if (last) return {care:true, reason:'Equipment deep cleaning is quoted by a specialist'};
+    return {care:false, workload:0, pros:1, each:0, onsite:0};
+  },
+  rows:(st,r) => {
+    dcEnsure(st);
+    const c = dcCat(st);
+    return st.rows.filter(x => (x.qty || 0) > 0).map(x => [c.fixed ? x.opt : c.name + (x.opt ? ', ' + x.opt : ''), x.qty + (x.text.trim() ? ' (' + x.text.trim() + ')' : '')])
+      .concat(st.other.filter(o => o.name.trim()).map(o => ['Other: ' + o.name.trim(), o.qty]))
+      .concat([['Gas and safety confirmation', st.gas ? 'Confirmed' : 'Not yet']]);
+  }
 },
 
 /* ===== KST / DISHWASHING ===== */
@@ -1775,7 +1884,9 @@ const PRICERS = {
   store_cleaning:(id, st) => pNeed(id, st.size) + pAddons(id, SC_ADDONS, st.qty),
   kitchen_equipment_cleaning:(id, st) => pNeed(id, st.size)
     + (st.tile ? pNeed(id, 'tile.' + st.size) : 0)
-    + KE_EXTRAS.concat(KE_EQUIP).reduce((t, x) => st.qty[x.id] ? t + st.qty[x.id] * pNeed(id, x.id) : t, 0),
+    + EQ_LIST.reduce((t, x) => st.qty[x.id] ? t + st.qty[x.id] * pNeed(id, x.id) : t, 0),
+  equipment_cleaning:(id, st) => pNeed(id, 'base')
+    + EQ_LIST.reduce((t, x) => st.qty[x.id] ? t + st.qty[x.id] * pNeed(id, x.id) : t, 0),
   kst_dishwashing:(id, st) => pNeed(id, st.pkg) + pAddons(id, DW_ADDONS, st.qty),
   guest_assistance_server:pBlockPrice,
   pos_support:pBlockPrice,
@@ -2093,7 +2204,7 @@ const FAC_ICON = {
 };
 const FACILITIES = [
   {id:'hospitality', name:'Restaurants & Hotels', sub:'Cafes, restaurants and hotels', icon:FAC_ICON.food,
-   services:['toilet_cleaning','opening_closing','service_time_cleaning','kitchen_equipment_cleaning','kst_dishwashing',
+   services:['toilet_cleaning','opening_closing','service_time_cleaning','kitchen_equipment_cleaning','equipment_cleaning','equipment_deep_cleaning','kst_dishwashing',
              'guest_assistance_server','pos_support','busser_table_support',
              'stock_counting','packing_tagging_scanning','garbage_waste','loading_unloading']},
   {id:'retail', name:'Retail', sub:'Shops, showrooms and stores', icon:FAC_ICON.bag,
@@ -2122,7 +2233,7 @@ let pendingSvc = (() => {
 const SVC_BLURB = {
   toilet_cleaning:'WCs, urinals, basins and mirrors', opening_closing:'Before you open or after you close',
   service_time_cleaning:'Cleaning throughout operating hours', store_cleaning:'Floors, shelves and fixtures',
-  kitchen_equipment_cleaning:'Hobs, counters, fridges and hoods', kst_dishwashing:'Dishes, vessels and trolleys',
+  kitchen_equipment_cleaning:'Floors, sinks, counters and splash walls', equipment_cleaning:'Fridges, ovens, fryers and more', equipment_deep_cleaning:'Specialist quote for deep cleaning', kst_dishwashing:'Dishes, vessels and trolleys',
   guest_assistance_server:'Seat, serve and look after guests', pos_support:'Billing counter help at busy hours',
   busser_table_support:'Clear, reset and turn tables fast', stock_counting:'Shelf and storeroom counts',
   packing_tagging_scanning:'Pack, label and scan orders', garbage_waste:'Dry and wet waste taken out',
@@ -2445,7 +2556,9 @@ const SVC_PHRASE = {
   opening_closing:"Open to a clean floor. Close without the mop.",
   service_time_cleaning:"Keep your restaurant clean through every service",
   store_cleaning:"A store that shines from the door to the till",
-  kitchen_equipment_cleaning:"Grease-free hobs, hoods and fridges, back in service fast",
+  kitchen_equipment_cleaning:"A kitchen that is ready for the next service",
+  equipment_cleaning:"Fridges, fryers and ovens wiped clean, back in service fast",
+  equipment_deep_cleaning:"Tell us what needs a deep clean and we will quote it",
   kst_dishwashing:"Every plate washed before the next order lands",
   loading_unloading:"Deliveries unloaded on time, without pulling your team off the floor",
   garbage_waste:"Waste out of sight before it becomes a problem",
@@ -2472,7 +2585,7 @@ function renderForm(r){
     + (step.content ? `<div class="sepline"></div>` + contentHTML(svc, st, 'step') : '');
   bindInputs();
   if (step.bind) step.bind($screen);
-  const blocked = !r.care && svc.valid && !svc.valid(st);
+  const blocked = (!r.care || svc.quote) && svc.valid && !svc.valid(st);
   footerBar(`<button class="btn" id="next" ${blocked?'disabled':''}>Continue</button>`);
   document.getElementById('next').onclick = () => {
     const rr = result();
@@ -2581,7 +2694,7 @@ function openTerms(asking = true){
     <div class="tsbody">${termsHTML()}</div>
     ${asking ? `<div class="tsfoot">
       <button class="acceptrow" type="button" id="tsok" aria-pressed="${ok}"><span class="box">${ok ? I.tick : ''}</span>
-        <span class="accepttext">I accept the service terms</span></button>
+        <span class="accepttext">${esc(svc.acceptText || 'I accept the service terms')}</span></button>
       <button class="btn" id="tsgo" type="button" ${ok ? '' : 'disabled'}>Continue to date and time</button>
       <div class="tcnote" style="margin-top:0;text-align:center">See also our <a class="tclink" href="/terms/" target="_blank" rel="noopener">Terms &amp; conditions</a>.</div>
     </div>` : ''}</div>`;
@@ -2692,7 +2805,7 @@ function buildLead(r, ref){
   const d = days()[slot.day].d;
   // A call back can come from tapping "More than 4", so the on-screen answers may not be what
   // the customer wants. Send only the reason; the team gets the details on the call.
-  const lines = care ? [] : reviewLines(r);
+  const lines = (care && !svc.quote) ? [] : reviewLines(r);
   const q = care ? null : quoteFor(svc, st, r);
   return {
     source:'instaff-prototype', website:lead.website, ref,
@@ -3045,7 +3158,7 @@ function renderCare(r){
       <div class="caretext">${reason}. Our team will plan the fixers and the time with you, and confirm a price before anything starts.</div>
       <div class="caretext">Leave your number and we'll call you back.</div>
       ${CARE_NUMBER ? `<a class="carenum" href="tel:${esc(CARE_NUMBER.replace(/[^\d+]/g,''))}">Or call us on ${esc(CARE_NUMBER)}</a>` : ''}
-      <a class="carewa" data-wa="care_screen" href="${waLink('Hi Shyft On, I need a quote for ' + svc.name + '. ' + reason + '.')}" target="_blank" rel="noopener">Get a quote on WhatsApp</a>
+      <a class="carewa" data-wa="care_screen" href="${waLink('Hi Shyft On, I need a quote for ' + svc.name + '. ' + (svc.quote ? reviewLines(r).join('; ') + '.' : reason + '.'))}" target="_blank" rel="noopener">Get a quote on WhatsApp</a>
     </div>`;
   bindWaLinks($screen);
   footerBar(`<div class="estimate care">${I.clock}<span>Needs a call</span></div>
@@ -3062,7 +3175,7 @@ function renderCare(r){
    ============================================================ */
 function getKey(key){ return key.split('.').reduce((o,p) => o == null ? o : o[p], st); }
 function setKey(key, val){
-  if (['sameFloor','lift','ground_floor','service_lift'].indexOf(key) > -1){ st[key] = (val === 'yes'); return; }
+  if (['sameFloor','lift','ground_floor','service_lift','tile'].indexOf(key) > -1){ st[key] = (val === 'yes'); return; }
   const parts = key.split('.'); let o = st;
   for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
   o[parts[parts.length - 1]] = val;
@@ -3169,7 +3282,7 @@ function refreshFooter(){
   const est = $footer.querySelector('.estimate');
   if (est && r && view === 'details') est.outerHTML = estimateLine(r);
   const nx = document.getElementById('next');
-  if (nx && view === 'form' && svc.valid) nx.disabled = !r.care && !svc.valid(st);
+  if (nx && view === 'form' && svc.valid) nx.disabled = (!r.care || svc.quote) && !svc.valid(st);
 }
 
 /* ---------- back ---------- */

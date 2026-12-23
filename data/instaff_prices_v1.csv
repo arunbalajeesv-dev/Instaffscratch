@@ -50,44 +50,66 @@ store_cleaning,setting.rate_per_worker_hour,,,
 store_cleaning,setting.min_price,,,
 store_cleaning,setting.two_pro_extra,,,
 store_cleaning,setting.live,Y,,
-kitchen_equipment_cleaning,small,120,Small kitchen (up to 300 sqft),per booking
-kitchen_equipment_cleaning,medium,170,Medium kitchen (up to 600 sqft),per booking
-kitchen_equipment_cleaning,large,220,"Large kitchen (up to 1,000 sqft)",per booking
-kitchen_equipment_cleaning,xl,250,"XL kitchen (up to 1,500 sqft)",per booking
-kitchen_equipment_cleaning,tile.small,15,"Tile cleaning, small kitchen",per booking
-kitchen_equipment_cleaning,tile.medium,20,"Tile cleaning, medium kitchen",per booking
-kitchen_equipment_cleaning,tile.large,25,"Tile cleaning, large kitchen",per booking
-kitchen_equipment_cleaning,tile.xl,30,"Tile cleaning, XL kitchen",per booking
-kitchen_equipment_cleaning,extra_counters_qty,20,Counters and work surfaces,each
-kitchen_equipment_cleaning,extra_shelf_exterior_qty,15,Shelf exteriors,each
-kitchen_equipment_cleaning,extra_storage_exterior_qty,15,Storage exteriors,each
-kitchen_equipment_cleaning,extra_sink_qty,15,Sinks,each
-kitchen_equipment_cleaning,extra_hob_qty,15,Hob,each
-kitchen_equipment_cleaning,extra_burner_qty,15,Stove / burner,each
-kitchen_equipment_cleaning,griddle,15,Griddle / Hot plate,each
-kitchen_equipment_cleaning,deep_fryer,20,Deep fryer,each
-kitchen_equipment_cleaning,oven,20,Oven,each
-kitchen_equipment_cleaning,tandoor,20,Tandoor,each
-kitchen_equipment_cleaning,microwave,20,Microwave,each
-kitchen_equipment_cleaning,fridge_1door,80,"Refrigerator, 1 door",each
-kitchen_equipment_cleaning,fridge_2door,120,"Refrigerator, 2 door",each
-kitchen_equipment_cleaning,fridge_3door,150,"Refrigerator, 3 door",each
-kitchen_equipment_cleaning,freezer_70_140,80,"Freezer, 70 to 140 L",each
-kitchen_equipment_cleaning,freezer_150_300,120,"Freezer, 150 to 300 L",each
-kitchen_equipment_cleaning,freezer_300_750,150,"Freezer, 300 to 750 L",each
-kitchen_equipment_cleaning,rack_interior,20,"Rack / equipment stand, interior",each
-kitchen_equipment_cleaning,mixer,20,Mixer / Grinder / Blender,each
-kitchen_equipment_cleaning,dishwasher,40,Dishwasher machine,each
-kitchen_equipment_cleaning,exhaust_fan,20,Exhaust fan,each
-kitchen_equipment_cleaning,chimney,30,Chimney exterior,each
-kitchen_equipment_cleaning,fan,15,Fan,each
-kitchen_equipment_cleaning,window,20,Window,each
-kitchen_equipment_cleaning,sanitisation,40,Kitchen sanitisation,each
+kitchen_equipment_cleaning,small,,Small kitchen (up to 300 sq ft), base price pending,per booking
+kitchen_equipment_cleaning,medium,,Medium kitchen (301 to 600 sq ft), base price pending,per booking
+kitchen_equipment_cleaning,large,,Large kitchen (601 to 1,000 sq ft), base price pending,per booking
+kitchen_equipment_cleaning,xl,,Extra large kitchen (1,001 to 1,500 sq ft), base price pending,per booking
+kitchen_equipment_cleaning,tile.small,15,Wall tiles, small kitchen,per booking
+kitchen_equipment_cleaning,tile.medium,20,Wall tiles, medium kitchen,per booking
+kitchen_equipment_cleaning,tile.large,25,Wall tiles, large kitchen,per booking
+kitchen_equipment_cleaning,tile.xl,30,Wall tiles, extra large kitchen,per booking
+kitchen_equipment_cleaning,fridge_1door,30,Refrigerator, 1 door,each
+kitchen_equipment_cleaning,fridge_2door,45,Refrigerator, 2 doors,each
+kitchen_equipment_cleaning,fridge_3door,60,Refrigerator, 3 doors,each
+kitchen_equipment_cleaning,freezer_140,30,Freezer, up to 140 L,each
+kitchen_equipment_cleaning,freezer_300,45,Freezer, 141 to 300 L,each
+kitchen_equipment_cleaning,freezer_750,60,Freezer, 301 to 750 L,each
+kitchen_equipment_cleaning,gas_range,25,Gas range / hob,each
+kitchen_equipment_cleaning,burner,25,Standalone stove / burner,each
+kitchen_equipment_cleaning,griddle,25,Griddle / hot plate,each
+kitchen_equipment_cleaning,deep_fryer,40,Deep fryer,each
+kitchen_equipment_cleaning,oven,40,Oven,each
+kitchen_equipment_cleaning,tandoor,40,Tandoor,each
+kitchen_equipment_cleaning,microwave,25,Microwave,each
+kitchen_equipment_cleaning,mixer,15,Mixer,each
+kitchen_equipment_cleaning,grinder,25,Grinder,each
+kitchen_equipment_cleaning,blender,15,Blender,each
+kitchen_equipment_cleaning,chimney,40,Chimney / exhaust hood,each
+kitchen_equipment_cleaning,dishwasher,25,Dishwasher,each
 kitchen_equipment_cleaning,setting.method,package,,
 kitchen_equipment_cleaning,setting.rate_per_worker_hour,,,
 kitchen_equipment_cleaning,setting.min_price,,,
 kitchen_equipment_cleaning,setting.two_pro_extra,,,
 kitchen_equipment_cleaning,setting.live,Y,,
+equipment_cleaning,base,100,Standalone visit (base charge),per booking
+equipment_cleaning,fridge_1door,30,Refrigerator, 1 door,each
+equipment_cleaning,fridge_2door,45,Refrigerator, 2 doors,each
+equipment_cleaning,fridge_3door,60,Refrigerator, 3 doors,each
+equipment_cleaning,freezer_140,30,Freezer, up to 140 L,each
+equipment_cleaning,freezer_300,45,Freezer, 141 to 300 L,each
+equipment_cleaning,freezer_750,60,Freezer, 301 to 750 L,each
+equipment_cleaning,gas_range,25,Gas range / hob,each
+equipment_cleaning,burner,25,Standalone stove / burner,each
+equipment_cleaning,griddle,25,Griddle / hot plate,each
+equipment_cleaning,deep_fryer,40,Deep fryer,each
+equipment_cleaning,oven,40,Oven,each
+equipment_cleaning,tandoor,40,Tandoor,each
+equipment_cleaning,microwave,25,Microwave,each
+equipment_cleaning,mixer,15,Mixer,each
+equipment_cleaning,grinder,25,Grinder,each
+equipment_cleaning,blender,15,Blender,each
+equipment_cleaning,chimney,40,Chimney / exhaust hood,each
+equipment_cleaning,dishwasher,25,Dishwasher,each
+equipment_cleaning,setting.method,package,,
+equipment_cleaning,setting.rate_per_worker_hour,,,
+equipment_cleaning,setting.min_price,,,
+equipment_cleaning,setting.two_pro_extra,,,
+equipment_cleaning,setting.live,Y,,
+equipment_deep_cleaning,setting.method,package,,
+equipment_deep_cleaning,setting.rate_per_worker_hour,,,
+equipment_deep_cleaning,setting.min_price,,,
+equipment_deep_cleaning,setting.two_pro_extra,,,
+equipment_deep_cleaning,setting.live,Y,,
 kst_dishwashing,pkg_small,120,Up to 150 pcs,per booking
 kst_dishwashing,pkg_moderate,150,151 to 350 pcs,per booking
 kst_dishwashing,pkg_high,180,351 to 700 pcs,per booking
