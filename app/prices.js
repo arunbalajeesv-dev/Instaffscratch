@@ -151,6 +151,17 @@ window.INSTAFF_PRICES = {
    },
    "questions": {}
   },
+  "equipment_deep_cleaning": {
+   "items": {},
+   "settings": {
+    "method": "package",
+    "rate_per_worker_hour": "",
+    "min_price": "",
+    "two_pro_extra": "",
+    "live": "Y"
+   },
+   "questions": {}
+  },
   "kst_dishwashing": {
    "items": {
     "pkg_small": 120,

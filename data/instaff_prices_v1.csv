@@ -101,6 +101,11 @@ equipment_cleaning,setting.rate_per_worker_hour,,,
 equipment_cleaning,setting.min_price,,,
 equipment_cleaning,setting.two_pro_extra,,,
 equipment_cleaning,setting.live,Y,,
+equipment_deep_cleaning,setting.method,package,,
+equipment_deep_cleaning,setting.rate_per_worker_hour,,,
+equipment_deep_cleaning,setting.min_price,,,
+equipment_deep_cleaning,setting.two_pro_extra,,,
+equipment_deep_cleaning,setting.live,Y,,
 kst_dishwashing,pkg_small,120,Up to 150 pcs,per booking
 kst_dishwashing,pkg_moderate,150,151 to 350 pcs,per booking
 kst_dishwashing,pkg_high,180,351 to 700 pcs,per booking

@@ -943,7 +943,7 @@ const PK_PACKAGING = [
   {id:'pouch', label:'Pouch'},{id:'box', label:'Box'}
 ];
 
-/* ---------- 7. Kitchen Cleaning and Equipment Cleaning (new logic 23 Dec) ---------- */
+/* ---------- 7. Kitchen Cleaning, Equipment Cleaning, Equipment Deep Cleaning (new logic 23 Dec) ---------- */
 // Kitchen Cleaning keeps the id kitchen_equipment_cleaning. Base TIMES and PRICES are the old base plus the old wall-tile time and
 // charge (tiles are no longer a choice).
 const KE_SIZES = [
@@ -988,6 +988,53 @@ const eqRowsHTML = qty => `<div class="rows">` + EQ_LIST.map(x => {
 const GAS_TEXT = 'I confirm that authorised site staff will turn off the kitchen gas supply before cleaning and keep it off throughout the service. They will empty, cool and safely isolate equipment being cleaned before work begins.';
 const GAS_ACCEPT = 'I confirm this and accept the service terms';
 const EQ_NOT_LISTED = () => `<div class="note" style="margin-top:9px">Not listed, or a different size? Choose what you can, then <a class="tclink" data-wa="equipment_quote" href="${waLink('Hi Shyft On, I need a quote for equipment cleaning that is not on your list.')}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</div>`;
+
+// Equipment Deep Cleaning: a quote only. The customer lists the equipment; a specialist confirms scope, price and time.
+const DC_CATS = [
+  {id:'refrigerator', name:'Refrigerator', sub:'Number of doors and quantity', opts:['1 door','2 doors','3 doors'], optLabel:'Doors'},
+  {id:'freezer', name:'Freezer', sub:'Capacity in litres and quantity', opts:['Up to 140 L','141 to 300 L','301 to 750 L','Above 750 L'], optLabel:'Capacity'},
+  {id:'oven_group', name:'Oven, tandoor or microwave', sub:'Separate quantity for each appliance type', fixed:['Oven','Tandoor','Microwave']},
+  {id:'hood', name:'Chimney / exhaust hood', sub:'Hood only or hood with ducts, size and quantity', opts:['Hood only','Hood with ducts'], optLabel:'Type', sizeText:true},
+  {id:'dishwasher', name:'Dishwasher', sub:'Machine type and quantity', typeText:true}
+];
+const DC_OTHER = ['Deep fryer','Gas range / hob','Griddle / hot plate','Oven','Tandoor','Microwave','Mixer','Grinder','Blender','Refrigerator','Freezer','Chimney / exhaust hood','Dishwasher'];
+const dcCat = st => DC_CATS.find(c => c.id === st.cat) || DC_CATS[0];
+function dcNewRows(c){
+  if (c.fixed) return c.fixed.map(n => ({opt:n, text:'', qty:0}));
+  return [{opt:c.opts ? c.opts[0] : '', text:'', qty:1}];
+}
+function dcEnsure(st){ if (st.rowsCat !== st.cat){ st.rowsCat = st.cat; st.rows = dcNewRows(dcCat(st)); } }
+const dcMain = st => (st.rows || []).reduce((t, r) => t + (r.qty || 0), 0);
+function dcValid(st){
+  dcEnsure(st);
+  const c = dcCat(st);
+  if (dcMain(st) < 1 || !st.gas) return false;
+  if (c.typeText && st.rows.some(r => (r.qty || 0) > 0 && !r.text.trim())) return false;
+  return true;
+}
+function dcRowCard(c, r, i, n){
+  const single = !!c.fixed;
+  if (single) return UI.stepRow('rows.' + i + '.qty', r.opt, '', r.qty, 0, 99, r.qty > 0);
+  return `<div class="linecard">
+    <div class="linehead"><span class="linetitle">${esc(c.name)} ${i + 1}</span>${n > 1 ? `<button class="linerm" data-dcrm="${i}">Remove</button>` : ''}</div>
+    ${c.opts ? `<div class="sectitle">${esc(c.optLabel)}</div><div class="chips">${c.opts.map(o =>
+      `<button class="chip" data-dcopt="${i}" data-v="${esc(o)}" aria-pressed="${r.opt === o}">${esc(o)}</button>`).join('')}</div>` : ''}
+    ${c.sizeText ? `<input class="tinput" data-dctext="${i}" placeholder="Size, for example 6 ft (optional)" value="${esc(r.text)}">` : ''}
+    ${c.typeText ? `<input class="tinput ${r.text.trim() ? '' : 'need'}" data-dctext="${i}" placeholder="Machine type, for example under-counter or hood type (required)" value="${esc(r.text)}">` : ''}
+    ${UI.stepRow('rows.' + i + '.qty', 'How many?', '', r.qty, 1, 99, false)}
+  </div>`;
+}
+function dcBind(screen){
+  const rows = st.rows, other = st.other;
+  screen.querySelectorAll('[data-dcopt]').forEach(b => b.onclick = () => { rows[+b.dataset.dcopt].opt = b.dataset.v; render(); });
+  screen.querySelectorAll('[data-dcrm]').forEach(b => b.onclick = () => { rows.splice(+b.dataset.dcrm, 1); render(); });
+  const add = screen.querySelector('#dcadd'); if (add) add.onclick = () => { rows.push(dcNewRows(dcCat(st))[0]); render(); };
+  screen.querySelectorAll('[data-dctext]').forEach(inp => inp.oninput = () => {
+    rows[+inp.dataset.dctext].text = inp.value; inp.classList.toggle('need', !inp.value.trim()); refreshFooter(); });
+  screen.querySelectorAll('[data-ocrm]').forEach(b => b.onclick = () => { other.splice(+b.dataset.ocrm, 1); render(); });
+  const oadd = screen.querySelector('#ocadd'); if (oadd) oadd.onclick = () => { other.push({name:'', qty:1}); render(); };
+  screen.querySelectorAll('[data-ocname]').forEach(inp => inp.oninput = () => { other[+inp.dataset.ocname].name = inp.value; });
+}
 
 /* ---------- 8. Loading & Unloading (brief 14 Oct; revised 21 Oct) ---------- */
 const LU_SERVICE = [
@@ -1345,6 +1392,60 @@ const SERVICES = [
   rows:(st,r) => r.equip.map(l => [l.x.name, l.qty]),
   disclaimer:{title:'Required customer confirmation', text:GAS_TEXT},
   acceptText:GAS_ACCEPT
+},
+
+/* ===== EQUIPMENT DEEP CLEANING (quote only) ===== */
+{
+  id:'equipment_deep_cleaning', name:'Equipment Deep Cleaning', cat:'Cleaning', icon:I.dish,
+  tagline:'Request a specialist quote for one or more units',
+  sub:'Request a specialist quote for one or more units. We confirm the scope before scheduling.',
+  quote:true,
+  skipDetails:true,
+  content:{
+    included:['A specialist confirms the price and time for each item before you pick a slot',
+      'The quote states the interiors and removable parts covered, any degreasing or descaling, and who reassembles the equipment',
+      'Ductwork only when it is quoted'],
+    notIncluded:[], ready:null,
+    how:['Choose the equipment type and tell us the quantities','Send it to us. Send photos on WhatsApp if you can',
+         'A specialist confirms the scope, price and time']
+  },
+  init:() => ({cat:'refrigerator', rowsCat:'', rows:[], other:[], gas:false}),
+  steps:[
+    {title:'Equipment type', build:st =>
+      UI.q('What needs deep cleaning?', 'Pick a category first. You enter quantities on the next screen.',
+        UI.cards('cat', DC_CATS, st.cat, {sub:'sub'}))},
+    {title:'Details', bind:dcBind, build:st => {
+      dcEnsure(st);
+      const c = dcCat(st), n = st.rows.length;
+      return UI.q(c.name, c.fixed ? 'Enter how many of each. At least one is needed.' : 'Enter the details. For different sizes, add another row.',
+          c.fixed ? `<div class="rows">${st.rows.map((r, i) => dcRowCard(c, r, i, n)).join('')}</div>`
+                  : st.rows.map((r, i) => dcRowCard(c, r, i, n)).join('') + `<button class="addline" id="dcadd">+ Add another row</button>`)
+        + UI.q('Add other equipment (optional)', 'Choose an appliance or type its name, and the quantity.',
+            `<datalist id="dclist">${DC_OTHER.map(o => `<option value="${esc(o)}">`).join('')}</datalist>`
+            + st.other.map((o, i) => `<div class="linecard">
+                <div class="linehead"><span class="linetitle">Other item ${i + 1}</span><button class="linerm" data-ocrm="${i}">Remove</button></div>
+                <input class="tinput" list="dclist" data-ocname="${i}" placeholder="Appliance name" value="${esc(o.name)}">
+                ${UI.stepRow('other.' + i + '.qty', 'How many?', '', o.qty, 1, 99, false)}</div>`).join('')
+            + `<button class="addline" id="ocadd">+ Add other equipment</button>`)
+        + UI.q('Before we send this', '', UI.toggle('gas', 'I confirm the gas and safety steps', GAS_TEXT, st.gas));
+    }}
+  ],
+  // Only the last screen has anything to check; the category screen can always continue.
+  valid:st => (view === 'form' && stepIx < svc.steps.length - 1) ? true : dcValid(st),
+  // A quote service: the first screen is a normal step, the last one ends on the call screen with the list.
+  calc:st => {
+    dcEnsure(st);
+    const last = (view === 'care') || (view === 'details' && leadMode === 'care') || (view === 'form' && stepIx >= svc.steps.length - 1);
+    if (last) return {care:true, reason:'Equipment deep cleaning is quoted by a specialist'};
+    return {care:false, workload:0, pros:1, each:0, onsite:0};
+  },
+  rows:(st,r) => {
+    dcEnsure(st);
+    const c = dcCat(st);
+    return st.rows.filter(x => (x.qty || 0) > 0).map(x => [c.fixed ? x.opt : c.name + (x.opt ? ', ' + x.opt : ''), x.qty + (x.text.trim() ? ' (' + x.text.trim() + ')' : '')])
+      .concat(st.other.filter(o => o.name.trim()).map(o => ['Other: ' + o.name.trim(), o.qty]))
+      .concat([['Gas and safety confirmation', st.gas ? 'Confirmed' : 'Not yet']]);
+  }
 },
 
 /* ===== KST / DISHWASHING ===== */
@@ -2098,7 +2199,7 @@ const FAC_ICON = {
 };
 const FACILITIES = [
   {id:'hospitality', name:'Restaurants & Hotels', sub:'Cafes, restaurants and hotels', icon:FAC_ICON.food,
-   services:['toilet_cleaning','opening_closing','service_time_cleaning','kitchen_equipment_cleaning','equipment_cleaning','kst_dishwashing',
+   services:['toilet_cleaning','opening_closing','service_time_cleaning','kitchen_equipment_cleaning','equipment_cleaning','equipment_deep_cleaning','kst_dishwashing',
              'guest_assistance_server','pos_support','busser_table_support',
              'stock_counting','packing_tagging_scanning','garbage_waste','loading_unloading']},
   {id:'retail', name:'Retail', sub:'Shops, showrooms and stores', icon:FAC_ICON.bag,
@@ -2127,7 +2228,7 @@ let pendingSvc = (() => {
 const SVC_BLURB = {
   toilet_cleaning:'WCs, urinals, basins and mirrors', opening_closing:'Before you open or after you close',
   service_time_cleaning:'Cleaning throughout operating hours', store_cleaning:'Floors, shelves and fixtures',
-  kitchen_equipment_cleaning:'Floors, sinks, counters and splash walls', equipment_cleaning:'Fridges, ovens, fryers and more', kst_dishwashing:'Dishes, vessels and trolleys',
+  kitchen_equipment_cleaning:'Floors, sinks, counters and splash walls', equipment_cleaning:'Fridges, ovens, fryers and more', equipment_deep_cleaning:'Specialist quote for deep cleaning', kst_dishwashing:'Dishes, vessels and trolleys',
   guest_assistance_server:'Seat, serve and look after guests', pos_support:'Billing counter help at busy hours',
   busser_table_support:'Clear, reset and turn tables fast', stock_counting:'Shelf and storeroom counts',
   packing_tagging_scanning:'Pack, label and scan orders', garbage_waste:'Dry and wet waste taken out',
@@ -2452,6 +2553,7 @@ const SVC_PHRASE = {
   store_cleaning:"A store that shines from the door to the till",
   kitchen_equipment_cleaning:"A kitchen that is ready for the next service",
   equipment_cleaning:"Fridges, fryers and ovens wiped clean, back in service fast",
+  equipment_deep_cleaning:"Tell us what needs a deep clean and we will quote it",
   kst_dishwashing:"Every plate washed before the next order lands",
   loading_unloading:"Deliveries unloaded on time, without pulling your team off the floor",
   garbage_waste:"Waste out of sight before it becomes a problem",
@@ -2478,7 +2580,7 @@ function renderForm(r){
     + (step.content ? `<div class="sepline"></div>` + contentHTML(svc, st, 'step') : '');
   bindInputs();
   if (step.bind) step.bind($screen);
-  const blocked = !r.care && svc.valid && !svc.valid(st);
+  const blocked = (!r.care || svc.quote) && svc.valid && !svc.valid(st);
   footerBar(`<button class="btn" id="next" ${blocked?'disabled':''}>Continue</button>`);
   document.getElementById('next').onclick = () => {
     const rr = result();
@@ -2698,7 +2800,7 @@ function buildLead(r, ref){
   const d = days()[slot.day].d;
   // A call back can come from tapping "More than 4", so the on-screen answers may not be what
   // the customer wants. Send only the reason; the team gets the details on the call.
-  const lines = care ? [] : reviewLines(r);
+  const lines = (care && !svc.quote) ? [] : reviewLines(r);
   const q = care ? null : quoteFor(svc, st, r);
   return {
     source:'instaff-prototype', website:lead.website, ref,
@@ -3051,7 +3153,7 @@ function renderCare(r){
       <div class="caretext">${reason}. Our team will plan the fixers and the time with you, and confirm a price before anything starts.</div>
       <div class="caretext">Leave your number and we'll call you back.</div>
       ${CARE_NUMBER ? `<a class="carenum" href="tel:${esc(CARE_NUMBER.replace(/[^\d+]/g,''))}">Or call us on ${esc(CARE_NUMBER)}</a>` : ''}
-      <a class="carewa" data-wa="care_screen" href="${waLink('Hi Shyft On, I need a quote for ' + svc.name + '. ' + reason + '.')}" target="_blank" rel="noopener">Get a quote on WhatsApp</a>
+      <a class="carewa" data-wa="care_screen" href="${waLink('Hi Shyft On, I need a quote for ' + svc.name + '. ' + (svc.quote ? reviewLines(r).join('; ') + '.' : reason + '.'))}" target="_blank" rel="noopener">Get a quote on WhatsApp</a>
     </div>`;
   bindWaLinks($screen);
   footerBar(`<div class="estimate care">${I.clock}<span>Needs a call</span></div>
@@ -3175,7 +3277,7 @@ function refreshFooter(){
   const est = $footer.querySelector('.estimate');
   if (est && r && view === 'details') est.outerHTML = estimateLine(r);
   const nx = document.getElementById('next');
-  if (nx && view === 'form' && svc.valid) nx.disabled = !r.care && !svc.valid(st);
+  if (nx && view === 'form' && svc.valid) nx.disabled = (!r.care || svc.quote) && !svc.valid(st);
 }
 
 /* ---------- back ---------- */

@@ -103,7 +103,7 @@ console.log('\n--- Safety rules');
 {
   const ids = Object.keys(w.INSTAFF_PRICES.services).sort().join(',');
   const app = SERVICES.map(s => s.id).sort().join(',');
-  check('The price file and the app list the same 14 services', ids === app, true);
+  check('The price file and the app list the same 15 services', ids === app, true);
   const A = w.INSTAFF_PRICES.all.settings;
   check('tax_included is Y (no GST added)', A.tax_included, 'Y');
   check('show_price_as is Fixed (label "Price")', w.eval('priceLabel')(), 'Price');
@@ -158,7 +158,7 @@ console.log('\n--- Restaurant Housekeeping: duration only, price pending');
   check('With a price filled in (400) it prices and the first booking gets 25% off', `${x.p}/${x.q.pay}`, '400/300');
 }
 
-console.log('\n--- Kitchen Cleaning and Equipment Cleaning');
+console.log('\n--- Kitchen Cleaning, Equipment Cleaning and Equipment Deep Cleaning');
 {
   const t = loadApp(true);
   const mk = (id, set, tweak) => { const T = tweak ? loadApp(true, tweak) : t; const sv = T.byId(id), st = sv.init(); set(st); const r = sv.calc(st);
@@ -184,6 +184,17 @@ console.log('\n--- Kitchen Cleaning and Equipment Cleaning');
   x = mk('kitchen_equipment_cleaning', st => { st.size = 'over'; });
   check('Kitchen above 1,500 sq ft goes to a call', `${!!x.r.care}/${x.p}`, 'true/null');
   check('The three kitchen services all ask for the gas confirmation', ['kitchen_equipment_cleaning', 'equipment_cleaning'].every(id => /gas supply/.test(t.byId(id).disclaimer.text) && t.byId(id).acceptText), true);
+  // Equipment Deep Cleaning: a quote
+  const dc = t.byId('equipment_deep_cleaning');
+  const st = dc.init();
+  check('Deep Cleaning: nothing is valid until a unit is entered and the gas box is ticked', dc.valid(st), false);
+  st.gas = true; check('...ticked but no valid row still needs a quantity (default 1 door fridge x 1 is valid)', dc.valid(st), true);
+  st.cat = 'dishwasher'; check('A dishwasher needs its machine type typed', dc.valid(st), false);
+  st.rows[0].text = 'under-counter'; check('...valid once the type is typed', dc.valid(st), true);
+  st.other.push({ name: 'Deep fryer', qty: 1 });
+  const lines = dc.rows(st, {}).map(([k, v]) => k + ': ' + v).join(' | ');
+  check('Its list holds the machine, the other item and the confirmation', /Dishwasher: 1 \(under-counter\)/.test(lines) && /Other: Deep fryer: 1/.test(lines) && /Confirmed/.test(lines), true);
+  check('The price is never shown (no price rule)', t.w.priceFor(dc, st, dc.calc(st)), null);
 }
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');
