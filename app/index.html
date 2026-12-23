@@ -857,22 +857,35 @@ const DW_ADDONS = [
   {id:'bulk_sanitisation_qty', name:'Bulk sanitisation', unit:'session', mins:15, kind:'count', desc:'Per session'}
 ];
 
-/* ---------- 4. Garbage & Waste Handling ---------- */
-const G_DRY = [
-  {id:'dry_small',  label:'Small',  sub:'0 to 10',  base:30,  mix:0},
-  {id:'dry_medium', label:'Medium', sub:'11 to 25', base:60,  mix:15},
-  {id:'dry_large',  label:'Large',  sub:'26 to 50', base:160, mix:30},
-  {id:'dry_xl',     label:'XL',     sub:'51 to 75', base:200, mix:40},
-  {id:'dry_custom', label:'More',   sub:'over 75',  base:200, mix:40, custom:true}
+/* ---------- 4. Garbage & Waste Movement (new logic 24 Dec, replaces Garbage & Waste Handling; id kept as garbage_waste) ---------- */
+// Price = 99 + (item charges x distance factor x access factor). Time = 10 min + (item minutes x the same two factors),
+// at least 20 minutes, rounded up to 5. One fixer up to 240 minutes. Rates are in the price file; minutes and factors live here.
+const GW_BASE_MIN = 10, GW_MIN_MINS = 20, GW_LIMIT = 240;
+const GW_SIZES = [
+  {id:'small',   name:'Small',   guide:'Under-counter dustbin bag',   mins:{dry:1, wet:2, mixed:2}},
+  {id:'regular', name:'Regular', guide:'Standard kitchen dustbin bag', mins:{dry:2, wet:3, mixed:4}},
+  {id:'large',   name:'Large',   guide:'Large commercial garbage bag', mins:{dry:3, wet:5, mixed:6}},
+  {id:'bulk',    name:'Bulk',    guide:'Large wheeled garbage bin',    mins:{dry:5, wet:8, mixed:10}}
 ];
-const G_WET = [
-  {id:'wet_small',  label:'Small',  sub:'up to 30 L', base:30, mix:0},
-  {id:'wet_medium', label:'Medium', sub:'30 to 60 L', base:60, mix:15},
-  {id:'wet_custom', label:'More',   sub:'over 60 L',  base:60, mix:15, custom:true}
+const GW_TYPES = [{id:'dry', name:'Dry waste'}, {id:'wet', name:'Wet waste'}, {id:'mixed', name:'Mixed waste'}];
+const GW_CARTON = {id:'carton', name:'Carton', guide:'Empty or flattened cardboard box', mins:1};
+const GW_DIST = [
+  {id:'d50',  label:'Up to 50 ft',  f:1.00}, {id:'d100', label:'51 to 100 ft',  f:1.15},
+  {id:'d150', label:'101 to 150 ft', f:1.30}, {id:'d200', label:'151 to 200 ft', f:1.45},
+  {id:'dover', label:'Over 200 ft', care:true}
 ];
-const DRY_BLOCK = 60, DRY_BLOCK_MIX = 10, WET_BLOCK = 30, WET_BLOCK_MIX = 15;
-const GARB_FT_INCLUDED = 50;  // ft, set 21 Oct
-const GARB_FT_STEP_MIN = 3;   // min per extra 25 ft, set 21 Oct
+const GW_LIFT   = {1:1.05, 2:1.10, 3:1.15, 4:1.20, 5:1.25};   // above 5 floors: a quote
+const GW_STAIRS = {1:1.25, 2:1.50, 3:1.75, 4:2.00};           // 5 floors or more: a quote
+const gwKey = (size, type) => size + '_' + type;
+const GW_ITEMS = [].concat(
+  GW_TYPES.map(t => GW_SIZES.map(z => ({id:gwKey(z.id, t.id), type:t.id, size:z, mins:z.mins[t.id]}))).reduce((a,b) => a.concat(b), []),
+  [{id:'carton', type:'carton', size:GW_CARTON, mins:GW_CARTON.mins}]);
+function gwAccess(st){
+  if (st.sameFloor) return {f:1.0, label:'Same floor'};
+  const n = st.floors, pl = n > 1 ? 's' : '';
+  if (st.lift) return n <= 5 ? {f:GW_LIFT[n], label:`Service lift, ${n} floor${pl}`} : {stop:true, reason:'More than 5 floors'};
+  return n <= 4 ? {f:GW_STAIRS[n], label:`Stairs, ${n} floor${pl}`} : {stop:true, reason:'Stairs for 5 or more floors'};
+}
 
 /* ---------- shared: floors travelled and carrying distance (Garbage, Loading & Unloading) ---------- */
 // Stairs extended to 6 floors on 21 Oct, keeping +0.25 per floor. Lift factors unchanged.
@@ -1228,7 +1241,7 @@ const SERVICES = [
   content:{
     included:['Sweeping and vacuuming','Floor mopping','Table and chair cleaning','Counter cleaning','Entrance glass and door cleaning',
       'Basic dusting','Accessible surface cleaning','Table and chair arrangement'],
-    notIncluded:['Emptying dustbins','Garbage and waste handling','Kitchen cleaning','Toilet cleaning'],
+    notIncluded:['Emptying dustbins','Garbage and waste movement','Kitchen cleaning','Toilet cleaning'],
     ready:null,
     how:['Choose your seating capacity','Add anything beyond the standard clean',
          'Pick a day, then the time you want us to start or the time you want to be ready by']
@@ -1265,7 +1278,7 @@ const SERVICES = [
     included:['Sweeping and mopping','Live spill cleaning','Entrance area cleaning','Dining area floor cleaning',
       'Cleaning under and around tables','Accessible surface dusting and wiping','Common area cleaning','Continuous upkeep during booked time'],
     notIncludedTitle:'Book separately',
-    notIncluded:['Toilet cleaning','Kitchen cleaning','Equipment cleaning','Dishwashing','Bussing and table clearing','Garbage and waste handling'],
+    notIncluded:['Toilet cleaning','Kitchen cleaning','Equipment cleaning','Dishwashing','Bussing and table clearing','Garbage and waste movement'],
     ready:null,
     how:['Choose how long you need a professional','We show the price and the approximate time','Pick your date and time slot']
   },
@@ -1308,7 +1321,7 @@ const SERVICES = [
     {title:'Add-ons', build:st => ''
       + UI.q('Anything beyond the routine clean?','All optional. Leave them at zero for the routine clean only.', addonRows(SC_ADDONS, st.qty))
       + UI.q('Need dustbins cleaned?','',
-          `<div class="gotocard"><span class="rname">Dustbin cleaning<span class="rsub">Available through Garbage & Waste Handling. Book it separately.</span></span>
+          `<div class="gotocard"><span class="rname">Dustbin cleaning<span class="rsub">Available through Garbage & Waste Movement. Book it separately.</span></span>
            <button class="gotobtn" data-goto="garbage_waste">Book it</button></div>`)
       }
   ],
@@ -1556,88 +1569,59 @@ const SERVICES = [
       `${x.l.qty} × ${x.s.label} · ${x.l.types.map(t => LU_TYPES.find(y=>y.id===t).label).join(', ')}`]))
 },
 
-/* ===== GARBAGE & WASTE HANDLING ===== */
+/* ===== GARBAGE & WASTE MOVEMENT (id kept as garbage_waste) ===== */
 {
-  id:'garbage_waste', name:'Garbage & Waste Handling', cat:'Operations', icon:I.bin,
-  tagline:'Dry, wet or mixed waste moved to your disposal point',
-  sub:'On-demand dry, wet or mixed waste movement to a designated disposal point.',
+  id:'garbage_waste', name:'Garbage & Waste Movement', cat:'Operations', icon:I.bin,
+  tagline:'Securely packed waste moved to your collection point',
+  sub:"Move securely packed waste to your designated collection point on the premises.",
   skipDetails:true,
+  careReason:'This needs a quote',
   content:{
-    included:['Dry waste handling: cartons, packaging, paper and plastic','Wet waste handling: food waste',
-      `Movement to your disposal point, up to ${GARB_FT_INCLUDED} ft`,'Ground floor, lift or stairs worked into the time',
-      'Each carton or wet waste container must not weigh more than 20 kg'],
-    notIncluded:['Hazardous, biomedical, chemical or regulated waste',
-      'Waste transport beyond the designated disposal point, unless arranged separately'],
+    included:['Moving securely packed dry, wet and mixed waste bags, bins and cartons','Movement to your designated collection point on the premises',
+      'Distance and floors travelled worked into the price and time'],
+    notIncluded:['Off-site disposal','Loose waste sorting','Hazardous waste','Leaking bags'],
     ready:null,
-    how:['Choose dry, wet or mixed, and how much there is','Tell us where the disposal point is and how far',
+    how:['Count your bags, bins and cartons','Tell us the distance and the floors the waste travels',
          'We work out the price and the approximate time']
   },
-  init:() => ({waste:'dry', dry:'dry_small', dryBlocks:0, wet:'wet_small', wetBlocks:0,
-               sameFloor:true, lift:true, floors:1, extraFt:0, note:''}),
+  init:() => ({qty:Object.fromEntries(GW_ITEMS.map(x => [x.id, 0])), dist:'d50', sameFloor:true, lift:true, floors:1}),
   steps:[
-    {title:'The waste', content:true, build:st => {
-      const hasDry = st.waste === 'dry' || st.waste === 'mixed';
-      const hasWet = st.waste === 'wet' || st.waste === 'mixed';
-      const d = G_DRY.find(x => x.id === st.dry), w = G_WET.find(x => x.id === st.wet);
-      let h = UI.q('What type of waste needs handling?', '',
-        UI.seg('waste', [{v:'dry',n:'Dry',s:'Cartons, paper'},{v:'wet',n:'Wet',s:'Food waste'},{v:'mixed',n:'Mixed',s:'Both'}], st.waste));
-      if (hasDry){
-        h += UI.q('How much dry waste?','Counted in cartons or equivalent bags.', UI.chips('dry', G_DRY, st.dry));
-        if (d.custom) h += `<div class="rows">` + UI.stepRow('dryBlocks','Extra blocks of 25 cartons',
-          `${st.dryBlocks ? st.dryBlocks*25 + ' cartons more' : 'Each block is 25 cartons'}`, st.dryBlocks, 0, 20, st.dryBlocks>0) + `</div>`;
-      }
-      if (hasWet){
-        h += UI.q('How much wet waste?','Counted in litres.', UI.chips('wet', G_WET, st.wet));
-        if (w.custom) h += `<div class="rows">` + UI.stepRow('wetBlocks','Extra blocks of 30 litres',
-          `${st.wetBlocks ? st.wetBlocks*30 + ' litres more' : 'Each block is 30 litres'}`, st.wetBlocks, 0, 20, st.wetBlocks>0) + `</div>`;
-      }
-      return h;
-    }},
-    {title:'Getting there', build:st => {
-      let h = UI.q('Is the disposal point on the same floor?','This is about how many floors the waste travels, not which floor the building is on.',
+    {title:'The waste', content:true, build:st =>
+      UI.q('How many bags, bins and cartons?','Combine dry, wet and mixed waste in one booking. Count each bag, bin or carton only once.',
+        GW_TYPES.map(t => `<div class="note" style="margin:10px 0 6px"><strong>${t.name}</strong></div><div class="rows">`
+          + GW_SIZES.map(z => { const it = GW_ITEMS.find(x => x.id === gwKey(z.id, t.id)), v = st.qty[it.id];
+              return UI.stepRow('qty.'+it.id, z.name, z.guide + ' · ' + it.mins + ' min', v, 0, 99, v>0); }).join('') + `</div>`).join('')
+        + `<div class="note" style="margin:10px 0 6px"><strong>Cartons</strong></div><div class="rows">`
+        + UI.stepRow('qty.carton', GW_CARTON.name, GW_CARTON.guide + ' · ' + GW_CARTON.mins + ' min', st.qty.carton, 0, 99, st.qty.carton>0) + `</div>`)
+      + `<div class="note" style="margin-top:9px">Heavy loads, or bins that cannot roll along the route, need a review. Message us on WhatsApp.</div>`},
+    {title:'Distance and floors', build:st => {
+      let h = UI.q('How far is the collection point?','Walking distance from where the waste is to where it goes.',
+        UI.chips('dist', GW_DIST, st.dist));
+      h += UI.q('Is the collection point on the same floor?','',
         UI.seg('sameFloor', [{v:'yes',n:'Same floor'},{v:'no',n:'Different floor'}], st.sameFloor?'yes':'no'));
       if (!st.sameFloor){
         h += UI.q('Is there a service lift?','', UI.seg('lift', [{v:'yes',n:'Lift'},{v:'no',n:'Stairs only'}], st.lift?'yes':'no'));
-        h += UI.q('How many floors does the waste travel?', st.lift ? '' : `Stairs are booked online up to ${STAIRS_MAX} floors.`,
-          `<div class="rows">` + UI.stepRow('floors','Floors','between pickup and disposal', st.floors, 1, 20, true) + `</div>`);
-        if (!st.lift && st.floors > STAIRS_MAX)
-          h += `<div class="warnnote"><strong>Stairs above ${STAIRS_MAX} floors.</strong> We take this one over a call instead of online.</div>`;
+        h += UI.q('How many floors does the waste travel?', st.lift ? 'Up to 5 floors online.' : 'Up to 4 floors online.',
+          `<div class="rows">` + UI.stepRow('floors','Floors','between pickup and collection point', st.floors, 1, 20, true) + `</div>`);
+        const a = gwAccess(st);
+        if (a.stop) h += `<div class="warnnote"><strong>${a.reason}.</strong> We take this one over a call and WhatsApp instead of online.</div>`;
       }
-      h += UI.q('Any extra distance to the disposal point?',
-        `${GARB_FT_INCLUDED} ft is included. Add extra distance in steps of ${FT_STEP} ft.`,
-        `<div class="rows">` + UI.stepRow('extraFt','Extra distance',
-          st.extraFt ? `${GARB_FT_INCLUDED + st.extraFt*FT_STEP} ft in total` : `None beyond the ${GARB_FT_INCLUDED} ft included`,
-          st.extraFt, 0, 20, st.extraFt>0, {fmt:'ft25'}) + `</div>`);
       return h;
     }}
   ],
+  valid:st => GW_ITEMS.reduce((a, x) => a + (st.qty[x.id] || 0), 0) > 0,
   calc:st => {
-    const hasDry = st.waste === 'dry' || st.waste === 'mixed';
-    const hasWet = st.waste === 'wet' || st.waste === 'mixed';
-    const a = accessFactor(st.sameFloor, st.lift, st.floors);
-    if (a.stop) return {care:true, reason:`Stairs above ${STAIRS_MAX} floors`, a};
-    const n = st.floors, pl = n > 1 ? 's' : '';
-    a.label = a.mode === 'same' ? 'Same floor' : `${a.mode === 'lift' ? 'Lift' : 'Stairs'}, ${n} floor${pl}`;
-    const d = G_DRY.find(x => x.id === st.dry), w = G_WET.find(x => x.id === st.wet);
-    let dryBase = 0, dryMix = 0, wetBase = 0, wetMix = 0;
-    if (hasDry){ dryBase = d.base + (d.custom ? st.dryBlocks*DRY_BLOCK : 0); dryMix = d.mix + (d.custom ? st.dryBlocks*DRY_BLOCK_MIX : 0); }
-    if (hasWet){ wetBase = w.base + (w.custom ? st.wetBlocks*WET_BLOCK : 0); wetMix = w.mix + (w.custom ? st.wetBlocks*WET_BLOCK_MIX : 0); }
-    let subtotal;
-    if (st.waste === 'dry') subtotal = dryBase;
-    else if (st.waste === 'wet') subtotal = wetBase;
-    else subtotal = dryBase >= wetBase ? dryBase + wetMix : wetBase + dryMix;
-    const distMins = st.extraFt * GARB_FT_STEP_MIN;
-    const workload = subtotal * a.f + distMins;
-    return Object.assign({a, subtotal, distMins, d, w, dryBase, wetBase}, staffing(workload));
+    const d = GW_DIST.find(x => x.id === st.dist);
+    if (d.care) return {care:true, reason:'Carrying distance over 200 ft'};
+    const a = gwAccess(st);
+    if (a.stop) return {care:true, reason:a.reason};
+    const lines = GW_ITEMS.filter(x => st.qty[x.id] > 0).map(x => ({it:x, qty:st.qty[x.id], mins:st.qty[x.id]*x.mins}));
+    const itemMins = lines.reduce((t, l) => t + l.mins, 0);
+    const workload = Math.max(GW_MIN_MINS, GW_BASE_MIN + itemMins * d.f * a.f);
+    return Object.assign({lines, d, a}, staffing(workload, {limit:GW_LIMIT, one:true, reason:'More than 4 hours of work for one fixer'}));
   },
-  rows:(st,r) => {
-    const out = [['Waste type', st.waste === 'dry' ? 'Dry' : st.waste === 'wet' ? 'Wet' : 'Mixed']];
-    if (st.waste !== 'wet') out.push(['Dry waste', r.d.label + ' · ' + r.d.sub + (r.d.custom && st.dryBlocks ? ` +${st.dryBlocks} blocks` : '')]);
-    if (st.waste !== 'dry') out.push(['Wet waste', r.w.label + ' · ' + r.w.sub + (r.w.custom && st.wetBlocks ? ` +${st.wetBlocks} blocks` : '')]);
-    out.push(['Access', r.a.label + (r.a.f !== 1 ? ` · ×${r.a.f}` : '')]);
-    if (st.extraFt) out.push(['Extra distance', `+${st.extraFt*FT_STEP} ft`]);
-    return out;
-  }
+  rows:(st,r) => r.lines.map(l => [l.it.type === 'carton' ? 'Cartons' : l.it.size.name + ' ' + l.it.type + ' waste', l.qty])
+    .concat([['Distance', r.d.label], ['Access', r.a.label]])
 },
 
 /* ===== STOCK COUNTING ===== */
@@ -1871,20 +1855,8 @@ const PRICERS = {
   packing_tagging_scanning:(id, st, r) => pNeed(id, st.task + '.' + r.qty.id)
     * (pFollows(id, 'price_follows_sku_factor', true) ? r.sku.factor : 1)
     * (pFollows(id, 'price_follows_mixed_stock', true) ? r.cf : 1),
-  garbage_waste:(id, st, r) => {
-    const hasDry = st.waste === 'dry' || st.waste === 'mixed', hasWet = st.waste === 'wet' || st.waste === 'mixed';
-    const dCustom = st.dry === 'dry_custom', wCustom = st.wet === 'wet_custom';
-    const dKey = dCustom ? 'dry_xl' : st.dry, wKey = wCustom ? 'wet_medium' : st.wet;   // "More" uses the XL / Medium price
-    const dryPrice = hasDry ? pNeed(id, dKey) + (dCustom ? st.dryBlocks * pNeed(id, 'dry_block') : 0) : 0;
-    const wetPrice = hasWet ? pNeed(id, wKey) + (wCustom ? st.wetBlocks * pNeed(id, 'wet_block') : 0) : 0;
-    const dryMix = hasDry ? pOpt(id, dKey + '.mix') + (dCustom ? st.dryBlocks * pOpt(id, 'dry_block.mix') : 0) : 0;
-    const wetMix = hasWet ? pOpt(id, wKey + '.mix') + (wCustom ? st.wetBlocks * pOpt(id, 'wet_block.mix') : 0) : 0;
-    // Mixed: the same choice the time engine makes. The bigger one is charged in full, the other at its mixed price.
-    const sub = st.waste === 'dry' ? dryPrice : st.waste === 'wet' ? wetPrice
-      : (r.dryBase >= r.wetBase ? dryPrice + wetMix : wetPrice + dryMix);
-    return sub * (pFollows(id, 'price_follows_access', true) ? r.a.f : 1)
-      + (st.extraFt ? st.extraFt * pNeed(id, 'extra_25ft') : 0);   // extra distance is added after the factor
-  },
+  garbage_waste:(id, st, r) => pNeed(id, 'base')
+    + r.lines.reduce((t, l) => t + l.qty * pNeed(id, l.it.id), 0) * r.d.f * r.a.f,
   loading_unloading:(id, st, r) => {
     const itemType = pFollows(id, 'price_follows_item_type', false);
     let t = st.lines.reduce((sum, l, i) => sum + (l.qty || 0) * pNeed(id, l.size) * (itemType ? r.lines[i].tf : 1), 0);
@@ -2219,7 +2191,7 @@ const SVC_BLURB = {
   kitchen_equipment_cleaning:'Floors, sinks, counters and splash walls', equipment_cleaning:'Fridges, ovens, fryers and more', equipment_deep_cleaning:'Specialist quote for deep cleaning', kst_dishwashing:'Dishes, vessels and trolleys',
   guest_assistance_server:'Seat, serve and look after guests', pos_support:'Counter help at busy hours',
   busser_table_support:'Clear, reset and turn tables fast', stock_counting:'Shelf and storeroom counts',
-  packing_tagging_scanning:'Pack, label and scan orders', garbage_waste:'Dry and wet waste taken out',
+  packing_tagging_scanning:'Pack, label and scan orders', garbage_waste:'Waste moved to your collection point',
   loading_unloading:'Unload deliveries, load dispatch'
 };
 const CAT_ORDER = ['Cleaning', 'Front of house', 'Operations'];

@@ -39,10 +39,6 @@ const CASES = [
     st => { st.stock_type = 'warehouse'; st.quantity_band = 'q3'; st.sku_band = 's2'; }],
   ['Packing + Tagging, 251 to 500 units, 6 to 10 SKUs, mixed stock', 469, 'packing_tagging_scanning',
     st => { st.task = 'packing_tagging'; st.qty_band = 'medium'; st.sku_band = 'sku_6_10'; st.stock_condition = 'mixed'; }],
-  ['Garbage, mixed, dry Large + wet Medium, lift to floor 2, 100 ft', 359, 'garbage_waste',
-    st => { Object.assign(st, { waste: 'mixed', dry: 'dry_large', wet: 'wet_medium', sameFloor: false, lift: true, floors: 2, extraFt: 2 }); }],
-  ['Garbage, dry only, "More" with 2 extra blocks, same floor', 460, 'garbage_waste',
-    st => { Object.assign(st, { waste: 'dry', dry: 'dry_custom', dryBlocks: 2, sameFloor: true, extraFt: 0 }); }],
   ['Loading & Unloading together, 40 medium cartons + 10 large furniture, stairs to floor 2, 100 ft', 3176, 'loading_unloading',
     st => { Object.assign(st, { service_type: 'loading_unloading', ground_floor: false, service_lift: false, floor_number: 2, extraFt: 2,
       lines: [{ size: 'medium', qty: 40, types: ['carton_box'], crate: '', furn: '' },
@@ -253,6 +249,29 @@ console.log('\n--- Dishwashing: duration, add-ons, 240-minute limit');
   const sv = t.byId('kst_dishwashing');
   check('Dishwashing has no difficult-vessel option', JSON.stringify(sv.init()).includes('difficult'), false);
   check('Dishwashing is a notice only (no tick)', `${!!sv.noTick}/${!!sv.disclaimer && !sv.disclaimer.accept}`, 'true/true');
+}
+
+console.log('\n--- Garbage & Waste Movement');
+{
+  const t = loadApp(true);
+  const sv = t.byId('garbage_waste');
+  const run = (qty, tweak) => { const st = sv.init(); Object.assign(st.qty, qty); if (tweak) Object.assign(st, tweak); const r = sv.calc(st); return { r, p: t.w.priceFor(sv, st, r) }; };
+  check('Named Garbage & Waste Movement', sv.name, 'Garbage & Waste Movement');
+  let x = run({ regular_dry: 2, regular_wet: 3, carton: 4 });
+  check('Sheet example: 2 regular dry + 3 regular wet + 4 cartons = 184 / 30 min', `${x.p}/${x.r.onsite}`, '184/30');
+  x = run({ small_dry: 1 });
+  check('One small dry bag: 10 + 1 = 11 min is lifted to the 20-minute minimum', `${x.p}/${x.r.onsite}`, '104/20');
+  x = run({ regular_dry: 2, regular_wet: 3, carton: 4 }, { dist: 'd100' });
+  check('51 to 100 ft: 99 + 85 x 1.15 = 197, 10 + 17 x 1.15 = 29.55 -> 30 min', `${x.p}/${x.r.onsite}`, '197/30');
+  x = run({ regular_dry: 2, regular_wet: 3, carton: 4 }, { dist: 'd150', sameFloor: false, lift: true, floors: 2 });
+  check('101 to 150 ft, lift 2 floors: 85 x 1.30 x 1.10 = 121.55 -> 221; minutes 10 + 24.3 = 34.3 -> 35', `${x.p}/${x.r.onsite}`, '221/35');
+  x = run({ bulk_mixed: 3, large_wet: 2 }, { dist: 'd200', sameFloor: false, lift: false, floors: 4 });
+  check('Stairs 4 floors at 151 to 200 ft: (150 + 50) x 1.45 x 2 = 580 + 99 = 679', x.p, 679);
+  check('Over 200 ft is a quote', `${!!run({ small_dry: 1 }, { dist: 'dover' }).r.care}`, 'true');
+  check('Stairs for 5 floors is a quote', `${!!run({ small_dry: 1 }, { sameFloor: false, lift: false, floors: 5 }).r.care}`, 'true');
+  check('Lift for 6 floors is a quote', `${!!run({ small_dry: 1 }, { sameFloor: false, lift: true, floors: 6 }).r.care}`, 'true');
+  check('Lift for 5 floors is online', `${!!run({ small_dry: 1 }, { sameFloor: false, lift: true, floors: 5 }).r.care}`, 'false');
+  check('Over 240 minutes is a call', `${!!run({ bulk_mixed: 30 }).r.care}`, 'true');
 }
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');

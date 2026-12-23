@@ -189,21 +189,20 @@ packing_tagging_scanning,setting.rate_per_worker_hour,,,
 packing_tagging_scanning,setting.min_price,,,
 packing_tagging_scanning,setting.two_pro_extra,,,
 packing_tagging_scanning,setting.live,Y,,
-garbage_waste,dry_small,120,"Dry waste, Small (0 to 10 bags)",per booking
-garbage_waste,dry_medium,180,"Dry waste, Medium (11 to 25 bags)",per booking
-garbage_waste,dry_large,250,"Dry waste, Large (26 to 50 bags)",per booking
-garbage_waste,dry_xl,380,"Dry waste, XL (51 to 75 bags)",per booking
-garbage_waste,dry_block,40,"Dry waste above 75, each extra block of 25 cartons",per extra block of 25 cartons
-garbage_waste,dry_medium.mix,150,"Dry Medium, when mixed with wet",per booking
-garbage_waste,dry_large.mix,200,"Dry Large, when mixed with wet",per booking
-garbage_waste,dry_xl.mix,280,"Dry XL or more, when mixed with wet",per booking
-garbage_waste,dry_block.mix,40,"Each extra block of 25 cartons, when mixed",per extra block of 25 cartons
-garbage_waste,wet_small,150,"Wet waste, Small (up to 30 L)",per booking
-garbage_waste,wet_medium,200,"Wet waste, Medium (30 to 60 L)",per booking
-garbage_waste,wet_block,280,"Wet waste above 60 L, each extra 30 L",per extra 30 L
-garbage_waste,wet_medium.mix,40,"Wet Medium or more, when mixed with dry",per booking
-garbage_waste,wet_block.mix,40,"Each extra 30 L, when mixed",per extra 30 L
-garbage_waste,extra_25ft,20,"Carrying distance, each extra 25 ft beyond 50 ft",per extra 25 ft
+garbage_waste,base,99,Base for the whole visit (applied once),per booking
+garbage_waste,small_dry,5,"Small (under-counter dustbin bag), dry waste",per item
+garbage_waste,small_wet,10,"Small (under-counter dustbin bag), wet waste",per item
+garbage_waste,small_mixed,15,"Small (under-counter dustbin bag), mixed waste",per item
+garbage_waste,regular_dry,10,"Regular (standard kitchen dustbin bag), dry waste",per item
+garbage_waste,regular_wet,15,"Regular (standard kitchen dustbin bag), wet waste",per item
+garbage_waste,regular_mixed,20,"Regular (standard kitchen dustbin bag), mixed waste",per item
+garbage_waste,large_dry,15,"Large (large commercial garbage bag), dry waste",per item
+garbage_waste,large_wet,25,"Large (large commercial garbage bag), wet waste",per item
+garbage_waste,large_mixed,30,"Large (large commercial garbage bag), mixed waste",per item
+garbage_waste,bulk_dry,30,"Bulk (large wheeled garbage bin), dry waste",per item
+garbage_waste,bulk_wet,45,"Bulk (large wheeled garbage bin), wet waste",per item
+garbage_waste,bulk_mixed,50,"Bulk (large wheeled garbage bin), mixed waste",per item
+garbage_waste,carton,5,Carton (empty or flattened cardboard box),per carton
 garbage_waste,setting.method,package,,
 garbage_waste,setting.rate_per_worker_hour,,,
 garbage_waste,setting.min_price,,,
@@ -225,7 +224,6 @@ opening_closing,question.same_price_open_close,Y,,
 stock_counting,question.price_follows_sku_factor,Y,,
 packing_tagging_scanning,question.price_follows_sku_factor,Y,,
 packing_tagging_scanning,question.price_follows_mixed_stock,Y,,
-garbage_waste,question.price_follows_access,Y,,
 loading_unloading,question.price_follows_service,Y,,
 loading_unloading,question.price_follows_item_type,N,,
 loading_unloading,question.price_follows_access,Y,,

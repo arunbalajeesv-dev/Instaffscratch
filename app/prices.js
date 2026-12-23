@@ -290,21 +290,20 @@ window.INSTAFF_PRICES = {
   },
   "garbage_waste": {
    "items": {
-    "dry_small": 120,
-    "dry_medium": 180,
-    "dry_large": 250,
-    "dry_xl": 380,
-    "dry_block": 40,
-    "dry_medium.mix": 150,
-    "dry_large.mix": 200,
-    "dry_xl.mix": 280,
-    "dry_block.mix": 40,
-    "wet_small": 150,
-    "wet_medium": 200,
-    "wet_block": 280,
-    "wet_medium.mix": 40,
-    "wet_block.mix": 40,
-    "extra_25ft": 20
+    "base": 99,
+    "small_dry": 5,
+    "small_wet": 10,
+    "small_mixed": 15,
+    "regular_dry": 10,
+    "regular_wet": 15,
+    "regular_mixed": 20,
+    "large_dry": 15,
+    "large_wet": 25,
+    "large_mixed": 30,
+    "bulk_dry": 30,
+    "bulk_wet": 45,
+    "bulk_mixed": 50,
+    "carton": 5
    },
    "settings": {
     "method": "package",
@@ -313,9 +312,7 @@ window.INSTAFF_PRICES = {
     "two_pro_extra": "",
     "live": "Y"
    },
-   "questions": {
-    "price_follows_access": true
-   }
+   "questions": {}
   },
   "loading_unloading": {
    "items": {
