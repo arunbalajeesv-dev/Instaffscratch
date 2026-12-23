@@ -105,19 +105,17 @@ equipment_deep_cleaning,setting.rate_per_worker_hour,,,
 equipment_deep_cleaning,setting.min_price,,,
 equipment_deep_cleaning,setting.two_pro_extra,,,
 equipment_deep_cleaning,setting.live,Y,,
-kst_dishwashing,pkg_small,120,Up to 150 pcs,per booking
-kst_dishwashing,pkg_moderate,150,151 to 350 pcs,per booking
-kst_dishwashing,pkg_high,180,351 to 700 pcs,per booking
-kst_dishwashing,pkg_bulk,220,"701 to 1,200 pcs",per booking
-kst_dishwashing,large_vessel_qty,20,Extra-large vessels (30 L and above),per vessel
+kst_dishwashing,dur_60,,60 minutes (price pending),per booking
+kst_dishwashing,dur_90,,90 minutes (price pending),per booking
+kst_dishwashing,dur_120,,120 minutes (price pending),per booking
+kst_dishwashing,dur_180,,180 minutes (price pending),per booking
 kst_dishwashing,oven_accessory_qty,15,Oven accessories,per item
 kst_dishwashing,tandoor_accessory_qty,15,Tandoor accessories,per item
-kst_dishwashing,fryer_accessory_qty,15,Fryer accessories,per item
 kst_dishwashing,crate_container_qty,10,Crates and containers,per item
 kst_dishwashing,trolley_qty,10,Trolleys,per trolley
 kst_dishwashing,rack_qty,10,Racks,per rack
 kst_dishwashing,dishwasher_machine_qty,40,Dishwasher machine,per machine
-kst_dishwashing,bulk_sanitisation_qty,40,Bulk sanitisation,per 100 pcs
+kst_dishwashing,bulk_sanitisation_qty,40,Bulk sanitisation,per session
 kst_dishwashing,setting.method,package,,
 kst_dishwashing,setting.rate_per_worker_hour,,,
 kst_dishwashing,setting.min_price,,,

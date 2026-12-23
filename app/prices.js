@@ -163,14 +163,8 @@ window.INSTAFF_PRICES = {
   },
   "kst_dishwashing": {
    "items": {
-    "pkg_small": 120,
-    "pkg_moderate": 150,
-    "pkg_high": 180,
-    "pkg_bulk": 220,
-    "large_vessel_qty": 20,
     "oven_accessory_qty": 15,
     "tandoor_accessory_qty": 15,
-    "fryer_accessory_qty": 15,
     "crate_container_qty": 10,
     "trolley_qty": 10,
     "rack_qty": 10,

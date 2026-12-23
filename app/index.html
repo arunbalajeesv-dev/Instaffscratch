@@ -839,27 +839,24 @@ const OC_ADDONS = [
   {id:'glass_section_qty', name:'High glass cleaning', unit:'section', mins:20, kind:'count', desc:'Glass up to 6 ft, counted by section'}
 ];
 
-/* ---------- 3. KST / Dishwashing ---------- */
-// Package names are the counts themselves, set 21 Oct.
+/* ---------- 3. Dishwashing (was KST / Dishwashing, new logic 24 Dec; id kept as kst_dishwashing) ---------- */
+// Booked by duration (no utensil counts). Package prices are pending, so they are blank in the price file
+// and the booking shows "Confirmed on call". One professional up to 240 minutes; above that, a call.
 const DW_PACKAGES = [
-  {id:'pkg_small',    name:'Up to 150 pcs',       base:60},
-  {id:'pkg_moderate', name:'151 to 350 pcs',      base:90},
-  {id:'pkg_high',     name:'351 to 700 pcs',      base:150},
-  {id:'pkg_bulk',     name:'701 to 1,200 pcs',    base:240},
-  {id:'pkg_over',     name:'More than 1,200 pcs', sub:'needs a call', care:true}
+  {id:'dur_60',  name:'60 min',  sub:'1 hour',    base:60},
+  {id:'dur_90',  name:'90 min',  sub:'1.5 hours', base:90},
+  {id:'dur_120', name:'120 min', sub:'2 hours',   base:120},
+  {id:'dur_180', name:'180 min', sub:'3 hours',   base:180}
 ];
-// Specialised kitchenware removed and bulk sanitisation made a quantity, 21 Oct.
+const DW_LIMIT = 240;
 const DW_ADDONS = [
-  {id:'large_vessel_qty', name:'Extra-large vessels', unit:'vessel', mins:5, kind:'count', desc:'30 litres and above. Anything under 30 L is already in your package.'},
-  {id:'oven_accessory_qty', name:'Oven accessories', unit:'item', mins:5, kind:'count', desc:'Grills, trays and baskets from the oven.'},
-  {id:'tandoor_accessory_qty', name:'Tandoor accessories', unit:'item', mins:5, kind:'count', desc:'Skewers, rods and tandoor tools.'},
-  {id:'fryer_accessory_qty', name:'Fryer accessories', unit:'item', mins:5, kind:'count', desc:'Fryer baskets and holders, degreased before washing.'},
-  {id:'crate_container_qty', name:'Crates and containers', unit:'item', mins:5, kind:'count', desc:'Storage crates and bulk containers, inside and out.'},
-  {id:'trolley_qty', name:'Trolleys', unit:'trolley', mins:10, kind:'count', desc:'Service and kitchen trolleys, including shelves and wheels.'},
-  {id:'rack_qty', name:'Racks', unit:'rack', mins:10, kind:'count', desc:'Storage and drying racks.'},
-  {id:'dishwasher_machine_qty', name:'Dishwasher machine', unit:'machine', mins:20, kind:'count', desc:'The machine itself — filters, interior and door seals.'},
-  {id:'bulk_sanitisation_qty', name:'Bulk sanitisation', unit:'pcs', mins:15, block:100, kind:'area',
-   desc:'A sanitising pass after washing, on top of your package'}
+  {id:'oven_accessory_qty', name:'Oven accessories', unit:'accessory', mins:5, kind:'count', desc:'Per accessory'},
+  {id:'tandoor_accessory_qty', name:'Tandoor accessories', unit:'accessory', mins:5, kind:'count', desc:'Per accessory'},
+  {id:'crate_container_qty', name:'Crates and containers (bulk)', unit:'container', mins:5, kind:'count', desc:'Per container'},
+  {id:'trolley_qty', name:'Trolleys', unit:'trolley', mins:10, kind:'count', desc:'Per trolley'},
+  {id:'rack_qty', name:'Racks', unit:'rack', mins:10, kind:'count', desc:'Per rack'},
+  {id:'dishwasher_machine_qty', name:'Dishwasher machine cleaning', unit:'machine', mins:20, kind:'count', desc:'Per machine'},
+  {id:'bulk_sanitisation_qty', name:'Bulk sanitisation', unit:'session', mins:15, kind:'count', desc:'Per session'}
 ];
 
 /* ---------- 4. Garbage & Waste Handling ---------- */
@@ -1451,48 +1448,44 @@ const SERVICES = [
   }
 },
 
-/* ===== KST / DISHWASHING ===== */
+/* ===== DISHWASHING (id kept as kst_dishwashing) ===== */
 {
-  id:'kst_dishwashing', name:'KST / Dishwashing', cat:'Cleaning', icon:I.dish,
-  tagline:'Utensil washing priced on your total count, not item by item',
-  sub:'Utensil washing support, priced on your total count rather than item by item.',
+  id:'kst_dishwashing', name:'Dishwashing', cat:'Cleaning', icon:I.dish,
+  tagline:'Utensil washing support for the time you book',
+  sub:'Utensil washing support for the time you book.',
   skipDetails:true,
+  careReason:'More than 4 hours of work for one fixer',
   content:{
     included:['Plates and bowls','Cups and glasses','Cutlery','Small cookware',
-      'Regular pots and kadai, under 30 L','GN containers','Trays','Other regular utensils'],
-    includedNote:'Count them all together. You never enter them one type at a time.',
-    notIncluded:['Cleaning of kitchen surfaces, floors and equipment, booked as Kitchen Cleaning',
-      'Waste and food-scrap removal from the premises, booked as Garbage & Waste Handling',
-      'Items needing special or delicate handling, which go through customer care',
-      'Repair or replacement of damaged, cracked or already-chipped items',
-      'Putting utensils away or restocking service areas beyond the wash area'],
+      'Regular pots and kadai under 30 L','GN containers','Trays','Other regular utensils'],
+    notIncludedTitle:'Service conditions',
+    notIncluded:['Continuous support for the booked time; clearing every accumulated utensil is not guaranteed',
+      'You provide water, a washing station, dishwashing equipment and the necessary utilities',
+      'Oversized or unusually difficult vessels need customer-care assistance'],
     ready:null,
-    how:['Count all your regular utensils together and pick the package',
-         "Add anything that isn't a regular utensil",
+    how:['Choose how long you need a professional','Add anything beyond regular utensils',
          'We work out the price and the approximate time']
   },
-  init:() => ({pkg:'pkg_moderate', qty:Object.fromEntries(DW_ADDONS.map(a=>[a.id,0])), difficult:false, accepted:false, note:''}),
+  init:() => ({pkg:'dur_60', qty:Object.fromEntries(DW_ADDONS.map(a=>[a.id,0])), difficult:false, accepted:false}),
   steps:[
-    {title:'How much', content:true, build:st =>
-      UI.q('How many utensils, all together?',
-        'Plates, glasses, cutlery, pots, trays — one number for the lot. No need to split them by type.',
+    {title:'Duration', content:true, build:st =>
+      UI.q('How long do you need?','One professional washes for the whole time. No need to count utensils.',
         UI.cards('pkg', DW_PACKAGES, st.pkg, {sub:'sub'}))},
     {title:'Add-ons', build:st => ''
-      + UI.q("Anything that isn't a regular utensil?",'All optional, and each one is added on top of your package.',
+      + UI.q('Anything beyond regular utensils?','All optional, and each one adds time and a small charge.',
           addonRows(DW_ADDONS, st.qty))
-      + UI.q('Anything unusually difficult?','Burnt-on vessels, delicate or antique items.',
-          UI.toggle('difficult','Needs special handling','We take this one over a call so the fixer can see what is involved first.', st.difficult))
+      + UI.q('Oversized or unusually difficult vessels?','Burnt-on, very large or delicate items.',
+          UI.toggle('difficult','Needs customer-care assistance','We take this one over a call so the fixer can see what is involved first.', st.difficult))
       }
   ],
   calc:st => {
     const p = DW_PACKAGES.find(x => x.id === st.pkg);
-    if (p.care) return {care:true, reason:'More than 1,200 pieces', p};
-    if (st.difficult) return {care:true, reason:'An item needing special handling', p};
+    if (st.difficult) return {care:true, reason:'Oversized or unusually difficult vessels', p};
     const lines = addonLines(DW_ADDONS, st.qty);
     const workload = p.base + lines.reduce((s,l)=>s+l.mins,0);
-    return Object.assign({p, lines}, staffing(workload));
+    return Object.assign({p, lines}, staffing(workload, {limit:DW_LIMIT, one:true, reason:'More than 4 hours of work for one fixer'}));
   },
-  rows:(st,r) => [['Utensils', r.p.name]]
+  rows:(st,r) => [['Duration', r.p.name + ' · ' + r.p.sub.toLowerCase()]]
     .concat(r.lines.map(l => [l.a.name, addonText(l.a, l.qty)])),
   disclaimer:{
     title:'Before you confirm',

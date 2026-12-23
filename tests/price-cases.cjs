@@ -31,8 +31,6 @@ const CASES = [
     st => { st.pkg = 'pkg_medium'; Object.assign(st.qty, { fan_qty: 2, carpet_sqft: 250, outdoor_sqft: 500 }); }],
   ['Store, SC03, 10 deep racks, 250 sqft wall, 7 fixtures', 620, 'store_cleaning',
     st => { st.size = 'SC03'; Object.assign(st.qty, { deep_rack_bays: 10, wall_area_sqft: 250, fixture_count: 7 }); }],
-  ['KST, 151 to 350 pcs, 2 trolleys, 150 pcs bulk sanitisation', 250, 'kst_dishwashing',
-    st => { st.pkg = 'pkg_moderate'; Object.assign(st.qty, { trolley_qty: 2, bulk_sanitisation_qty: 150 }); }],
   ['POS, 3 people, 2 hours + 1 extra hour', 1080, 'pos_support',
     st => { st.dur = 'dur_2'; st.extra = 1; st.people = 3; }],
   ['Guest Server, 2 people, 4 hours', 800, 'guest_assistance_server',
@@ -231,6 +229,23 @@ console.log('\n--- Restaurant Ready Cleaning: add-ons and the ready-by time');
   check('Ready by 11:00 with 150 minutes on site starts at 08:30', readyStart('11:00', 150), '08:30');
   check('Ready by 07:30 with 85 minutes on site starts at 06:05', readyStart('07:30', 85), '06:05');
   check('A start before midnight is not offered; one after is', `${t.w.eval('readyOk')(1, -30)}/${t.w.eval('readyOk')(1, 0)}`, 'false/true');
+}
+
+console.log('\n--- Dishwashing: duration, add-ons, 240-minute limit');
+{
+  const t = loadApp(true);
+  const sv = t.byId('kst_dishwashing');
+  const run = (pkg, qty, tweakP) => { const T = tweakP ? loadApp(true, tweakP) : t; const v = T.byId('kst_dishwashing'), st = v.init(); st.pkg = pkg; Object.assign(st.qty, qty || {}); const r = v.calc(st); return { r, p: T.w.priceFor(v, st, r) }; };
+  check('Named Dishwashing', sv.name, 'Dishwashing');
+  check('Seven add-ons', t.w.eval('DW_ADDONS').map(a => a.id).join(','), 'oven_accessory_qty,tandoor_accessory_qty,crate_container_qty,trolley_qty,rack_qty,dishwasher_machine_qty,bulk_sanitisation_qty');
+  let x = run('dur_90');
+  check('90 min: 90 on site, 1 professional, price pending', `${x.r.onsite}/${x.r.pros}/${x.p}`, '90/1/null');
+  x = run('dur_180', { oven_accessory_qty: 2, trolley_qty: 3, dishwasher_machine_qty: 1, bulk_sanitisation_qty: 1 });
+  check('180 + 10 + 30 + 20 + 15 = 255 minutes is above 240, so a call', `${!!x.r.care}`, 'true');
+  x = run('dur_180', { oven_accessory_qty: 2, trolley_qty: 3, bulk_sanitisation_qty: 1 });
+  check('180 + 10 + 30 + 15 = 235 minutes: 1 professional', `${x.r.onsite}/${x.r.pros}`, '235/1');
+  x = run('dur_120', { oven_accessory_qty: 2, tandoor_accessory_qty: 1, crate_container_qty: 4, trolley_qty: 2, rack_qty: 1, dishwasher_machine_qty: 1, bulk_sanitisation_qty: 1 }, P => { P.services.kst_dishwashing.items.dur_120 = 200; });
+  check('Package 200 + add-ons (30 + 15 + 40 + 20 + 10 + 40 + 40) = 395', x.p, 395);
 }
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');
