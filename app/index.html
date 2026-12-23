@@ -1143,7 +1143,7 @@ const SERVICES = [
          'Floors, wall spot cleaning, touchpoints and drying are covered once by the base',
          'We work out the price and the approximate time']
   },
-  init:() => ({qty:{wc_qty:1, urinal_qty:0, wash_basin_qty:1, mirror_qty:1, countertop_qty:0}, note:'', photo:''}),
+  init:() => ({qty:{wc_qty:1, urinal_qty:0, wash_basin_qty:1, mirror_qty:1, countertop_qty:0}, note:''}),
   steps:[
     {title:'Fixtures', build:st => {
       const total = Object.values(st.qty).reduce((a,b)=>a+b,0);
@@ -1154,10 +1154,6 @@ const SERVICES = [
           }).join('') + `</div>`)
         + (total === 0 ? `<div class="warnnote"><strong>Pick at least one fixture.</strong> There is nothing to clean yet.</div>` : '')
         + `<div class="note" style="margin-top:9px">For large public facilities, or if you think you need more than one fixer, choose your counts anyway. We will take it over a call and WhatsApp.</div>`
-        + UI.q('Add a photo','Optional. Helps your fixer see the space before they arrive.',
-            `<label class="upload"><input type="file" accept="image/*" data-input="photo" data-key="photo">
-             ${st.photo ? `<span class="uplabel">${esc(st.photo)}</span><span class="upsub">Tap to choose a different photo</span>`
-                        : `<span class="uplabel">Choose a photo</span><span class="upsub">JPG or PNG</span>`}</label>`)
         + UI.q('Any special instruction?','Optional. Goes straight to your fixer.', UI.note('note', st.note, 'Second floor washroom, key is at reception'));
     }}
   ],
@@ -1169,7 +1165,6 @@ const SERVICES = [
     return Object.assign({parts}, staffing(workload, {limit:TOILET_LIMIT, one:true, reason:'More than 4 hours of work for one fixer'}));
   },
   rows:(st,r) => TOILET_FIX.filter(x => st.qty[x.id] > 0).map(x => [x.name, st.qty[x.id]])
-    .concat(st.photo ? [['Photo', st.photo]] : [])
 },
 
 /* ===== OPENING & CLOSING CLEANING ===== */
@@ -3182,9 +3177,6 @@ function bindInputs(){
   });
   $screen.querySelectorAll('[data-input="text"]').forEach(t => {
     t.oninput = () => { st[t.dataset.key] = t.value; };
-  });
-  $screen.querySelectorAll('[data-input="photo"]').forEach(p => {
-    p.onchange = () => { st.photo = p.files && p.files[0] ? p.files[0].name : ''; render(); };
   });
   $screen.querySelectorAll('[data-input="day"] button').forEach(b => {
     b.onclick = () => { slot.day = Number(b.dataset.v); render(); };
