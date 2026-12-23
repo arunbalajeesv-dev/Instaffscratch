@@ -2586,8 +2586,10 @@ async function logOut(){
 const termsAccepted = {};
 function termsHTML(){
   const note = svc.reviewNote ? svc.reviewNote(st) : '';
+  // Only the built-in notice (such as POS's cash rule). A banner typed in admin is for the service page, not for the terms.
+  const bn = '_banner0' in svc ? svc._banner0 : svc.banner;
   const warn = [
-    svc.banner ? `<div class="warnnote"><strong>${svc.banner.title}</strong><br>${svc.banner.text}</div>` : '',
+    bn ? `<div class="warnnote"><strong>${bn.title}</strong><br>${bn.text}</div>` : '',
     note ? `<div class="warnnote">${note}</div>` : '',
     svc.disclaimer ? `<div class="warnnote"><strong>${svc.disclaimer.title}</strong><br>${svc.disclaimer.text}</div>` : ''
   ].filter(Boolean);
