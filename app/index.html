@@ -944,13 +944,13 @@ const PK_PACKAGING = [
 ];
 
 /* ---------- 7. Kitchen Cleaning and Equipment Cleaning (new logic 23 Dec) ---------- */
-// Kitchen Cleaning keeps the id kitchen_equipment_cleaning. Base TIMES are the existing ones; the base PRICES are
+// Kitchen Cleaning keeps the id kitchen_equipment_cleaning. Base TIMES are the existing ones with the wall tiles added in (tiles are no longer a choice); the base PRICES are
 // pending (blank in the price file), so a Kitchen Cleaning booking shows "Confirmed on call" until they are filled in.
 const KE_SIZES = [
-  {id:'small',  name:'Small',       sqft:'Up to 300 sq ft',     base:60,  tile:25},
-  {id:'medium', name:'Medium',      sqft:'301 to 600 sq ft',    base:90,  tile:30},
-  {id:'large',  name:'Large',       sqft:'601 to 1,000 sq ft',  base:105, tile:40},
-  {id:'xl',     name:'Extra large', sqft:'1,001 to 1,500 sq ft',base:150, tile:50},
+  {id:'small',  name:'Small',       sqft:'Up to 300 sq ft',     base:85},    // 60 + wall tiles 25
+  {id:'medium', name:'Medium',      sqft:'301 to 600 sq ft',    base:120},   // 90 + 30
+  {id:'large',  name:'Large',       sqft:'601 to 1,000 sq ft',  base:145},   // 105 + 40
+  {id:'xl',     name:'Extra large', sqft:'1,001 to 1,500 sq ft',base:200},   // 150 + 50
   {id:'over',   name:'Custom',      sqft:'Above 1,500 sq ft',   care:true}
 ];
 const KITCHEN_LIMIT = 240;       // one fixer, 4 hours at most; above this the booking goes to a call
@@ -1280,25 +1280,22 @@ const SERVICES = [
 /* ===== KITCHEN CLEANING (id kept as kitchen_equipment_cleaning) ===== */
 {
   id:'kitchen_equipment_cleaning', name:'Kitchen Cleaning', cat:'Cleaning', icon:I.pot,
-  tagline:'Book by kitchen size. Add wall tiles and equipment only when needed',
-  sub:'Book by kitchen size. Add wall tiles and equipment only when needed.',
+  tagline:'Book by kitchen size. Add equipment only when needed',
+  sub:'Book by kitchen size. Add equipment only when needed.',
   careReason:'This is a large job for one fixer',
   skipDetails:true, contentOnReview:true,
   content:{
-    included:['Floors','Accessible drain covers and surrounding areas','Sinks','Prep tables and counters','Splash walls','Accessible shelves',
+    included:['Floors','Accessible drain covers and surrounding areas','Sinks','Prep tables and counters','Splash walls and wall tiles','Accessible shelves',
       'Bin exteriors and bin areas','Food-contact surfaces, cleaned and sanitised under your site procedure'],
     notIncluded:['Equipment cleaning, unless you add it','Drain unblocking','Emptying bins','Waste transport'],
     ready:null,
-    how:['Choose your kitchen size and whether the wall tiles need cleaning','Add equipment surface cleaning only if you need it',
+    how:['Choose your kitchen size','Add equipment surface cleaning only if you need it',
          'We work out the price and the approximate time']
   },
-  init:() => ({size:'medium', tile:false, qty:eqQty()}),
+  init:() => ({size:'medium', qty:eqQty()}),
   steps:[
     {title:'Your kitchen', content:true, build:st => {
-      const s = KE_SIZES.find(x => x.id === st.size);
-      return UI.q('How big is your kitchen?', '', UI.cards('size', KE_SIZES, st.size, {sub:'sqft'}))
-        + (s.care ? '' : UI.q('Would you like the wall tiles cleaned?', '',
-            UI.seg('tile', [{v:'yes', n:'Yes'}, {v:'no', n:'No'}], st.tile ? 'yes' : 'no')));
+      return UI.q('How big is your kitchen?', '', UI.cards('size', KE_SIZES, st.size, {sub:'sqft'}));
     }},
     {title:'Equipment', bind:sc => bindWaLinks(sc), build:st =>
       UI.q('Equipment surface cleaning', 'Optional. Add only the equipment you need cleaned, or just continue.', eqRowsHTML(st.qty)) + EQ_NOT_LISTED()}
@@ -1307,11 +1304,10 @@ const SERVICES = [
     const s = KE_SIZES.find(x => x.id === st.size);
     if (s.care) return {care:true, reason:'A kitchen above 1,500 sq ft', s};
     const equip = eqLines(st.qty);
-    const workload = s.base + (st.tile ? s.tile : 0) + equip.reduce((a, l) => a + l.mins, 0);
+    const workload = s.base + equip.reduce((a, l) => a + l.mins, 0);
     return Object.assign({s, equip}, staffing(workload, {limit:KITCHEN_LIMIT, one:true, reason:'More than 4 hours of work for one fixer'}));
   },
   rows:(st,r) => [['Kitchen', r.s.name + ' · ' + r.s.sqft.toLowerCase()]]
-    .concat(st.tile ? [['Wall tiles', 'Yes']] : [])
     .concat(r.equip.map(l => [l.x.name, l.qty])),
   disclaimer:{title:'Required customer confirmation', text:GAS_TEXT},
   acceptText:GAS_ACCEPT
@@ -1782,7 +1778,6 @@ const PRICERS = {
   service_time_cleaning:(id, st) => pNeed(id, st.dur),
   store_cleaning:(id, st) => pNeed(id, st.size) + pAddons(id, SC_ADDONS, st.qty),
   kitchen_equipment_cleaning:(id, st) => pNeed(id, st.size)
-    + (st.tile ? pNeed(id, 'tile.' + st.size) : 0)
     + EQ_LIST.reduce((t, x) => st.qty[x.id] ? t + st.qty[x.id] * pNeed(id, x.id) : t, 0),
   equipment_cleaning:(id, st) => pNeed(id, 'base')
     + EQ_LIST.reduce((t, x) => st.qty[x.id] ? t + st.qty[x.id] * pNeed(id, x.id) : t, 0),
@@ -3073,7 +3068,7 @@ function renderCare(r){
    ============================================================ */
 function getKey(key){ return key.split('.').reduce((o,p) => o == null ? o : o[p], st); }
 function setKey(key, val){
-  if (['sameFloor','lift','ground_floor','service_lift','tile'].indexOf(key) > -1){ st[key] = (val === 'yes'); return; }
+  if (['sameFloor','lift','ground_floor','service_lift'].indexOf(key) > -1){ st[key] = (val === 'yes'); return; }
   const parts = key.split('.'); let o = st;
   for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
   o[parts[parts.length - 1]] = val;

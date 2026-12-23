@@ -50,14 +50,10 @@ store_cleaning,setting.rate_per_worker_hour,,,
 store_cleaning,setting.min_price,,,
 store_cleaning,setting.two_pro_extra,,,
 store_cleaning,setting.live,Y,,
-kitchen_equipment_cleaning,small,,Small kitchen (up to 300 sq ft), base price pending,per booking
-kitchen_equipment_cleaning,medium,,Medium kitchen (301 to 600 sq ft), base price pending,per booking
-kitchen_equipment_cleaning,large,,Large kitchen (601 to 1,000 sq ft), base price pending,per booking
-kitchen_equipment_cleaning,xl,,Extra large kitchen (1,001 to 1,500 sq ft), base price pending,per booking
-kitchen_equipment_cleaning,tile.small,15,Wall tiles, small kitchen,per booking
-kitchen_equipment_cleaning,tile.medium,20,Wall tiles, medium kitchen,per booking
-kitchen_equipment_cleaning,tile.large,25,Wall tiles, large kitchen,per booking
-kitchen_equipment_cleaning,tile.xl,30,Wall tiles, extra large kitchen,per booking
+kitchen_equipment_cleaning,small,,Small kitchen (up to 300 sq ft), base price pending (wall tiles included),per booking
+kitchen_equipment_cleaning,medium,,Medium kitchen (301 to 600 sq ft), base price pending (wall tiles included),per booking
+kitchen_equipment_cleaning,large,,Large kitchen (601 to 1,000 sq ft), base price pending (wall tiles included),per booking
+kitchen_equipment_cleaning,xl,,Extra large kitchen (1,001 to 1,500 sq ft), base price pending (wall tiles included),per booking
 kitchen_equipment_cleaning,fridge_1door,30,Refrigerator, 1 door,each
 kitchen_equipment_cleaning,fridge_2door,45,Refrigerator, 2 doors,each
 kitchen_equipment_cleaning,fridge_3door,60,Refrigerator, 3 doors,each
