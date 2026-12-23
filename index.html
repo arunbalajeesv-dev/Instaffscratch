@@ -319,16 +319,6 @@ footer{margin-top:64px;background:#F5F6F8}
     <div class="rows" id="shop"></div>
   </section>
 
-  <section class="blk" aria-labelledby="cbh">
-    <form class="cbcard" id="cbform" novalidate>
-      <div class="cbt"><h2 id="cbh">Get a call back when you need staff</h2><p>Just your number. No code to enter. We only contact you about staffing.</p></div>
-      <div class="cbrow ph-no-capture"><input id="cbphone" type="tel" inputmode="tel" autocomplete="tel" aria-label="Mobile number" placeholder="10-digit mobile number">
-        <button class="btn" type="submit">Call me</button></div>
-      <input class="hp" id="cbweb" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <p class="cbnote" id="cbnote" aria-live="polite"></p>
-    </form>
-  </section>
-
   <section class="blk" aria-labelledby="costh">
     <div class="cost">
       <div class="ct">
@@ -541,7 +531,7 @@ footer{margin-top:64px;background:#F5F6F8}
 
   // Number only, no code: a "Number only" row in the Sheet.
   var form = document.getElementById('cbform');
-  form.addEventListener('submit', function (e) {
+  if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
     var note = document.getElementById('cbnote'), btn = form.querySelector('button');
     var d = document.getElementById('cbphone').value.replace(/\D/g, '');

@@ -2288,7 +2288,7 @@ function renderHome(){
       ${FACILITIES.map(x => `<button class="biz" role="tab" data-filter="${x.id}" aria-selected="${x.id === f.id}">${x.icon}<span>${x.name}</span></button>`).join('')}
     </div>
     ${groups.map(([cat, l], i) => `<section class="svgroup" aria-label="${esc(cat)}"><h2>${esc(cat)}</h2>
-      <div class="svlist">${l.map(s => rowHTML(s, f)).join('')}</div></section>${i === 0 ? callbackHTML() : ''}`).join('')}
+      <div class="svlist">${l.map(s => rowHTML(s, f)).join('')}</div></section>`).join('')}
     ${f.more ? `<div class="svsoon">${esc(f.more)}</div>` : ''}`;
   $screen.querySelectorAll('.biz').forEach(c => c.onclick = () => {
     if (c.dataset.filter === homeFilter) return;
