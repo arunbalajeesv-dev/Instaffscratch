@@ -987,6 +987,11 @@ const eqRowsHTML = qty => `<div class="rows">` + EQ_LIST.map(x => {
 // The gas and isolation confirmation every kitchen service asks for.
 const GAS_TEXT = 'I confirm that authorised site staff will turn off the kitchen gas supply before cleaning and keep it off throughout the service. They will empty, cool and safely isolate equipment being cleaned before work begins.';
 const GAS_ACCEPT = 'I confirm this and accept the service terms';
+// The confirmation is only asked when something chosen runs on gas (or sits on a gas line).
+const EQ_GAS = ['gas_range', 'burner', 'griddle', 'deep_fryer', 'oven', 'tandoor'];
+const eqNeedsGas = qty => EQ_GAS.some(id => (qty[id] || 0) > 0);
+const gasDisclaimerFor = st => eqNeedsGas(st.qty) ? {title:'Required customer confirmation', text:GAS_TEXT} : null;
+const GAS_WORDS = /gas|fryer|range|hob|griddle|burner|stove|oven|tandoor/i;
 const EQ_NOT_LISTED = () => `<div class="note" style="margin-top:9px">Not listed, or a different size? Choose what you can, then <a class="tclink" data-wa="equipment_quote" href="${waLink('Hi Shyft On, I need a quote for equipment cleaning that is not on your list.')}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</div>`;
 
 // Equipment Deep Cleaning: a quote only. The customer lists the equipment; a specialist confirms scope, price and time.
@@ -1005,10 +1010,18 @@ function dcNewRows(c){
 }
 function dcEnsure(st){ if (st.rowsCat !== st.cat){ st.rowsCat = st.cat; st.rows = dcNewRows(dcCat(st)); } }
 const dcMain = st => (st.rows || []).reduce((t, r) => t + (r.qty || 0), 0);
+// Deep Cleaning: the confirmation applies only to an oven or tandoor, or to another item whose name suggests gas.
+function dcNeedsGas(st){
+  dcEnsure(st);
+  const c = dcCat(st);
+  const main = c.id === 'oven_group' && st.rows.some(r => (r.qty || 0) > 0 && /oven|tandoor/i.test(r.opt));
+  return main || st.other.some(o => o.name.trim() && GAS_WORDS.test(o.name));
+}
 function dcValid(st){
   dcEnsure(st);
   const c = dcCat(st);
-  if (dcMain(st) < 1 || !st.gas) return false;
+  if (dcMain(st) < 1) return false;
+  if (dcNeedsGas(st) && !st.gas) return false;
   if (c.typeText && st.rows.some(r => (r.qty || 0) > 0 && !r.text.trim())) return false;
   return true;
 }
@@ -1033,7 +1046,7 @@ function dcBind(screen){
     rows[+inp.dataset.dctext].text = inp.value; inp.classList.toggle('need', !inp.value.trim()); refreshFooter(); });
   screen.querySelectorAll('[data-ocrm]').forEach(b => b.onclick = () => { other.splice(+b.dataset.ocrm, 1); render(); });
   const oadd = screen.querySelector('#ocadd'); if (oadd) oadd.onclick = () => { other.push({name:'', qty:1}); render(); };
-  screen.querySelectorAll('[data-ocname]').forEach(inp => inp.oninput = () => { other[+inp.dataset.ocname].name = inp.value; });
+  screen.querySelectorAll('[data-ocname]').forEach(inp => inp.oninput = () => { other[+inp.dataset.ocname].name = inp.value; refreshFooter(); });
 }
 
 /* ---------- 8. Loading & Unloading (brief 14 Oct; revised 21 Oct) ---------- */
@@ -1356,8 +1369,8 @@ const SERVICES = [
   },
   rows:(st,r) => [['Kitchen', r.s.name + ' · ' + r.s.sqft.toLowerCase()]]
     .concat(r.equip.map(l => [l.x.name, l.qty])),
-  disclaimer:{title:'Required customer confirmation', text:GAS_TEXT},
-  acceptText:GAS_ACCEPT
+  disclaimerFor:gasDisclaimerFor,
+  acceptTextFor:st => eqNeedsGas(st.qty) ? GAS_ACCEPT : '' 
 },
 
 /* ===== EQUIPMENT CLEANING ===== */
@@ -1390,8 +1403,8 @@ const SERVICES = [
     return Object.assign({equip}, staffing(workload, {limit:KITCHEN_LIMIT, one:true, reason:'More than 4 hours of work for one fixer'}));
   },
   rows:(st,r) => r.equip.map(l => [l.x.name, l.qty]),
-  disclaimer:{title:'Required customer confirmation', text:GAS_TEXT},
-  acceptText:GAS_ACCEPT
+  disclaimerFor:gasDisclaimerFor,
+  acceptTextFor:st => eqNeedsGas(st.qty) ? GAS_ACCEPT : '' 
 },
 
 /* ===== EQUIPMENT DEEP CLEANING (quote only) ===== */
@@ -1427,7 +1440,7 @@ const SERVICES = [
                 <input class="tinput" list="dclist" data-ocname="${i}" placeholder="Appliance name" value="${esc(o.name)}">
                 ${UI.stepRow('other.' + i + '.qty', 'How many?', '', o.qty, 1, 99, false)}</div>`).join('')
             + `<button class="addline" id="ocadd">+ Add other equipment</button>`)
-        + UI.q('Before we send this', '', UI.toggle('gas', 'I confirm the gas and safety steps', GAS_TEXT, st.gas));
+        + `<div id="gasq"${dcNeedsGas(st) ? '' : ' hidden'}>` + UI.q('Before we send this', '', UI.toggle('gas', 'I confirm the gas and safety steps', GAS_TEXT, st.gas)) + `</div>`;
     }}
   ],
   // Only the last screen has anything to check; the category screen can always continue.
@@ -1444,7 +1457,7 @@ const SERVICES = [
     const c = dcCat(st);
     return st.rows.filter(x => (x.qty || 0) > 0).map(x => [c.fixed ? x.opt : c.name + (x.opt ? ', ' + x.opt : ''), x.qty + (x.text.trim() ? ' (' + x.text.trim() + ')' : '')])
       .concat(st.other.filter(o => o.name.trim()).map(o => ['Other: ' + o.name.trim(), o.qty]))
-      .concat([['Gas and safety confirmation', st.gas ? 'Confirmed' : 'Not yet']]);
+      .concat(dcNeedsGas(st) ? [['Gas and safety confirmation', st.gas ? 'Confirmed' : 'Not yet']] : []);
   }
 },
 
@@ -2670,10 +2683,11 @@ function termsHTML(){
   const note = svc.reviewNote ? svc.reviewNote(st) : '';
   // Only the built-in notice (such as POS's cash rule). A banner typed in admin is for the service page, not for the terms.
   const bn = '_banner0' in svc ? svc._banner0 : svc.banner;
+  const dis = svc.disclaimerFor ? svc.disclaimerFor(st) : svc.disclaimer;
   const warn = [
     bn ? `<div class="warnnote"><strong>${bn.title}</strong><br>${bn.text}</div>` : '',
     note ? `<div class="warnnote">${note}</div>` : '',
-    svc.disclaimer ? `<div class="warnnote"><strong>${svc.disclaimer.title}</strong><br>${svc.disclaimer.text}</div>` : ''
+    dis ? `<div class="warnnote"><strong>${dis.title}</strong><br>${dis.text}</div>` : ''
   ].filter(Boolean);
   return contentHTML(svc, st, 'review') + (warn.length ? UI.sec('Important', `<div class="tswarn">${warn.join('')}</div>`) : '');
 }
@@ -2689,7 +2703,7 @@ function openTerms(asking = true){
     <div class="tsbody">${termsHTML()}</div>
     ${asking ? `<div class="tsfoot">
       <button class="acceptrow" type="button" id="tsok" aria-pressed="${ok}"><span class="box">${ok ? I.tick : ''}</span>
-        <span class="accepttext">${esc(svc.acceptText || 'I accept the service terms')}</span></button>
+        <span class="accepttext">${esc((svc.acceptTextFor ? svc.acceptTextFor(st) : svc.acceptText) || 'I accept the service terms')}</span></button>
       <button class="btn" id="tsgo" type="button" ${ok ? '' : 'disabled'}>Continue to date and time</button>
       <div class="tcnote" style="margin-top:0;text-align:center">See also our <a class="tclink" href="/terms/" target="_blank" rel="noopener">Terms &amp; conditions</a>.</div>
     </div>` : ''}</div>`;
@@ -3274,6 +3288,7 @@ function bindInputs(){
 }
 function refreshFooter(){
   const r = result();
+  const gq = document.getElementById('gasq'); if (gq && svc && svc.id === 'equipment_deep_cleaning') gq.hidden = !dcNeedsGas(st);
   const est = $footer.querySelector('.estimate');
   if (est && r && view === 'details') est.outerHTML = estimateLine(r);
   const nx = document.getElementById('next');
