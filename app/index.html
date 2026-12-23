@@ -790,21 +790,19 @@ function blockCalc(st){
   return {care:false, blocks:true, base:d.hours, extra:st.extra, per,
           people:st.people, totalHours:per*st.people, workload:per*st.people*60};
 }
-// Since 21 Oct: how many comes first, how long second. `contentOn` picks the screen that carries Included / Not included.
+// Since 24 Dec every booking is one fixer, so the only question is how long (and it carries Included / Not included).
 function blockSteps(labels){
-  const howMany = {title:'How many', content:labels.contentOn === 'count', build:(st,r) => ''
-    + UI.q(labels.countQ, 'You choose the hours on the next step.', UI.people('people', st.people, BLOCK_MAX_PEOPLE))};
-  const howLong = {title:'How long', content:labels.contentOn === 'duration', build:(st,r) => {
+  const howLong = {title:'How long', content:true, build:(st,r) => {
     const max = blockMaxExtra(st);
     return UI.q('How long do you need cover?',
-        `Everyone in this booking works the same hours, up to ${BLOCK_MAX_TOTAL} hours. For different hours, make a second booking.`,
+        `One fixer, up to ${BLOCK_MAX_TOTAL} hours.`,
         UI.seg('dur', BLOCK_DUR.map(d => ({v:d.id, n:d.hours+' hours', s:labels.sub[d.id]})), st.dur))
       + (max > 0 ? UI.q('Need longer?', `Add up to ${plural(max,'more hour')}.`,
           `<div class="rows">` + UI.stepRow('extra','Extra hours',
             st.extra >= max ? 'maximum reached' : (max-st.extra)+' more available', st.extra, 0, max, st.extra>0) + `</div>`) : '')
       ;
   }};
-  return [howMany, howLong];
+  return [howLong];   // one fixer per booking since 24 Dec: no head-count question
 }
 function big(v,l){ return `<div class="bigblock"><span class="bigv">${v}</span><span class="bigl">${l}</span></div>`; }
 
@@ -1745,7 +1743,7 @@ const SERVICES = [
 /* ===== GUEST ASSISTANCE & SERVER ===== */
 {
   id:'guest_assistance_server', name:'Waiter Service', cat:'Front of house', icon:I.person,
-  tagline:'Trained server support, booked by the hour and the head',
+  tagline:'Trained server support, booked by the hour',
   sub:'Trained server support for guest service, table management and dining operations.',
   skipDetails:true,
   content:{
@@ -1756,17 +1754,14 @@ const SERVICES = [
       'Deep cleaning, washroom cleaning or equipment cleaning','Heavy lifting or stock movement',
       'Barista, bartending or cashiering, unless agreed separately','Operating your POS or billing system'],
     ready:null,
-    how:['Choose how many servers you need','Choose how long you need cover for','Pick your date and start time, and we confirm your fixers']
+    how:['Choose how long you need cover for','Pick your date and start time, and we confirm your fixer']
   },
   block:true,
-  init:() => ({dur:'dur_4', extra:0, people:2, note:''}),
-  steps:blockSteps({contentOn:'count', sub:{dur_2:'short service', dur_4:'full service'}, countQ:'How many servers?',
-    unit:'server'}),
+  init:() => ({dur:'dur_4', extra:0, people:1, note:''}),
+  steps:blockSteps({sub:{dur_2:'short service', dur_4:'full service'}}),
   calc:blockCalc,
-  rows:(st,r) => [['Servers', r.people],['Base duration', r.base + ' hours']]
-    .concat(r.extra ? [['Extra hours','+' + r.extra + ' each']] : [])
-    .concat([['Each server works', hhmm(r.per*60)]]),
-  careReason:'More than 4 servers'
+  rows:(st,r) => [['Base duration', r.base + ' hours']]
+    .concat(r.extra ? [['Extra hours','+' + r.extra]] : []),
 },
 
 /* ===== POS SUPPORT ===== */
@@ -1784,19 +1779,16 @@ const SERVICES = [
       'Refund approvals and management decisions','POS hardware or software repairs','Inventory counting and stock auditing',
       'Food preparation or cooking','Work outside the assigned counter'],
     ready:['POS access and operating instructions'],
-    how:['Choose how many fixers you need','Choose how long you need cover for','Pick your date and start time, and we confirm your fixers']
+    how:['Choose how long you need cover for','Pick your date and start time, and we confirm your fixer']
   },
   banner:{title:'Cash stays with your staff',
     text:'Our fixers take card and digital payments on your POS. They do not accept, hold or count cash, so please keep one of your own staff at the counter for cash billing.'},
   block:true,
-  init:() => ({dur:'dur_4', extra:0, people:2, note:''}),
-  steps:blockSteps({contentOn:'duration', sub:{dur_2:'peak cover', dur_4:'half shift'}, countQ:'How many fixers?',
-    unit:'fixer'}),
+  init:() => ({dur:'dur_4', extra:0, people:1, note:''}),
+  steps:blockSteps({sub:{dur_2:'peak cover', dur_4:'half shift'}}),
   calc:blockCalc,
-  rows:(st,r) => [['Fixers', r.people],['Base duration', r.base + ' hours']]
-    .concat(r.extra ? [['Extra hours','+' + r.extra + ' each']] : [])
-    .concat([['Each fixer works', hhmm(r.per*60)]]),
-  careReason:'More than 4 fixers at the counter'
+  rows:(st,r) => [['Base duration', r.base + ' hours']]
+    .concat(r.extra ? [['Extra hours','+' + r.extra]] : []),
 },
 
 /* ===== BUSSER & TABLE SUPPORT ===== */
@@ -1814,17 +1806,14 @@ const SERVICES = [
     ready:['Cloths and a mop or spill kit for floor spots','Bus tubs or trays for clearing',
       'A quick briefing on the table layout and where used items are dropped'],
     readyDraft:true,
-    how:['Choose how many fixers you need on the floor','Choose how long you need cover for','Pick your date and start time, and we confirm your fixers']
+    how:['Choose how long you need cover for','Pick your date and start time, and we confirm your fixer']
   },
   block:true,
-  init:() => ({dur:'dur_4', extra:0, people:2, note:''}),
-  steps:blockSteps({contentOn:'duration', sub:{dur_2:'service rush', dur_4:'full service'}, countQ:'How many fixers on the floor?',
-    unit:'fixer'}),
+  init:() => ({dur:'dur_4', extra:0, people:1, note:''}),
+  steps:blockSteps({sub:{dur_2:'service rush', dur_4:'full service'}}),
   calc:blockCalc,
-  rows:(st,r) => [['Fixers', r.people],['Base duration', r.base + ' hours']]
-    .concat(r.extra ? [['Extra hours','+' + r.extra + ' each']] : [])
-    .concat([['Each fixer works', hhmm(r.per*60)]]),
-  careReason:'More than 4 fixers on the floor'
+  rows:(st,r) => [['Base duration', r.base + ' hours']]
+    .concat(r.extra ? [['Extra hours','+' + r.extra]] : []),
 }
 ];
 
