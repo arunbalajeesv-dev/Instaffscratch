@@ -54,19 +54,7 @@ window.INSTAFF_PRICES = {
    }
   },
   "service_time_cleaning": {
-   "items": {
-    "pkg_small": 160,
-    "pkg_medium": 200,
-    "pkg_large": 230,
-    "pkg_xl": 280,
-    "extra_30min": 60,
-    "glass_section_qty": 50,
-    "sofa_qty": 25,
-    "carpet_sqft": 40,
-    "outdoor_sqft": 70,
-    "stain_zone_qty": 15,
-    "washbasin_qty": 10
-   },
+   "items": {},
    "settings": {
     "method": "package",
     "rate_per_worker_hour": "",

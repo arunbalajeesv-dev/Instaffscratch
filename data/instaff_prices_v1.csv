@@ -25,17 +25,11 @@ opening_closing,setting.rate_per_worker_hour,,,
 opening_closing,setting.min_price,,,
 opening_closing,setting.two_pro_extra,,,
 opening_closing,setting.live,Y,,
-service_time_cleaning,pkg_small,160,"Small (up to 20 seats), 45 min minimum",per booking
-service_time_cleaning,pkg_medium,200,"Medium (21 to 50 seats), 60 min minimum",per booking
-service_time_cleaning,pkg_large,230,"Large (51 to 75 seats), 90 min minimum",per booking
-service_time_cleaning,pkg_xl,280,"Extra Large (76 to 100 seats), 120 min minimum",per booking
-service_time_cleaning,extra_30min,60,Extra live cleaning time,per extra 30 min
-service_time_cleaning,glass_section_qty,50,High glass / facade,per section
-service_time_cleaning,sofa_qty,25,Sofa cleaning,per sofa
-service_time_cleaning,carpet_sqft,40,Carpet cleaning,per 100 sqft
-service_time_cleaning,outdoor_sqft,70,Outdoor cleaning,per 250 sqft
-service_time_cleaning,stain_zone_qty,15,Special stain removal,per zone
-service_time_cleaning,washbasin_qty,10,Washbasin cleaning,per washbasin
+service_time_cleaning,dur_60,,60 minutes (price pending),per booking
+service_time_cleaning,dur_90,,90 minutes (price pending),per booking
+service_time_cleaning,dur_120,,120 minutes (price pending),per booking
+service_time_cleaning,dur_180,,180 minutes (price pending),per booking
+service_time_cleaning,dur_240,,240 minutes (price pending),per booking
 service_time_cleaning,setting.method,package,,
 service_time_cleaning,setting.rate_per_worker_hour,,,
 service_time_cleaning,setting.min_price,,,

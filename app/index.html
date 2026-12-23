@@ -764,7 +764,7 @@ function contentHTML(s, st, where){
   if (c.notIncluded === null)
     h += UI.sec('Not included', `<div class="emptynote">To be confirmed</div>`);
   else if (c.notIncluded && c.notIncluded.length)
-    h += UI.sec('Not included', `<div class="plainlist muted"><ul>${c.notIncluded.map(t => `<li>${t}</li>`).join('')}</ul></div>`);
+    h += UI.sec(c.notIncludedTitle || 'Not included', `<div class="plainlist muted"><ul>${c.notIncluded.map(t => `<li>${t}</li>`).join('')}</ul></div>`);
   if (c.ready && c.ready.length)
     h += UI.sec('Please have ready' + (c.readyDraft ? '<span class="draftbadge">draft</span>' : ''),
       `<div class="plainlist"><ul>${c.ready.map(t => `<li>${t}</li>`).join('')}</ul></div>`);
@@ -1056,25 +1056,19 @@ function luBind(screen){
   });
 }
 
-/* ---------- 9. Service-Time Cleaning (corrected workbook, 23 Oct) ---------- */
-// The customer books live cleaning by duration: the package sets the minimum, the customer
-// adds time in 30-minute steps up to 240, and extras and add-ons are worker-time on top.
-const STC_PACKAGES = [
-  {id:'pkg_small',  name:'Small',         seats:'Up to 20 seats',  min:45},
-  {id:'pkg_medium', name:'Medium',        seats:'21 to 50 seats',  min:60},
-  {id:'pkg_large',  name:'Large',         seats:'51 to 75 seats',  min:90},
-  {id:'pkg_xl',     name:'Extra Large',   seats:'76 to 100 seats', min:120},
-  {id:'pkg_over',   name:'More than 100', seats:'needs a call',    care:true}
+/* ---------- 9. Restaurant Housekeeping (was Service-Time Cleaning, new logic 23 Dec) ---------- */
+// Booked by duration only: no size, seats, quantities or add-ons. Price = the package price for the duration
+// (prices are still pending, so they are blank in the price file and the booking shows "Confirmed on call").
+// One professional up to 240 minutes; anything bigger goes to a call with the WhatsApp button.
+const HK_DURATIONS = [
+  {id:'dur_60',  name:'60 min',  sub:'1 hour',    mins:60},
+  {id:'dur_90',  name:'90 min',  sub:'1.5 hours', mins:90},
+  {id:'dur_120', name:'120 min', sub:'2 hours',   mins:120},
+  {id:'dur_180', name:'180 min', sub:'3 hours',   mins:180},
+  {id:'dur_240', name:'240 min', sub:'4 hours',   mins:240},
+  {id:'dur_over', name:'More than 4 hours', sub:'or more than 1 professional', care:true}
 ];
-const STC_STEP = 30, STC_MAX = 240;
-const STC_ADDONS = [
-  {id:'glass_section_qty', name:'High glass / facade', unit:'section', mins:20, kind:'count', max:50, desc:'Counted by section'},
-  {id:'sofa_qty', name:'Sofa cleaning', unit:'sofa', mins:5, kind:'count', max:100},
-  {id:'carpet_sqft', name:'Carpet cleaning', unit:'sqft', mins:15, block:100, kind:'area', max:10000},
-  {id:'outdoor_sqft', name:'Outdoor cleaning', unit:'sqft', mins:15, block:250, kind:'area', max:10000},
-  {id:'stain_zone_qty', name:'Special stain removal', unit:'zone', mins:10, kind:'count', max:50, desc:'Per spot or zone'},
-  {id:'washbasin_qty', name:'Washbasin cleaning', unit:'washbasin', mins:10, kind:'count', max:50}
-];
+const HK_LIMIT = 240;
 
 /* ---------- 10. Store Cleaning (workbook v1, 23 Oct) ---------- */
 // One professional for every store size, so time on site is the whole job, never split.
@@ -1208,51 +1202,33 @@ const SERVICES = [
     .concat(r.lines.map(l => [l.a.name, addonText(l.a, l.qty)]))
 },
 
-/* ===== SERVICE-TIME CLEANING ===== */
+/* ===== RESTAURANT HOUSEKEEPING (id kept as service_time_cleaning) ===== */
 {
-  id:'service_time_cleaning', name:'Service-Time Cleaning', cat:'Cleaning', icon:I.timer,
-  tagline:'Live cleaning of your dining area while you serve',
-  sub:'Live cleaning support for restaurant dining halls, dining area and front-of-house only.',
+  id:'service_time_cleaning', name:'Restaurant Housekeeping', cat:'Cleaning', icon:I.timer,
+  tagline:'Keep your restaurant clean throughout operating hours',
+  sub:'Keep your restaurant clean throughout operating hours.',
+  careReason:'More than 4 hours, or more than 1 professional',
   skipDetails:true, contentOnReview:true,
   content:{
-    included:['Routine floor sweeping and cleaning','Tables and chairs cleaning','Dusting','Live spill cleaning','General surface wiping'],
-    notIncluded:['Dishwashing, booked as KST / Dishwashing'],
+    included:['Sweeping and mopping','Live spill cleaning','Entrance area cleaning','Dining area floor cleaning',
+      'Cleaning under and around tables','Accessible surface dusting and wiping','Common area cleaning','Continuous upkeep during booked time'],
+    notIncludedTitle:'Book separately',
+    notIncluded:['Toilet cleaning','Kitchen cleaning','Equipment cleaning','Dishwashing','Bussing and table clearing','Garbage and waste handling'],
     ready:null,
-    how:['Choose your dining area size and how long you need live cleaning','Add anything beyond live cleaning',
-         'We work out the price and the approximate time']
+    how:['Choose how long you need a professional','We show the price and the approximate time','Pick your date and time slot']
   },
-  init:() => ({pkg:'pkg_medium', duration:60,
-    qty:Object.fromEntries(STC_ADDONS.map(a => [a.id, 0])), note:''}),
+  init:() => ({dur:'dur_60'}),
   steps:[
-    {title:'Your dining area', build:st => {
-      const p = STC_PACKAGES.find(x => x.id === st.pkg);
-      let h = UI.q('How big is the dining area?','Go by how many people you seat. This sets the shortest booking.',
-        UI.cards('pkg', STC_PACKAGES, st.pkg, {sub:'seats'}));
-      if (!p.care){
-        const d = st.duration;
-        h += UI.q('How long do you need live cleaning?',
-          `${p.name} starts at ${hhmm(p.min)}. Add time in ${STC_STEP}-minute steps, up to ${hhmm(STC_MAX)}.`,
-          `<div class="rows">` + UI.stepRow('duration', 'Live cleaning',
-            d >= STC_MAX ? 'maximum reached' : d <= p.min ? 'package minimum' : 'from ' + hhmm(p.min) + ' minimum',
-            d, p.min, STC_MAX, true, {step:STC_STEP, fmt:'hhmm'}) + `</div>`);
-      }
-      return h;
-    }},
-    {title:'Add-ons', build:st => ''
-      + UI.q('Anything beyond live cleaning?','All optional, each added on top of your live-cleaning time.', addonRows(STC_ADDONS, st.qty))
-      }
+    {title:'Duration', build:st =>
+      UI.q('How long do you need?', 'One professional stays for the whole time. For more than 4 hours, or more than one professional, we take it over a call and WhatsApp.',
+        UI.cards('dur', HK_DURATIONS, st.dur, {sub:'sub'}))}
   ],
   calc:st => {
-    const p = STC_PACKAGES.find(x => x.id === st.pkg);
-    if (p.care) return {care:true, reason:'More than 100 seats', p};
-    // The live duration never goes below the package minimum or above 240, whatever the package was before.
-    st.duration = Math.max(p.min, Math.min(STC_MAX, st.duration));
-    const lines = addonLines(STC_ADDONS, st.qty);
-    const workload = st.duration + lines.reduce((s,l) => s + l.mins, 0);
-    return Object.assign({p, lines, live:st.duration}, staffing(workload));
+    const p = HK_DURATIONS.find(x => x.id === st.dur);
+    if (p.care) return {care:true, reason:'More than 4 hours, or more than 1 professional', p};
+    return Object.assign({p}, staffing(p.mins, {limit:HK_LIMIT, one:true}));
   },
-  rows:(st,r) => [['Dining area', r.p.name + ' · ' + r.p.seats.toLowerCase()], ['Live cleaning', hhmm(r.live)]]
-    .concat(r.lines.map(l => [l.a.name, addonText(l.a, l.qty)]))
+  rows:(st,r) => [['Duration', r.p.name + ' · ' + r.p.sub.toLowerCase()]]
 },
 
 /* ===== STORE CLEANING ===== */
@@ -1795,9 +1771,7 @@ const PRICERS = {
     if (pFollows(id, 'same_price_open_close', true) === false) throw NO_PRICE;   // separate opening and closing prices are not supported
     return pNeed(id, st.pkg) + pAddons(id, OC_ADDONS, st.qty);
   },
-  service_time_cleaning:(id, st, r) => pNeed(id, st.pkg)
-    + (r.live > r.p.min ? Math.ceil((r.live - r.p.min) / STC_STEP) * pNeed(id, 'extra_30min') : 0)
-    + pAddons(id, STC_ADDONS, st.qty),
+  service_time_cleaning:(id, st) => pNeed(id, st.dur),
   store_cleaning:(id, st) => pNeed(id, st.size) + pAddons(id, SC_ADDONS, st.qty),
   kitchen_equipment_cleaning:(id, st) => pNeed(id, st.size)
     + (st.tile ? pNeed(id, 'tile.' + st.size) : 0)
@@ -2147,7 +2121,7 @@ let pendingSvc = (() => {
 // One line under each service name on home.
 const SVC_BLURB = {
   toilet_cleaning:'WCs, urinals, basins and mirrors', opening_closing:'Before you open or after you close',
-  service_time_cleaning:'Tables and floors kept clean during service', store_cleaning:'Floors, shelves and fixtures',
+  service_time_cleaning:'Cleaning throughout operating hours', store_cleaning:'Floors, shelves and fixtures',
   kitchen_equipment_cleaning:'Hobs, counters, fridges and hoods', kst_dishwashing:'Dishes, vessels and trolleys',
   guest_assistance_server:'Seat, serve and look after guests', pos_support:'Billing counter help at busy hours',
   busser_table_support:'Clear, reset and turn tables fast', stock_counting:'Shelf and storeroom counts',
@@ -2469,7 +2443,7 @@ function renderService(){
 const SVC_PHRASE = {
   toilet_cleaning:"Spotless washrooms your customers will notice",
   opening_closing:"Open to a clean floor. Close without the mop.",
-  service_time_cleaning:"Clean tables all through service, even in the rush",
+  service_time_cleaning:"Keep your restaurant clean through every service",
   store_cleaning:"A store that shines from the door to the till",
   kitchen_equipment_cleaning:"Grease-free hobs, hoods and fridges, back in service fast",
   kst_dishwashing:"Every plate washed before the next order lands",

@@ -29,8 +29,6 @@ const CASES = [
     st => { Object.assign(st.qty, { wc_qty: 2, urinal_qty: 2, wash_basin_qty: 2, mirror_qty: 1, countertop_qty: 0 }); }],
   ['Opening & Closing, closing, medium, 2 fans, 250 sqft carpet, 500 sqft outdoor', 520, 'opening_closing',
     st => { st.service = 'closing'; st.pkg = 'pkg_medium'; Object.assign(st.qty, { fan_qty: 2, carpet_sqft: 250, outdoor_sqft: 500 }); }],
-  ['Service-Time, medium, 120 minutes, 2 sofas', 370, 'service_time_cleaning',
-    st => { st.pkg = 'pkg_medium'; st.duration = 120; st.qty.sofa_qty = 2; }],
   ['Store, SC03, 10 deep racks, 250 sqft wall, 7 fixtures', 620, 'store_cleaning',
     st => { st.size = 'SC03'; Object.assign(st.qty, { deep_rack_bays: 10, wall_area_sqft: 250, fixture_count: 7 }); }],
   ['Kitchen, medium, tile, 2 extra counters, 1 two-door fridge, 1 extra hob', 365, 'kitchen_equipment_cleaning',
@@ -142,6 +140,24 @@ console.log('\n--- Toilet pilot rates: minimums and the 240-minute limit');
   x = run({ wc_qty: 39 });
   check('39 WCs = 244 minutes: over 240 goes to a call, no price', `${!!x.r.care}/${x.p}`, 'true/null');
   check('...and the reason says it is more than 4 hours', /4 hours/.test(x.r.reason), true);
+}
+
+console.log('\n--- Restaurant Housekeeping: duration only, price pending');
+{
+  const t = loadApp(true);
+  const svc = t.byId('service_time_cleaning');
+  const run = (dur, tweakP) => { const T = tweakP ? loadApp(true, tweakP) : t; const sv = T.byId('service_time_cleaning'), st = sv.init(); st.dur = dur; const r = sv.calc(st); return { r, p: T.w.priceFor(sv, st, r), q: T.w.eval('quoteFor')(sv, st, r) }; };
+  check('The service is named Restaurant Housekeeping', svc.name, 'Restaurant Housekeeping');
+  check('Its first screen is the duration cards only (one step)', svc.steps.length, 1);
+  let x = run('dur_120');
+  check('120 min: 120 minutes on site, 1 professional', `${x.r.onsite}/${x.r.pros}`, '120/1');
+  check('Prices are pending, so the price is on call, not a number', x.p, null);
+  x = run('dur_240');
+  check('240 min is the longest online booking: 240 on site, 1 professional', `${x.r.onsite}/${x.r.pros}/${x.r.care || false}`, '240/1/false');
+  x = run('dur_over');
+  check('More than 4 hours goes to a call', `${!!x.r.care}/${x.p}`, 'true/null');
+  x = run('dur_90', P => { P.services.service_time_cleaning.items.dur_90 = 400; });
+  check('With a price filled in (400) it prices and the first booking gets 25% off', `${x.p}/${x.q.pay}`, '400/300');
 }
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');
