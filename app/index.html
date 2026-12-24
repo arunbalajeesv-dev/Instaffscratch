@@ -101,6 +101,10 @@ button{font-family:inherit;cursor:pointer}
 .wafab{position:absolute;right:max(12px,calc((100% - var(--colw,480px))/2));z-index:40;display:flex;align-items:center;gap:7px;height:44px;padding:0 15px;border-radius:999px;background:#0B7A43;color:#FFFFFF;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 6px 18px rgba(14,27,51,.28)}
 .screen::after{content:"";display:block;flex:0 0 40px}
 .offtag{font-style:normal;font-size:10.5px;font-weight:800;background:var(--hi);color:var(--text);border-radius:999px;padding:2px 8px;margin-left:4px}
+.estimate.brk{align-items:stretch;gap:2px;width:100%}
+.estl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;font-weight:600;color:var(--muted)}
+.estl.disc{color:var(--ptext)}
+.estl.pay{color:var(--text);font-size:14px;font-weight:800;border-top:1px dashed var(--card-border);margin-top:3px;padding-top:3px}
 .estv s{font-size:.68em;color:var(--muted);font-weight:600;margin-right:7px}
 .offnote{display:block;margin-top:2px;font-size:11px;font-weight:600;color:var(--muted)}
 .wasave{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid #B7E0C8;border-radius:14px;padding:10px 12px 10px 14px;color:var(--text);text-decoration:none;font-size:12.5px;line-height:1.4;flex:0 0 auto}
@@ -2564,7 +2568,9 @@ function estimateLine(r){
   const q = svc ? quoteFor(svc, st, r) : null;
   if (q === null) return `<div class="estimate"><span class="estk">Price</span><span class="estv tbcv">Confirmed on call</span></div>`;
   return q.off
-    ? `<div class="estimate"><span class="estk">${priceLabel()} <em class="offtag">${INTRO_OFF*100}% off</em></span><span class="estv"><s aria-label="Price before discount ${inr(q.list)}">${inr(q.list)}</s>${inr(q.pay)}</span>
+    ? `<div class="estimate brk"><div class="estl"><span>${priceLabel()}</span><span>${inr(q.list)}</span></div>
+        <div class="estl disc"><span>First booking offer, ${INTRO_OFF*100}% off</span><span>\u2212${inr(q.list - q.pay)}</span></div>
+        <div class="estl pay"><span>You pay</span><span class="estv">${inr(q.pay)}</span></div>
         <small class="offnote">On your first booking, checked by mobile number.</small></div>`
     : `<div class="estimate"><span class="estk">${priceLabel()}</span><span class="estv">${inr(q.list)}</span></div>`;
 }
