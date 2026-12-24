@@ -2538,7 +2538,7 @@ function renderForm(r){
   bindInputs();
   if (step.bind) step.bind($screen);
   const blocked = (!r.care || svc.quote) && svc.valid && !svc.valid(st);
-  footerBar(`<button class="btn" id="next" ${blocked?'disabled':''}>Continue</button>`);
+  footerBar(estimateLine(r) + `<button class="btn" id="next" ${blocked?'disabled':''}>Continue</button>`);   // the price shows from the first step
   document.getElementById('next').onclick = () => {
     const rr = result();
     if (rr.care){ view = 'care'; render(); return; }
@@ -2555,11 +2555,12 @@ function approxText(r){
   const hs = h ? h + (h === 1 ? ' hr' : ' hrs') : '', ms = mm ? mm + (mm === 1 ? ' min' : ' mins') : '';
   return 'Service will take approx. ' + [hs, ms].filter(Boolean).join(' & ');
 }
-// The price of the selected service, worked out from all the choices. Shown only in the checkout footer,
-// once every choice has been made.
+// The price of the selected service, worked out from the choices so far. Shown in the bottom bar from the first
+// step (it starts at the base price and follows every change), and on the review, date and checkout screens.
 function estimateLine(r){
   if (!r) return '';
   if (r.care) return `<div class="estimate care">${I.clock}<span>Needs a call</span></div>`;
+  if (svc && !PRICERS[svc.id]) return `<div class="estimate"><span class="estk">Price</span><span class="estv tbcv">Quoted by our team</span></div>`;
   const q = svc ? quoteFor(svc, st, r) : null;
   if (q === null) return `<div class="estimate"><span class="estk">Price</span><span class="estv tbcv">Confirmed on call</span></div>`;
   return q.off
@@ -2685,7 +2686,7 @@ function renderReview(r){
 }</div>`)
     + (svc.contentOnReview ? contentHTML(svc, st, 'review') : '');
   bindInputs();
-  footerBar(`<button class="btn" id="next">Choose date and time</button>`);
+  footerBar(estimateLine(r) + `<button class="btn" id="next">Choose date and time</button>`);
   document.getElementById('next').onclick = () => {
     if (termsAccepted[svc.id]){ view = 'slot'; render(); }
     else openTerms(true);
@@ -2723,7 +2724,7 @@ function renderSlot(r){
     + (mode === 'ready' && slot.ready ? `<div class="note" style="margin-top:12px">Ready by ${fmt12(slot.ready)}, so the fixer starts at ${fmt12(slot.time)}.</div>` : '');
   bindInputs();
   $screen.querySelectorAll('[data-slotmode] button').forEach(b => b.onclick = () => { slot.mode = b.dataset.v; slot.time = null; slot.ready = null; render(); });
-  footerBar(`<button class="btn" id="next" ${slot.time?'':'disabled'}>Continue</button>`);
+  footerBar(estimateLine(r) + `<button class="btn" id="next" ${slot.time?'':'disabled'}>Continue</button>`);
   document.getElementById('next').onclick = () => { leadMode = 'booking'; leadError = ''; su.step = 'form'; su.error = ''; newCheckout(); view = 'details'; render(); };
 }
 
@@ -3257,7 +3258,7 @@ function refreshFooter(){
   const r = result();
   const gq = document.getElementById('gasq'); if (gq && svc && svc.id === 'equipment_deep_cleaning') gq.hidden = !dcNeedsGas(st);
   const est = $footer.querySelector('.estimate');
-  if (est && r && view === 'details') est.outerHTML = estimateLine(r);
+  if (est && r && (view === 'details' || view === 'form')) est.outerHTML = estimateLine(r);
   const nx = document.getElementById('next');
   if (nx && view === 'form' && svc.valid) nx.disabled = (!r.care || svc.quote) && !svc.valid(st);
 }
