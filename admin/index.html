@@ -250,11 +250,11 @@ function renderPrices(note){
         <td class="hint">${has ? 'Built-in: ' + (base == null ? 'none' : inr(base)) : ''}</td></tr>`;
     });
     const minB = b.settings && b.settings.min_price;
-    if (minB !== undefined && minB !== ''){
-      const has = 'setting.min_price' in o, val = has ? o['setting.min_price'] : minB;
+    {   // always listed, so a minimum saved earlier can be seen and cleared
+      const has = 'setting.min_price' in o, val = has ? o['setting.min_price'] : (minB == null ? '' : minB);
       lines.push(`<tr><td><b>Minimum price</b></td><td class="hint">per booking</td>
         <td class="pcell"><input type="number" min="0" step="0.5" data-p="${id}|setting.min_price" value="${esc(val)}" placeholder="none" class="${has?'chg':''}"></td>
-        <td class="hint">${has ? 'Built-in: ' + inr(minB) : ''}</td></tr>`);
+        <td class="hint">${has ? 'Built-in: ' + ((minB == null || minB === '') ? 'none' : inr(minB)) : ''}</td></tr>`);
     }
     page = `<div class="card"><h2>${esc(name)}</h2>${PRICE_NOTE[id] ? `<div class="hint">${esc(PRICE_NOTE[id])}</div>` : ''}
       <div class="tbl"><table><thead><tr><th>Item</th><th>Charged</th><th>Price (&#8377;)</th><th></th></tr></thead><tbody>${lines.join('')}</tbody></table></div></div>`;
