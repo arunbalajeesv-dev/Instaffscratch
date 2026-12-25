@@ -1207,7 +1207,7 @@ const SERVICES = [
     ready:['Cleaning material, provided by the facility'],
     how:['Count each type of fixture across all your washrooms',
          'Floors, wall spot cleaning, touchpoints and drying are covered once by the base',
-         'We work out the price and the approximate time']
+         'We work out the price']
   },
   init:() => ({qty:{wc_qty:1, urinal_qty:0, wash_basin_qty:1, mirror_qty:1, countertop_qty:0}, note:''}),
   steps:[
@@ -1237,6 +1237,7 @@ const SERVICES = [
 {
   id:'opening_closing', name:'Restaurant Ready Cleaning', cat:'Cleaning', icon:I.spray,
   skipDetails:true, contentOnReview:true,
+  showApprox:true,   // the only service that shows the approximate time to the customer
   hideTime:true,   // the booking shows "1 fixer booked", no time on site
   planNote:'Please plan accordingly.',
   tagline:'Best suited for opening and closing',
@@ -1282,7 +1283,7 @@ const SERVICES = [
       'Cleaning under and around tables','Accessible surface dusting and wiping','Common area cleaning','Continuous upkeep during booked time'],
     notIncluded:['Table cleaning','Toilet cleaning','Kitchen cleaning','Equipment cleaning','Dishwashing','Garbage and waste movement','Kitchen prep','Repairs or specialist cleaning'],
     ready:null,
-    how:['Choose how long you need a professional','We show the price and the approximate time','Pick your date and time slot']
+    how:['Choose how long you need a professional','We show the price','Pick your date and time slot']
   },
   init:() => ({dur:'dur_60'}),
   steps:[
@@ -1313,7 +1314,7 @@ const SERVICES = [
     notIncluded:['Moving or removing stock','Areas above 8 ft','Special stain treatment','Heavy or specialist cleaning',
       'Equipment repair','Bulk waste disposal'],
     ready:null,
-    how:['Choose your store size','Add any extra cleaning you need','We work out the price and the approximate time']
+    how:['Choose your store size','Add any extra cleaning you need','We work out the price']
   },
   init:() => ({size:'SC01', qty:Object.fromEntries(SC_ADDONS.map(a => [a.id, 0])), note:''}),
   steps:[
@@ -1349,7 +1350,7 @@ const SERVICES = [
     notIncluded:['Equipment cleaning, unless you add it','Drain unblocking','Emptying bins','Waste transport'],
     ready:null,
     how:['Choose your kitchen size','Add equipment surface cleaning only if you need it',
-         'We work out the price and the approximate time']
+         'We work out the price']
   },
   init:() => ({size:'medium', qty:eqQty()}),
   steps:[
@@ -1383,7 +1384,7 @@ const SERVICES = [
     notIncluded:['Removing parts','Blades, gas fittings, ducts and heavy buildup','Unlisted equipment or sizes, which are quoted separately'],
     ready:['Fryers drained by your staff before cleaning','Gas switched off and equipment emptied, cooled and isolated'],
     how:['Choose the equipment and how many of each','We add the visit charge once, then each item',
-         'We work out the price and the approximate time']
+         'We work out the price']
   },
   init:() => ({qty:eqQty()}),
   steps:[
@@ -1477,7 +1478,7 @@ const SERVICES = [
       'You provide water, a washing station, dishwashing equipment, dishwashing soap or liquid and other cleaning supplies, and the necessary utilities'],
     ready:null,
     how:['Choose how long you need a professional','Add anything beyond regular utensils',
-         'We work out the price and the approximate time']
+         'We work out the price']
   },
   init:() => ({pkg:'dur_60', qty:Object.fromEntries(DW_ADDONS.map(a=>[a.id,0])), accepted:false}),
   steps:[
@@ -1518,7 +1519,7 @@ const SERVICES = [
     notIncluded:['Basic stacking or arrangement, unless agreed separately'],
     ready:null,
     how:['Choose the service, the access and the distance','Add each kind of item: size, how many and what type',
-         'We work out the price and the approximate time']
+         'We work out the price']
   },
   init:() => ({service_type:'loading', ground_floor:true, service_lift:true, floor_number:1,
                extraFt:0, lines:[newLine()], note:''}),
@@ -1585,7 +1586,7 @@ const SERVICES = [
     notIncluded:['Off-site disposal','Loose waste sorting','Hazardous waste','Leaking bags'],
     ready:null,
     how:['Count your bags, bins and cartons','Tell us the distance and the floors the waste travels',
-         'We work out the price and the approximate time']
+         'We work out the price']
   },
   init:() => ({qty:Object.fromEntries(GW_ITEMS.map(x => [x.id, 0])), dist:'d50', sameFloor:true, lift:true, floors:1}),
   steps:[
@@ -1638,7 +1639,7 @@ const SERVICES = [
     notIncluded:null,
     ready:null,
     how:['Choose how you count and what kind of stock it is','Tell us how many product types and how many units',
-         'We work out the price and the approximate time']
+         'We work out the price']
   },
   contentNote:'The Included and Not included lists are still being written for this service. They will be filled before it goes live.',
   init:() => ({count_method:'manual', stock_type:'retail', sku_band:'s1', quantity_band:'q1', note:''}),
@@ -2585,6 +2586,7 @@ function renderForm(r){
 // The customer never sees the team size or the time on site while building a booking. The approximate
 // service time appears once, on the date and time screen. Team and time still go to the lead for our own use.
 function approxText(r){
+  if (!svc || !svc.showApprox) return '';   // only Restaurant Ready tells the customer the approximate time
   const m = r.blocks ? Math.round(r.per*60) : r.onsite, h = Math.floor(m/60), mm = m % 60;
   const hs = h ? h + (h === 1 ? ' hr' : ' hrs') : '', ms = mm ? mm + (mm === 1 ? ' min' : ' mins') : '';
   return 'Service will take approx. ' + [hs, ms].filter(Boolean).join(' & ');
