@@ -24,11 +24,11 @@ opening_closing,setting.rate_per_worker_hour,,,
 opening_closing,setting.min_price,,,
 opening_closing,setting.two_pro_extra,,,
 opening_closing,setting.live,Y,,
-service_time_cleaning,dur_60,260,60 minutes (price pending),per booking
-service_time_cleaning,dur_90,300,90 minutes (price pending),per booking
-service_time_cleaning,dur_120,350,120 minutes (price pending),per booking
-service_time_cleaning,dur_180,430,180 minutes (price pending),per booking
-service_time_cleaning,dur_240,,240 minutes (price pending),per booking
+service_time_cleaning,dur_60,260,60 minutes,per booking
+service_time_cleaning,dur_90,300,90 minutes,per booking
+service_time_cleaning,dur_120,350,120 minutes,per booking
+service_time_cleaning,dur_180,430,180 minutes,per booking
+service_time_cleaning,dur_240,,240 minutes,per booking
 service_time_cleaning,setting.method,package,,
 service_time_cleaning,setting.rate_per_worker_hour,,,
 service_time_cleaning,setting.min_price,,,
@@ -105,10 +105,10 @@ equipment_deep_cleaning,setting.rate_per_worker_hour,,,
 equipment_deep_cleaning,setting.min_price,,,
 equipment_deep_cleaning,setting.two_pro_extra,,,
 equipment_deep_cleaning,setting.live,Y,,
-kst_dishwashing,dur_60,260,60 minutes (price pending),per booking
-kst_dishwashing,dur_90,300,90 minutes (price pending),per booking
-kst_dishwashing,dur_120,350,120 minutes (price pending),per booking
-kst_dishwashing,dur_180,430,180 minutes (price pending),per booking
+kst_dishwashing,dur_60,260,60 minutes,per booking
+kst_dishwashing,dur_90,300,90 minutes,per booking
+kst_dishwashing,dur_120,350,120 minutes,per booking
+kst_dishwashing,dur_180,430,180 minutes,per booking
 kst_dishwashing,oven_accessory_qty,15,Oven accessories,per item
 kst_dishwashing,tandoor_accessory_qty,15,Tandoor accessories,per item
 kst_dishwashing,crate_container_qty,10,Crates and containers,per item

@@ -149,27 +149,27 @@ window.INSTAFF_PRICES = {
    "catalog": [
     {
      "key": "dur_60",
-     "label": "60 minutes (price pending)",
+     "label": "60 minutes",
      "per": "per booking"
     },
     {
      "key": "dur_90",
-     "label": "90 minutes (price pending)",
+     "label": "90 minutes",
      "per": "per booking"
     },
     {
      "key": "dur_120",
-     "label": "120 minutes (price pending)",
+     "label": "120 minutes",
      "per": "per booking"
     },
     {
      "key": "dur_180",
-     "label": "180 minutes (price pending)",
+     "label": "180 minutes",
      "per": "per booking"
     },
     {
      "key": "dur_240",
-     "label": "240 minutes (price pending)",
+     "label": "240 minutes",
      "per": "per booking"
     }
    ]
@@ -559,22 +559,22 @@ window.INSTAFF_PRICES = {
    "catalog": [
     {
      "key": "dur_60",
-     "label": "60 minutes (price pending)",
+     "label": "60 minutes",
      "per": "per booking"
     },
     {
      "key": "dur_90",
-     "label": "90 minutes (price pending)",
+     "label": "90 minutes",
      "per": "per booking"
     },
     {
      "key": "dur_120",
-     "label": "120 minutes (price pending)",
+     "label": "120 minutes",
      "per": "per booking"
     },
     {
      "key": "dur_180",
-     "label": "180 minutes (price pending)",
+     "label": "180 minutes",
      "per": "per booking"
     },
     {
