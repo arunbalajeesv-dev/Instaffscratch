@@ -1237,16 +1237,17 @@ const SERVICES = [
 {
   id:'opening_closing', name:'Restaurant Ready Cleaning', cat:'Cleaning', icon:I.spray,
   skipDetails:true, contentOnReview:true,
-  readyBy:true,   // the date and time screen offers "Start at" and "Ready by"
-  tagline:'Clean for opening and closing, any time of day',
-  sub:'Ideal for before opening, after closing or between service hours. Get your restaurant clean and service-ready.',
+  hideTime:true,   // the booking shows "1 fixer booked", no time on site
+  planNote:'Please plan accordingly.',
+  tagline:'Best suited for opening and closing',
+  sub:'Best suited for opening and closing. Ideal for before opening, after closing or between service hours. Get your restaurant clean and service-ready.',
   content:{
-    included:['Sweeping and vacuuming','Floor mopping','Table and chair cleaning','Counter cleaning','Entrance glass and door cleaning',
+    included:['Sweeping and vacuuming','Floor mopping','Table and chair cleaning','Counter cleaning','Entrance glass and door cleaning, up to 25 running feet',
       'Basic dusting','Accessible surface cleaning','Table and chair arrangement'],
-    notIncluded:['Emptying dustbins','Garbage and waste movement','Kitchen cleaning','Toilet cleaning'],
+    notIncluded:['Emptying dustbins','Garbage and waste movement','Kitchen cleaning','Kitchen prep','Toilet cleaning'],
     ready:null,
-    how:['Choose your seating capacity','Add anything beyond the standard clean',
-         'Pick a day, then the time you want us to start or the time you want to be ready by']
+    how:['Choose your seating capacity','Pick your add-ons',
+         'Pick a day and the time you want us to start']
   },
   init:() => ({pkg:'pkg_medium', qty:Object.fromEntries(OC_ADDONS.map(a=>[a.id,0]))}),
   steps:[
@@ -1254,7 +1255,7 @@ const SERVICES = [
       UI.q('How many people do you seat?','Pick your seating capacity.',
           UI.cards('pkg', OC_PACKAGES, st.pkg, {sub:'seats'}))},
     {title:'Add-ons', build:st => ''
-      + UI.q('Anything beyond the standard clean?','Select the quantity for any extras you need.',
+      + UI.q('Add-ons','',
           addonRows(OC_ADDONS, st.qty))
       }
   ],
@@ -1263,7 +1264,7 @@ const SERVICES = [
     if (p.care) return {care:true, reason:'More than 100 seats', p};
     const lines = addonLines(OC_ADDONS, st.qty);
     const workload = p.base + lines.reduce((s,l)=>s+l.mins,0);
-    return Object.assign({p, lines}, staffing(workload, {limit:240, one:true, reason:'More than 4 hours of work for one fixer'}));
+    return Object.assign({p, lines}, staffing(workload, {limit:Infinity, one:true}));   // one fixer, no time limit
   },
   rows:(st,r) => [['Seating capacity', r.p.name + ' · ' + r.p.seats]]
     .concat(r.lines.map(l => [l.a.name, addonText(l.a, l.qty)]))
@@ -1946,13 +1947,6 @@ const fmt12 = t => { const h = parseInt(t, 10), m = t.slice(3, 5); return String
 // Today only offers times at least 1 hour 30 minutes from now (a slot exactly 90 minutes away is allowed).
 // Other days offer every slot.
 const MIN_NOTICE_MIN = 90;
-// A ready-by finish needs its start (finish minus time on site) to be after midnight and, today, at least MIN_NOTICE_MIN from now.
-function readyOk(dayIndex, startMin){
-  if (startMin < 0) return false;
-  if (dayIndex !== 0) return true;
-  const now = new Date();
-  return startMin >= now.getHours() * 60 + now.getMinutes() + MIN_NOTICE_MIN;
-}
 function slotsFor(dayIndex){
   if (dayIndex !== 0) return TIMES;
   const now = new Date(), earliest = now.getHours()*60 + now.getMinutes() + MIN_NOTICE_MIN;
@@ -2125,7 +2119,7 @@ function openService(t, facility){
   svc = t; if (facility !== undefined) svcFacility = facility;
   browsed = true;
   st = svc.init(); stepIx = 0; view = (svc.skipDetails && !svc.whatsapp) ? 'form' : 'service';
-  slot.mode = 'start'; slot.ready = null; slot.time = null;
+  slot.time = null;
   track('service_opened', {service_id:svc.id});
   render();
 }
@@ -2209,7 +2203,7 @@ let pendingSvc = (() => {
 
 // One line under each service name on home.
 const SVC_BLURB = {
-  toilet_cleaning:'WCs, urinals, basins and mirrors', opening_closing:'Clean for opening and closing, any time of day',
+  toilet_cleaning:'WCs, urinals, basins and mirrors', opening_closing:'Best suited for opening and closing',
   service_time_cleaning:'Cleaning throughout operating hours', store_cleaning:'Floors, shelves and fixtures',
   kitchen_equipment_cleaning:'Floors, sinks, counters and splash walls', equipment_cleaning:'Fridges, ovens, fryers and more', equipment_deep_cleaning:'Specialist quote for deep cleaning', kst_dishwashing:'Dishes, vessels and trolleys',
   guest_assistance_server:'Seat, serve and look after guests', pos_support:'Counter help at busy hours',
@@ -2572,7 +2566,7 @@ function renderForm(r){
   const step = svc.steps[stepIx];
   bar(svc.name, `Step ${stepIx+1} of ${total} · ${step.title}`, total, stepIx);
   $screen.innerHTML = (stepIx === 0 ? introHTML(step) : '') + step.build(st, r)
-    + (step.content ? `<div class="sepline"></div>` + contentHTML(svc, st, 'step') : '');
+    + (stepIx === 0 && svc.content ? `<div class="sepline"></div>` + contentHTML(svc, st, 'step') : '');   // What's included shows on the first step of every service
   bindInputs();
   if (step.bind) step.bind($screen);
   const blocked = (!r.care || svc.quote) && svc.valid && !svc.valid(st);
@@ -2724,29 +2718,16 @@ function renderSlot(r){
   const todayLeft = slotsFor(0).length > 0;
   if (!todayLeft && slot.day === 0){ slot.day = 1; slot.time = null; }   // nothing left today, start on tomorrow
   const times = slotsFor(slot.day);
-  if (slot.time && slot.mode !== 'ready' && times.indexOf(slot.time) < 0) slot.time = null;       // a time that has since passed
-  // Ready-by services: the customer can pick when we start, or when they want to be ready; the start is worked out from the time on site.
-  const rb = !!svc.readyBy && !r.care, mode = rb && slot.mode === 'ready' ? 'ready' : 'start';
-  const toMin = t => parseInt(t, 10) * 60 + parseInt(t.slice(3, 5), 10);
-  const hhmm24 = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-  const finishes = mode === 'ready' ? TIMES.filter(f => readyOk(slot.day, toMin(f) - r.onsite)) : [];
-  if (mode === 'ready' && slot.ready && finishes.indexOf(slot.ready) < 0){ slot.ready = null; slot.time = null; }
+  if (slot.time && times.indexOf(slot.time) < 0) slot.time = null;       // a time that has since passed
   $screen.innerHTML =
     UI.q('Which day?','', `<div class="dayscroll" data-input="day">` + ds.map((d,i) =>
       `<button class="day" data-v="${i}" aria-pressed="${slot.day===i}" ${i===0 && !todayLeft ? 'disabled' : ''}>
         <span class="dname">${i===0?'Today':d.name}</span><span class="dnum">${d.num}</span><span class="dmon">${d.mon}</span>
       </button>`).join('') + `</div>`)
-    + (rb ? `<div class="seg" data-slotmode><button data-v="start" aria-pressed="${mode==='start'}">Start at</button><button data-v="ready" aria-pressed="${mode==='ready'}">Ready by</button></div>` : '')
-    + (mode === 'ready'
-      ? UI.q('When do you want to be ready?', approxText(r) + '. We work out the start time for you.',
-          `<div class="slots" data-input="ready">` + finishes.map(t =>
-            `<button class="slot" data-v="${t}" aria-pressed="${slot.ready===t}">${fmt12(t)}</button>`).join('') + `</div>`)
-      : UI.q('What time do we start?', r.care ? '' : approxText(r),
-          `<div class="slots" data-input="time">` + times.map(t =>
-            `<button class="slot" data-v="${t}" aria-pressed="${slot.time===t}">${fmt12(t)}</button>`).join('') + `</div>`))
-    + (mode === 'ready' && slot.ready ? `<div class="note" style="margin-top:12px">Ready by ${fmt12(slot.ready)}, so the fixer starts at ${fmt12(slot.time)}.</div>` : '');
+    + UI.q('What time do we start?', r.care ? '' : approxText(r) + (svc.planNote ? '. ' + svc.planNote : ''),
+        `<div class="slots" data-input="time">` + times.map(t =>
+          `<button class="slot" data-v="${t}" aria-pressed="${slot.time===t}">${fmt12(t)}</button>`).join('') + `</div>`);
   bindInputs();
-  $screen.querySelectorAll('[data-slotmode] button').forEach(b => b.onclick = () => { slot.mode = b.dataset.v; slot.time = null; slot.ready = null; render(); });
   footerBar(estimateLine(r) + `<button class="btn" id="next" ${slot.time?'':'disabled'}>Continue</button>`);
   document.getElementById('next').onclick = () => { leadMode = 'booking'; leadError = ''; su.step = 'form'; su.error = ''; newCheckout(); view = 'details'; render(); };
 }
@@ -2784,6 +2765,7 @@ function isoDate(d){
 }
 function teamText(r){
   if (r.care) return '';
+  if (svc && svc.hideTime) return plural(r.pros, 'fixer') + ' booked';
   return r.blocks ? `${plural(r.people,'fixer')} · ${hhmm(r.per*60)} each`
                   : `${plural(r.pros,'fixer')} · ${hhmm(r.onsite)} on site`;
 }
@@ -2808,7 +2790,6 @@ function buildLead(r, ref){
     team: care ? '' : teamText(r),
     onsite: care ? '' : (r.blocks ? hhmm(r.per*60) + ' each' : hhmm(r.onsite)),
     details: (care ? ['Reason: ' + careReasonOf(r)] : []).concat(lines,
-      !care && slot.ready ? ['Ready by ' + fmt12(slot.ready) + ' (start time worked out from the time on site)'] : [],
       !care && q && q.off ? ['Launch offer: ' + (INTRO_OFF*100) + '% off, price before discount Rs ' + q.list] : []).join(' | '),
     note: st.note || '',
     name: lead.name.trim(), business: lead.business.trim(),
@@ -2994,7 +2975,7 @@ function renderDetails(r){
   $screen.innerHTML =
     (care
       ? `<div class="warnnote"><strong>${esc(careReasonOf(r))}.</strong> Leave your details and our team will call you to plan the fixers, the time and the price.</div>`
-      : big(`${slot.day===0?'Today':d.name} ${d.num} ${d.mon} · ${slot.ready ? 'Ready by ' + fmt12(slot.ready) : fmt12(slot.time)}`, approxText(r)))
+      : big(`${slot.day===0?'Today':d.name} ${d.num} ${d.mon} · ${fmt12(slot.time)}`, approxText(r)))
     + field('name', 'Your name', 'Full name', 'text', true)
     + field('phone', 'WhatsApp number', '10-digit mobile number', 'tel', true,
         needOtp ? "We'll send a one-time code to this number. Our team may WhatsApp or call you about this booking." : "Our team may WhatsApp or call you about this booking.")
@@ -3042,7 +3023,7 @@ function renderDetails(r){
     bookings.unshift({
       lines: care ? [] : reviewLines(r),
       ref, name:svc.name, status: care ? 'care' : 'ok', sheet:res, phone:payload.phone,
-      when: care ? 'Call back requested' : `${d.name} ${d.num} ${d.mon} · ${slot.ready ? 'Ready by ' + fmt12(slot.ready) : fmt12(slot.time)}`,
+      when: care ? 'Call back requested' : `${d.name} ${d.num} ${d.mon} · ${fmt12(slot.time)}`,
       team: care ? careReasonOf(r) : teamText(r),
       wa: [`Shyft On ${payload.type.toLowerCase()} ${ref}`, svc.name,
            care ? payload.details : `${payload.date} at ${payload.time} · ${payload.team}`,
@@ -3261,17 +3242,9 @@ function bindInputs(){
   $screen.querySelectorAll('[data-input="day"] button').forEach(b => {
     b.onclick = () => { slot.day = Number(b.dataset.v); render(); };
   });
-  $screen.querySelectorAll('[data-input="ready"] button').forEach(b => {
-    b.onclick = () => {
-      const r = result(), m = parseInt(b.dataset.v, 10) * 60 + parseInt(b.dataset.v.slice(3, 5), 10) - r.onsite;
-      slot.ready = b.dataset.v; slot.time = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-      track('slot_selected', {service_id:svc.id, day_offset:slot.day, hour:parseInt(slot.time, 10), mode:'ready_by'});
-      render();
-    };
-  });
   $screen.querySelectorAll('[data-input="time"] button').forEach(b => {
     b.onclick = () => {
-      slot.time = b.dataset.v; slot.ready = null;
+      slot.time = b.dataset.v;
       track('slot_selected', {service_id:svc.id, day_offset:slot.day, hour:parseInt(slot.time, 10)});
       render();
     };

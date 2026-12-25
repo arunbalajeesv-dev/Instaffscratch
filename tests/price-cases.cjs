@@ -219,13 +219,10 @@ console.log('\n--- Restaurant Ready Cleaning: add-ons and the ready-by time');
   check('170 minutes: one fixer', `${!!x.r.care}/${x.r.pros}`, 'false/1');
   x = run('pkg_xl', { carpet_sqft: 500 });
   check('150 + 75 = 225 minutes: still one fixer', `${!!x.r.care}/${x.r.pros}/${x.r.onsite}`, 'false/1/225');
-  x = run('pkg_xl', { carpet_sqft: 500, fan_qty: 2 });
-  check('150 + 75 + 20 = 245 minutes is above 240, so a call', `${!!x.r.care}`, 'true');
-  // ready-by: the start time is the finish minus the time on site
-  const readyStart = (finish, onsite) => { const m = parseInt(finish, 10) * 60 + parseInt(finish.slice(3, 5), 10) - onsite; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-  check('Ready by 11:00 with 150 minutes on site starts at 08:30', readyStart('11:00', 150), '08:30');
-  check('Ready by 07:30 with 85 minutes on site starts at 06:05', readyStart('07:30', 85), '06:05');
-  check('A start before midnight is not offered; one after is', `${t.w.eval('readyOk')(1, -30)}/${t.w.eval('readyOk')(1, 0)}`, 'false/true');
+  x = run('pkg_xl', { carpet_sqft: 500, outdoor_sqft: 1500, fan_qty: 20 });
+  check('No time limit: 150 + 75 + 90 + 200 = 515 minutes still books online with one fixer', `${!!x.r.care}/${x.r.pros}`, 'false/1');
+  check('The booking shows "1 fixer booked", without a time', t.w.eval('(function(){ svc = byId("opening_closing"); return teamText({pros:1}); })()'), '1 fixer booked');
+  check('Ready by is gone from the app', /Ready by|readyBy|readyOk/.test(t.w.document.documentElement.innerHTML), false);
 }
 
 console.log('\n--- Dishwashing: duration, add-ons, 240-minute limit');
