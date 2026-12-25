@@ -25,6 +25,8 @@ function loadApp(withPrices, tweak) {
 
 // Each case sets only the answers the booking needs; everything else stays at the service's own default.
 const CASES = [
+  ['Toilet, 2 WC, 2 urinals, 2 basins, 1 mirror (base 99 + 60 + 40 + 30 + 10)', 239, 'toilet_cleaning',
+    st => { Object.assign(st.qty, { wc_qty: 2, urinal_qty: 2, wash_basin_qty: 2, mirror_qty: 1, countertop_qty: 0 }); }],
   ['Restaurant Ready, medium, 2 fans, 250 sqft carpet, 500 sqft outdoor (300 + 30 + 120 + 100)', 550, 'opening_closing',
     st => { st.pkg = 'pkg_medium'; Object.assign(st.qty, { fan_qty: 2, carpet_sqft: 250, outdoor_sqft: 500 }); }],
   ['Store, SC03, 10 deep racks, 250 sqft wall, 7 fixtures (460 + 500 + 90 + 90)', 1140, 'store_cleaning',
@@ -65,9 +67,12 @@ CASES.forEach(([label, want, id, set]) => check(label, price(id, set).p, want));
 console.log('\n--- Safety rules');
 // Anything the customer chose that has no price makes the whole booking "on call", never a partial figure.
 {
-  const t = loadApp(true);
-  const svc = t.byId('toilet_cleaning'), st = svc.init(); st.qty.fixture_qty = 6;
-  check('Toilet has no per-fixture price yet, so it shows "on call", not a partial total', t.w.priceFor(svc, st, svc.calc(st)), null);
+  const t = loadApp(true, P => { delete P.services.toilet_cleaning.items.urinal_qty; });
+  const svc = t.byId('toilet_cleaning'), st = svc.init();
+  CASES[0][3](st);
+  check('Toilet with the urinal price removed shows "on call", not a partial total', t.w.priceFor(svc, st, svc.calc(st)), null);
+  const st2 = svc.init(); Object.assign(st2.qty, { wc_qty: 2, urinal_qty: 0, wash_basin_qty: 0, mirror_qty: 0 });
+  check('Same file, but no urinals chosen, still prices (99 + 2 x 30)', t.w.priceFor(svc, st2, svc.calc(st2)), 159);
 }
 // A missing app/prices.js: every service shows "on call".
 {
@@ -77,7 +82,7 @@ console.log('\n--- Safety rules');
 }
 // Anything that goes to a call (care) has no price.
 {
-  const { p } = price('toilet_cleaning', st => { st.qty.fixture_qty = 200; });
+  const { p } = price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 100, urinal_qty: 100, wash_basin_qty: 100, mirror_qty: 100, countertop_qty: 50 }); });
   check('A booking that needs a call (more than 4 hours of work for toilets) has no price', p, null);
 }
 // live = N hides a service, Y or blank shows it.
@@ -100,29 +105,33 @@ console.log('\n--- Safety rules');
 
 console.log('\n--- Launch offer: 25% off every booking');
 {
-  const t = loadApp(true, P => { P.services.toilet_cleaning.items.fixture_qty = 22; });
-  const svc = t.byId('toilet_cleaning'), st = svc.init(); st.qty.fixture_qty = 6;
+  const t = loadApp(true);
+  const svc = t.byId('toilet_cleaning'), st = svc.init();
+  CASES[0][3](st);
   const quote = () => t.w.eval('quoteFor')(svc, st, svc.calc(st));
-  check('Launch offer: price 99 + 6 x 22 = 231, pays 173', `${quote().list}/${quote().pay}/${quote().off}`, '231/173/true');
+  check('Launch offer: price 359, pays 179', `${quote().list}/${quote().pay}/${quote().off}`, '239/179/true');
   t.w.eval("bookings.push({status:'ok'})");
-  check('2nd booking also gets the offer', `${quote().list}/${quote().pay}/${quote().off}`, '231/173/true');
+  check('2nd booking also gets the offer', `${quote().list}/${quote().pay}/${quote().off}`, '239/179/true');
+  t.w.eval("bookings.push({status:'ok'}); bookings.push({status:'ok'})");
+  check('Every later booking gets it too', quote().pay, 179);
 }
 
-console.log('\n--- Toilet: one fixture count, no minimum price, 240-minute limit');
+console.log('\n--- Toilet pilot rates: minimums and the 240-minute limit');
 {
-  const t = loadApp(true, P => { P.services.toilet_cleaning.items.fixture_qty = 22; });
+  const t = loadApp(true);
   const svc = t.byId('toilet_cleaning');
-  check('The only question is the fixture count', svc.init().qty.fixture_qty > 0 && Object.keys(svc.init().qty).length === 1, true);
-  const run = n => { const st = svc.init(); st.qty.fixture_qty = n; const r = svc.calc(st); return { r, p: t.w.priceFor(svc, st, r), q: t.w.eval('quoteFor')(svc, st, r) }; };
-  let x = run(1);
-  check('1 fixture: 99 + 22 = 121, no minimum is applied', x.p, 121);
-  check('1 fixture: 17 minutes is raised to 20', x.r.onsite, 20);
-  x = run(6);
-  check('6 fixtures = 10 + 42 = 52 minutes of work, 55 on site, one fixer', `${x.r.workload}/${x.r.onsite}/${x.r.pros}`, '52/55/1');
-  x = run(32);
-  check('32 fixtures = 234 minutes: still one fixer', `${x.r.workload}/${x.r.pros}/${x.r.care || false}`, '234/1/false');
-  x = run(33);
-  check('33 fixtures = 241 minutes: over 240 goes to a call, no price', `${!!x.r.care}/${x.p}`, 'true/null');
+  const run = qty => { const st = svc.init(); st.qty = Object.assign({ wc_qty: 0, urinal_qty: 0, wash_basin_qty: 0, mirror_qty: 0, countertop_qty: 0 }, qty); const r = svc.calc(st); return { r, p: t.w.priceFor(svc, st, r), q: t.w.eval('quoteFor')(svc, st, r) }; };
+  let x = run({ wc_qty: 1 });
+  check('1 WC alone: 99 + 30 = 129 is raised to the 149 minimum', x.p, 149);
+  check('1 WC alone: 16 minutes is raised to 20', x.r.onsite, 20);
+  check('The launch offer is taken off the minimum too (149 -> 112)', x.q.pay, 112);
+  x = run({ wc_qty: 2, urinal_qty: 2, wash_basin_qty: 2, mirror_qty: 1 });
+  check('The example is 36 minutes of work, rounded to 40 on site', `${x.r.workload}/${x.r.onsite}/${x.r.pros}`, '36/40/1');
+  x = run({ wc_qty: 38 });
+  check('38 WCs = 238 minutes: still one fixer', `${x.r.workload}/${x.r.pros}/${x.r.care || false}`, '238/1/false');
+  x = run({ wc_qty: 39 });
+  check('39 WCs = 244 minutes: over 240 goes to a call, no price', `${!!x.r.care}/${x.p}`, 'true/null');
+  check('...and the reason says it is more than 4 hours', /4 hours/.test(x.r.reason), true);
 }
 
 console.log('\n--- Restaurant Housekeeping: duration only, price pending');
@@ -280,17 +289,17 @@ console.log('\n--- Prices set in the admin Prices tab sit on top of the built-in
 {
   const t = loadApp(true), w = t.w;
   const price = (id, tweak) => { const sv = t.byId(id), st = sv.init(); if (tweak) tweak(st); return w.priceFor(sv, st, sv.calc(st)); };
-  const tq = st => { st.qty.fixture_qty = 1; };
-  check('Toilet has no per-fixture price built in, so it is on call', price('toilet_cleaning', tq), null);
-  w.eval("CONTENT = {prices:{toilet_cleaning:{fixture_qty:100}, service_time_cleaning:{dur_240:500}, kst_dishwashing:{dur_60:''}, nobody:{x:1}}}; applyContent();");
-  check('An admin fixture price of 100 is used: 99 + 100 = 199', price('toilet_cleaning', tq), 199);
+  const before = price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); });
+  check('Built-in price for 1 WC alone is the minimum, 149', before, 149);
+  w.eval("CONTENT = {prices:{toilet_cleaning:{wc_qty:100}, service_time_cleaning:{dur_240:500}, kst_dishwashing:{dur_60:''}, nobody:{x:1}}}; applyContent();");
+  check('An admin WC price of 100 is used: 99 + 100 = 199', price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); }), 199);
   check('A price typed for a service with none yet (240 min housekeeping) is used', price('service_time_cleaning', st => { st.dur = 'dur_240'; }), 500);
   check('A cleared price goes back to "confirmed on call"', price('kst_dishwashing', st => { st.pkg = 'dur_60'; }), null);
   check('An unchanged price is untouched', price('service_time_cleaning', st => { st.dur = 'dur_120'; }), 350);
-  w.eval("CONTENT = {prices:{toilet_cleaning:{fixture_qty:100,'setting.min_price':300}}}; applyContent();");
-  check('A minimum price typed in admin is still honoured (199 -> 300)', price('toilet_cleaning', tq), 300);
+  w.eval("CONTENT = {prices:{toilet_cleaning:{'setting.min_price':''}}}; applyContent();");
+  check('A cleared minimum price removes the minimum (99 + 30 = 129)', price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); }), 129);
   w.eval("CONTENT = {}; applyContent();");
-  check('Removing the admin prices restores the built-in ones', price('toilet_cleaning', tq), null);
+  check('Removing the admin prices restores the built-in ones', price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); }), 149);
 }
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');
