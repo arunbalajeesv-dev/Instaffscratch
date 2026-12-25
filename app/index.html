@@ -964,7 +964,7 @@ const KE_SIZES = [
   {id:'xl',     name:'Extra large', sqft:'1,001 to 1,500 sq ft',base:200},   // 150 + 50
   {id:'over',   name:'Custom',      sqft:'Above 1,500 sq ft',   care:true}
 ];
-const KITCHEN_LIMIT = 240;       // one fixer, 4 hours at most; above this the booking goes to a call
+const KITCHEN_LIMIT = 240;       // Equipment Cleaning only: one fixer, 4 hours at most; above this the booking goes to a call (Kitchen Cleaning has no limit)
 const EQ_STANDALONE_MIN = 15;    // Equipment Cleaning on its own: base time, once (the base price is the "base" row)
 const EQ_INT = 'Exterior + accessible interior', EQ_EXT = 'Accessible exterior';
 // One list for Equipment Cleaning and for the Kitchen Cleaning add-on. Rates are in the price file under both services.
@@ -1366,7 +1366,7 @@ const SERVICES = [
     if (s.care) return {care:true, reason:'A kitchen above 1,500 sq ft', s};
     const equip = eqLines(st.qty);
     const workload = s.base + equip.reduce((a, l) => a + l.mins, 0);
-    return Object.assign({s, equip}, staffing(workload, {limit:KITCHEN_LIMIT, one:true, reason:'More than 4 hours of work for one fixer'}));
+    return Object.assign({s, equip}, staffing(workload, {limit:Infinity, one:true}));   // one fixer, no time limit
   },
   rows:(st,r) => [['Kitchen', r.s.name + ' · ' + r.s.sqft.toLowerCase()]]
     .concat(r.equip.map(l => [l.x.name, l.qty])),

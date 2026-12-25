@@ -176,6 +176,8 @@ console.log('\n--- Kitchen Cleaning, Equipment Cleaning and Equipment Deep Clean
   const y = mk('kitchen_equipment_cleaning', st => { st.size = 'medium'; });
   x = mk('kitchen_equipment_cleaning', st => { st.size = 'medium'; Object.assign(st.qty, { oven: 2, mixer: 1 }); });
   check('2 ovens + a mixer add 95 and 35 minutes to a Kitchen Cleaning booking', `${x.p - y.p}/${x.r.workload - y.r.workload}`, '95/35');
+  x = mk('kitchen_equipment_cleaning', st => { st.size = 'xl'; Object.assign(st.qty, { oven: 10, mixer: 10 }); });
+  check('Kitchen Cleaning has no 240-minute limit: a long job books online with one fixer', `${x.r.workload > 240}/${!!x.r.care}/${x.r.pros}`, 'true/false/1');
   x = mk('kitchen_equipment_cleaning', st => { st.size = 'over'; });
   check('Kitchen above 1,500 sq ft goes to a call', `${!!x.r.care}/${x.p}`, 'true/null');
   const gasOf = (id, set) => { const sv = t.byId(id), st = sv.init(); set(st); const d = sv.disclaimerFor(st); return d ? 'gas:' + d.title : 'none'; };
