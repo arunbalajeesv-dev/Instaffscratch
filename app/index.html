@@ -2213,6 +2213,11 @@ const SVC_BLURB = {
   loading_unloading:'Unload deliveries, load dispatch'
 };
 const CAT_ORDER = ['Cleaning', 'Front of house', 'Operations'];
+// Services are listed by demand, most explored first (from the Nov-Dec test reports). New services with no data yet follow their neighbours.
+const DEMAND_ORDER = ['kst_dishwashing','opening_closing','guest_assistance_server','toilet_cleaning','pos_support','kitchen_equipment_cleaning',
+  'equipment_cleaning','equipment_deep_cleaning','service_time_cleaning','store_cleaning','stock_counting','packing_tagging_scanning',
+  'busser_table_support','garbage_waste','loading_unloading'];
+const demandRank = id => { const i = DEMAND_ORDER.indexOf(id); return i < 0 ? 999 : i; };
 const ICO_CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const ICO_DOWN = '<svg class="dn" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const ICO_PAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15.5h3"/></svg>';
@@ -2249,7 +2254,7 @@ function renderHome(){
   const hbTags = (Array.isArray(hb.tags) ? hb.tags.map(txt).filter(Boolean).slice(0, 4) : []);
   if (!hbTags.length) hbTags.push('Instant booking', 'Trained fixers');
   const hbImg = safeImg(svcContent('service_time_cleaning').tile_image);
-  const live = f.services.filter(serviceLive).map(byId).filter(Boolean);
+  const live = f.services.filter(serviceLive).map(byId).filter(Boolean).sort((a, b) => demandRank(a.id) - demandRank(b.id));
   const groups = CAT_ORDER.map(cat => [cat, live.filter(s => s.cat === cat)]).filter(([, l]) => l.length);
   $screen.innerHTML = `
     <div class="hb2d">
