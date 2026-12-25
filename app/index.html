@@ -2144,12 +2144,13 @@ function renderView(){
 }
 
 function journey(){ return svc.steps.length + 3; }   // the service's own steps, then review, date and time, details
+// With a progress bar the "Step 1 of 4" text is left out; the bar alone says where you are.
 function bar(title, sub, steps, cur){
   $top.innerHTML = `<div class="tbrow">
       <button class="iconbtn" id="back" ${view==='home'||view==='bookings'?'disabled':''} aria-label="Back">${I.back}</button>
       <div class="tbtitle">${title}</div>
     </div>
-    ${sub ? `<div class="tbsub">${sub}</div>` : ''}
+    ${sub && !steps ? `<div class="tbsub">${sub}</div>` : ''}
     ${steps ? `<div class="bars">` + Array.from({length:steps},(_,i) =>
         `<div class="bar ${i<=cur?'on':''}"></div>`).join('') + `</div>` : ''}`;
   const b = document.getElementById('back');
