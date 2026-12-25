@@ -126,7 +126,7 @@ window.INSTAFF_PRICES = {
     },
     {
      "key": "glass_section_qty",
-     "label": "High glass (up to 6 ft)",
+     "label": "High glass (section up to 6 ft long and 7 ft high)",
      "per": "per section"
     }
    ]
