@@ -1205,14 +1205,14 @@ const SERVICES = [
          'Floors, wall spot cleaning, touchpoints and drying are covered once by the base',
          'We work out the price and the approximate time']
   },
-  init:() => ({qty:{fixture_qty:2}, note:''}),
+  init:() => ({qty:{fixture_qty:1}, note:''}),
   steps:[
     {title:'Fixtures', build:st => {
       const total = Object.values(st.qty).reduce((a,b)=>a+b,0);
       return UI.q('How many fixtures need cleaning?', 'Enter the total number of toilets, urinals and washbasins across all your washrooms. All other standard washroom cleaning tasks are included.',
           `<div class="rows">` + TOILET_FIX.map(x => {
             const v = st.qty[x.id];
-            return UI.stepRow('qty.'+x.id, x.name, '', v, 0, x.max, v>0);
+            return UI.stepRow('qty.'+x.id, '', '', v, 0, x.max, v>0).replace('<div class="row ', '<div style="justify-content:center" class="row ');
           }).join('') + `</div>`)
         + (total === 0 ? `<div class="warnnote"><strong>Pick at least one fixture.</strong> There is nothing to clean yet.</div>` : '')
         + `<div class="note" style="margin-top:9px">For large public facilities, or if you think you need more than one fixer, enter your count anyway. We will take it over a call and WhatsApp.</div>`
