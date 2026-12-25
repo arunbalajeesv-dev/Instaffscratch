@@ -1253,7 +1253,7 @@ const SERVICES = [
       UI.q('How many people do you seat?','Pick your seating capacity.',
           UI.cards('pkg', OC_PACKAGES, st.pkg, {sub:'seats'}))},
     {title:'Add-ons', build:st => ''
-      + UI.q('Anything beyond the standard clean?','All optional. Leave them at zero if you only want the standard clean.',
+      + UI.q('Anything beyond the standard clean?','Select the quantity for any extras you need.',
           addonRows(OC_ADDONS, st.qty))
       }
   ],
@@ -1320,7 +1320,7 @@ const SERVICES = [
       UI.q('How big is your store?','Go by the floor area. One fixer does the whole job.',
         UI.cards('size', SC_SIZES, st.size, {sub:'sub'}))},
     {title:'Add-ons', build:st => ''
-      + UI.q('Anything beyond the routine clean?','All optional. Leave them at zero for the routine clean only.', addonRows(SC_ADDONS, st.qty))
+      + UI.q('Anything beyond the routine clean?','Select the quantity for any extras you need.', addonRows(SC_ADDONS, st.qty))
       }
   ],
   calc:st => {
