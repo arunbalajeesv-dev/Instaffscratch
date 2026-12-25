@@ -82,7 +82,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_kT_tqnOMqszanNmHDenqnQ_UHznHdeN';
 const BUCKET = 'service-images';
 const SERVICES = [
   ['toilet_cleaning','Toilet Cleaning'],['opening_closing','Restaurant Ready Cleaning'],['service_time_cleaning','Restaurant Housekeeping'],
-  ['store_cleaning','Store Cleaning'],['kitchen_equipment_cleaning','Kitchen Cleaning'],['equipment_cleaning','Equipment Cleaning'],['equipment_deep_cleaning','Equipment Deep Cleaning'],['kst_dishwashing','Dishwashing'],
+  ['store_cleaning','Store Cleaning'],['kitchen_equipment_cleaning','Kitchen Cleaning'],['kitchen_prep','Kitchen Prep'],['equipment_cleaning','Equipment Cleaning'],['equipment_deep_cleaning','Equipment Deep Cleaning'],['kst_dishwashing','Dishwashing'],
   ['guest_assistance_server','Waiter Service'],['pos_support','Counter Support'],['busser_table_support','Table Cleaning'],
   ['stock_counting','Stock Counting'],['packing_tagging_scanning','Packing, Tagging & Scanning'],['garbage_waste','Garbage & Waste Movement'],
   ['loading_unloading','Loading & Unloading']
@@ -137,7 +137,7 @@ async function loadContentData(){
 // The built-in line under each service name on the app home; shown here as the placeholder.
 const BLURB = {
   toilet_cleaning:'WCs, urinals, basins and mirrors', opening_closing:'Clean for opening and closing, any time of day',
-  service_time_cleaning:'Cleaning throughout operating hours', store_cleaning:'Floors, shelves and fixtures',
+  service_time_cleaning:'Cleaning throughout operating hours', kitchen_prep:'Wash, peel, chop and sort', store_cleaning:'Floors, shelves and fixtures',
   kitchen_equipment_cleaning:'Floors, sinks, counters and splash walls', equipment_cleaning:'Fridges, ovens, fryers and more', equipment_deep_cleaning:'Specialist quote for deep cleaning', kst_dishwashing:'Dishes, vessels and trolleys',
   guest_assistance_server:'Seat, serve and look after guests', pos_support:'Counter help at busy hours',
   busser_table_support:'Clear, reset and turn tables fast', stock_counting:'Shelf and storeroom counts',
@@ -149,6 +149,7 @@ const PHRASE = {
   toilet_cleaning:"Spotless washrooms your customers will notice",
   opening_closing:"Cleaner absent today? Get your restaurant service-ready with Shyft On.",
   service_time_cleaning:"Keep your restaurant clean through every service",
+  kitchen_prep:"Prep done before the rush, so your kitchen starts ready",
   store_cleaning:"A store that shines from the door to the till",
   kitchen_equipment_cleaning:"A kitchen that is ready for the next service",
   equipment_cleaning:"Fridges, fryers and ovens wiped clean, back in service fast",

@@ -174,6 +174,38 @@ window.INSTAFF_PRICES = {
     }
    ]
   },
+  "kitchen_prep": {
+   "items": {
+    "dur_60": 260,
+    "dur_90": 300,
+    "dur_120": 350
+   },
+   "settings": {
+    "method": "package",
+    "rate_per_worker_hour": "",
+    "min_price": "",
+    "two_pro_extra": "",
+    "live": "Y"
+   },
+   "questions": {},
+   "catalog": [
+    {
+     "key": "dur_60",
+     "label": "60 minutes",
+     "per": "per booking"
+    },
+    {
+     "key": "dur_90",
+     "label": "90 minutes",
+     "per": "per booking"
+    },
+    {
+     "key": "dur_120",
+     "label": "120 minutes",
+     "per": "per booking"
+    }
+   ]
+  },
   "store_cleaning": {
    "items": {
     "SC01": 320,

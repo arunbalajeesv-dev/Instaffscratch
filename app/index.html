@@ -1140,6 +1140,8 @@ const HK_DURATIONS = [
   {id:'dur_over', name:'More than 4 hours', sub:'or more than 1 professional', care:true}
 ];
 const HK_LIMIT = 240;
+// Kitchen Prep: same rates as Restaurant Housekeeping, but only these three durations.
+const KP_DURATIONS = HK_DURATIONS.filter(x => ['dur_60','dur_90','dur_120'].includes(x.id));
 
 /* ---------- 10. Store Cleaning (workbook v1, 23 Oct) ---------- */
 // One professional for every store size, so time on site is the whole job, never split.
@@ -1296,6 +1298,34 @@ const SERVICES = [
     const p = HK_DURATIONS.find(x => x.id === st.dur);
     if (p.care) return {care:true, reason:'More than 4 hours, or more than 1 professional', p};
     return Object.assign({p}, staffing(p.mins, {limit:HK_LIMIT, one:true}));
+  },
+  rows:(st,r) => [['Duration', r.p.name + ' · ' + r.p.sub.toLowerCase()]]
+},
+
+/* ===== KITCHEN PREP (new, 25 Dec) ===== */
+{
+  id:'kitchen_prep', name:'Kitchen Prep', cat:'Operations', icon:I.pot,
+  showApprox:'exact',   // direct hourly booking: the customer sees the booked time, without "approx."
+  tagline:'Vegetables washed, peeled and chopped, ready for the kitchen',
+  sub:'Vegetables washed, peeled and chopped, ready for the kitchen.',
+  skipDetails:true, contentOnReview:true,
+  content:{
+    included:['Washing and peeling vegetables','Chopping vegetables as you instruct','Kneading dough with your flour and water',
+      'Sorting prepared items into your bowls and containers','Basic cleaning of the cutting area after prep'],
+    notIncluded:['Cooking or meal preparation','Dishwashing or kitchen cleaning','Grinding or food processing with appliances',
+      'Cutting meat, fish or frozen items','Decorative cuts or restaurant-style presentation','Arranging food in the refrigerator or storage'],
+    ready:['Ingredients, flour and water','Knives, cutting boards, bowls and containers'],
+    how:['Choose how long you need a fixer','We show the price','Pick your date and time slot']
+  },
+  init:() => ({dur:'dur_60'}),
+  steps:[
+    {title:'Duration', build:st =>
+      UI.q('How long do you need?', 'One fixer stays for the whole time. Tell them what to prep when they arrive.',
+        UI.cards('dur', KP_DURATIONS, st.dur, {sub:'sub'}))}
+  ],
+  calc:st => {
+    const p = KP_DURATIONS.find(x => x.id === st.dur);
+    return Object.assign({p}, staffing(p.mins, {limit:Infinity, one:true}));
   },
   rows:(st,r) => [['Duration', r.p.name + ' · ' + r.p.sub.toLowerCase()]]
 },
@@ -1851,6 +1881,7 @@ const PRICERS = {
     return pNeed(id, st.pkg) + pAddons(id, OC_ADDONS, st.qty);
   },
   service_time_cleaning:(id, st) => pNeed(id, st.dur),
+  kitchen_prep:(id, st) => pNeed(id, st.dur),
   store_cleaning:(id, st) => pNeed(id, st.size) + pAddons(id, SC_ADDONS, st.qty),
   kitchen_equipment_cleaning:(id, st) => pNeed(id, st.size)
     + EQ_LIST.reduce((t, x) => st.qty[x.id] ? t + st.qty[x.id] * pNeed(id, x.id) : t, 0),
@@ -2181,7 +2212,7 @@ const FAC_ICON = {
 };
 const FACILITIES = [
   {id:'hospitality', name:'Restaurants & Hotels', sub:'Cafes, restaurants and hotels', icon:FAC_ICON.food,
-   services:['toilet_cleaning','opening_closing','service_time_cleaning','kitchen_equipment_cleaning','equipment_cleaning','equipment_deep_cleaning','kst_dishwashing',
+   services:['toilet_cleaning','opening_closing','service_time_cleaning','kitchen_equipment_cleaning','kitchen_prep','equipment_cleaning','equipment_deep_cleaning','kst_dishwashing',
              'guest_assistance_server','pos_support','busser_table_support',
              'stock_counting','packing_tagging_scanning','garbage_waste','loading_unloading']},
   {id:'retail', name:'Retail', sub:'Shops, showrooms and stores', icon:FAC_ICON.bag,
@@ -2209,7 +2240,7 @@ let pendingSvc = (() => {
 // One line under each service name on home.
 const SVC_BLURB = {
   toilet_cleaning:'WCs, urinals, basins and mirrors', opening_closing:'Best suited for opening and closing',
-  service_time_cleaning:'Cleaning throughout operating hours', store_cleaning:'Floors, shelves and fixtures',
+  service_time_cleaning:'Cleaning throughout operating hours', kitchen_prep:'Wash, peel, chop and sort', store_cleaning:'Floors, shelves and fixtures',
   kitchen_equipment_cleaning:'Floors, sinks, counters and splash walls', equipment_cleaning:'Fridges, ovens, fryers and more', equipment_deep_cleaning:'Specialist quote for deep cleaning', kst_dishwashing:'Dishes, vessels and trolleys',
   guest_assistance_server:'Seat, serve and look after guests', pos_support:'Counter help at busy hours',
   busser_table_support:'Clear, reset and turn tables fast', stock_counting:'Shelf and storeroom counts',
@@ -2218,7 +2249,7 @@ const SVC_BLURB = {
 };
 const CAT_ORDER = ['Cleaning', 'Front of house', 'Operations'];
 // Services are listed by demand, most explored first (from the Nov-Dec test reports). New services with no data yet follow their neighbours.
-const DEMAND_ORDER = ['kst_dishwashing','opening_closing','guest_assistance_server','service_time_cleaning','toilet_cleaning','pos_support','kitchen_equipment_cleaning',
+const DEMAND_ORDER = ['kst_dishwashing','opening_closing','guest_assistance_server','service_time_cleaning','toilet_cleaning','pos_support','kitchen_equipment_cleaning','kitchen_prep',
   'equipment_cleaning','equipment_deep_cleaning','store_cleaning','stock_counting','packing_tagging_scanning',
   'busser_table_support','garbage_waste','loading_unloading'];
 const demandRank = id => { const i = DEMAND_ORDER.indexOf(id); return i < 0 ? 999 : i; };
@@ -2544,6 +2575,7 @@ const SVC_PHRASE = {
   toilet_cleaning:"Spotless washrooms your customers will notice",
   opening_closing:"Cleaner absent today? Get your restaurant service-ready with Shyft On.",
   service_time_cleaning:"Keep your restaurant clean through every service",
+  kitchen_prep:"Prep done before the rush, so your kitchen starts ready",
   store_cleaning:"A store that shines from the door to the till",
   kitchen_equipment_cleaning:"A kitchen that is ready for the next service",
   equipment_cleaning:"Fridges, fryers and ovens wiped clean, back in service fast",

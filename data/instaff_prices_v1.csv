@@ -34,6 +34,14 @@ service_time_cleaning,setting.rate_per_worker_hour,,,
 service_time_cleaning,setting.min_price,,,
 service_time_cleaning,setting.two_pro_extra,,,
 service_time_cleaning,setting.live,Y,,
+kitchen_prep,dur_60,260,60 minutes,per booking
+kitchen_prep,dur_90,300,90 minutes,per booking
+kitchen_prep,dur_120,350,120 minutes,per booking
+kitchen_prep,setting.method,package,,
+kitchen_prep,setting.rate_per_worker_hour,,,
+kitchen_prep,setting.min_price,,,
+kitchen_prep,setting.two_pro_extra,,,
+kitchen_prep,setting.live,Y,,
 store_cleaning,SC01,320,"Up to 2,000 sqft",per booking
 store_cleaning,SC02,400,"2,001 to 4,000 sqft",per booking
 store_cleaning,SC03,460,"4,001 to 6,000 sqft",per booking

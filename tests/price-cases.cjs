@@ -97,7 +97,7 @@ console.log('\n--- Safety rules');
 {
   const ids = Object.keys(w.INSTAFF_PRICES.services).sort().join(',');
   const app = SERVICES.map(s => s.id).sort().join(',');
-  check('The price file and the app list the same 15 services', ids === app, true);
+  check('The price file and the app list the same 16 services', ids === app, true);
   const A = w.INSTAFF_PRICES.all.settings;
   check('tax_included is Y (no GST added)', A.tax_included, 'Y');
   check('show_price_as is Fixed (label "Price")', w.eval('priceLabel')(), 'Price');
@@ -285,6 +285,16 @@ console.log('\n--- Garbage & Waste Movement');
   const t = loadApp(true);
   check('Packing, Tagging & Scanning is booked on WhatsApp only', !!t.byId('packing_tagging_scanning').whatsapp, true);
   check('No other service is WhatsApp-only', t.SERVICES.filter(s => s.whatsapp).length, 1);
+}
+
+console.log('\n--- Kitchen Prep: 60, 90 and 120 minutes at the Housekeeping rates');
+{
+  const t = loadApp(true), svc = t.byId('kitchen_prep');
+  const run = d => { const st = svc.init(); st.dur = d; const r = svc.calc(st); return { r, p: t.w.priceFor(svc, st, r) }; };
+  check('Only three duration cards: 60, 90 and 120 minutes', svc.init() && t.w.eval('KP_DURATIONS').map(x => x.mins).join('/'), '60/90/120');
+  check('Prices are 260 / 300 / 350', ['dur_60', 'dur_90', 'dur_120'].map(d => run(d).p).join('/'), '260/300/350');
+  const x = run('dur_90');
+  check('One fixer for the booked time: 90 minutes on site', `${x.r.onsite}/${x.r.pros}/${!!x.r.care}`, '90/1/false');
 }
 
 console.log('\n--- Prices set in the admin Prices tab sit on top of the built-in prices');
