@@ -881,7 +881,7 @@ const GW_DIST = [
   {id:'dover', label:'Over 200 ft', care:true}
 ];
 const GW_LIFT   = {1:1.05, 2:1.10, 3:1.15, 4:1.20, 5:1.25};   // above 5 floors: a quote
-const GW_STAIRS = {1:1.25, 2:1.50, 3:1.75, 4:2.00};           // 5 floors or more: a quote
+const GW_STAIRS = {1:1.25, 2:1.50, 3:1.75, 4:2.00, 5:2.25};   // above 5 floors: a quote
 const gwKey = (size, type) => size + '_' + type;
 const GW_ITEMS = [].concat(
   GW_TYPES.map(t => GW_SIZES.map(z => ({id:gwKey(z.id, t.id), type:t.id, size:z, mins:z.mins[t.id]}))).reduce((a,b) => a.concat(b), []),
@@ -890,7 +890,7 @@ function gwAccess(st){
   if (st.sameFloor) return {f:1.0, label:'Same floor'};
   const n = st.floors, pl = n > 1 ? 's' : '';
   if (st.lift) return n <= 5 ? {f:GW_LIFT[n], label:`Service lift, ${n} floor${pl}`} : {stop:true, reason:'More than 5 floors'};
-  return n <= 4 ? {f:GW_STAIRS[n], label:`Stairs, ${n} floor${pl}`} : {stop:true, reason:'Stairs for 5 or more floors'};
+  return n <= 5 ? {f:GW_STAIRS[n], label:`Stairs, ${n} floor${pl}`} : {stop:true, reason:'Stairs for more than 5 floors'};
 }
 
 /* ---------- shared: floors travelled and carrying distance (Garbage, Loading & Unloading) ---------- */
@@ -1627,9 +1627,9 @@ const SERVICES = [
       UI.q('How many bags, bins and cartons?','Combine dry, wet and mixed waste in one booking. Count each bag, bin or carton only once.',
         GW_TYPES.map(t => `<div class="note" style="margin:10px 0 6px"><strong>${t.name}</strong></div><div class="rows">`
           + GW_SIZES.map(z => { const it = GW_ITEMS.find(x => x.id === gwKey(z.id, t.id)), v = st.qty[it.id];
-              return UI.stepRow('qty.'+it.id, z.name, z.guide + ' · ' + it.mins + ' min', v, 0, 99, v>0); }).join('') + `</div>`).join('')
+              return UI.stepRow('qty.'+it.id, z.name, z.guide, v, 0, 99, v>0); }).join('') + `</div>`).join('')
         + `<div class="note" style="margin:10px 0 6px"><strong>Cartons</strong></div><div class="rows">`
-        + UI.stepRow('qty.carton', GW_CARTON.name, GW_CARTON.guide + ' · ' + GW_CARTON.mins + ' min', st.qty.carton, 0, 99, st.qty.carton>0) + `</div>`)
+        + UI.stepRow('qty.carton', GW_CARTON.name, GW_CARTON.guide, st.qty.carton, 0, 99, st.qty.carton>0) + `</div>`)
       + `<div class="note" style="margin-top:9px">Heavy loads, or bins that cannot roll along the route, need a review. Message us on WhatsApp.</div>`},
     {title:'Distance and floors', build:st => {
       let h = UI.q('How far is the collection point?','Walking distance from where the waste is to where it goes.',
@@ -1638,7 +1638,7 @@ const SERVICES = [
         UI.seg('sameFloor', [{v:'yes',n:'Same floor'},{v:'no',n:'Different floor'}], st.sameFloor?'yes':'no'));
       if (!st.sameFloor){
         h += UI.q('Is there a service lift?','', UI.seg('lift', [{v:'yes',n:'Lift'},{v:'no',n:'Stairs only'}], st.lift?'yes':'no'));
-        h += UI.q('How many floors does the waste travel?', st.lift ? 'Up to 5 floors online.' : 'Up to 4 floors online.',
+        h += UI.q('How many floors does the waste travel?', st.lift ? 'Up to 5 floors online.' : 'Up to 5 floors online.',
           `<div class="rows">` + UI.stepRow('floors','Floors','between pickup and collection point', st.floors, 1, 20, true) + `</div>`);
         const a = gwAccess(st);
         if (a.stop) h += `<div class="warnnote"><strong>${a.reason}.</strong> We take this one over a call and WhatsApp instead of online.</div>`;
