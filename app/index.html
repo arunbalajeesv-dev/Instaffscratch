@@ -1152,7 +1152,7 @@ const SC_SIZES = [
 const SC_ADDONS = [
   {id:'deep_rack_bays', name:'Shelf & rack deep cleaning', unit:'rack', mins:10, kind:'count', desc:'Deeper cleaning, per rack or bay'},
   {id:'wall_area_sqft', name:'Wall tile cleaning', unit:'sqft', mins:5, block:100, kind:'area', max:10000, desc:'Accessible wall tile areas'},
-  {id:'ceiling_area_sqft', name:'Ceiling dusting', unit:'sqft', mins:5, block:100, kind:'area', max:10000, desc:'Reachable ceiling only, up to 8 ft'},
+  {id:'ceiling_area_sqft', name:'Ceiling dusting', unit:'ceiling', mins:10, kind:'count', max:1, desc:'Reachable ceiling only, up to 8 ft. One charge for the whole store'},
   {id:'fixture_count', name:'Fixture cleaning', unit:'fixture', mins:5, block:3, kind:'count'},
   {id:'exterior_rack_bays', name:'Shelf & rack exterior dusting', unit:'rack', mins:5, block:3, kind:'count', desc:'Racks or bays'}
 ];
@@ -1980,7 +1980,28 @@ function safeImg(u){
 }
 function txt(v){ return typeof v === 'string' ? v.trim() : ''; }
 function svcContent(id){ return (CONTENT.services && CONTENT.services[id]) || {}; }
+// Prices edited in the admin Prices tab (CONTENT.prices.<service>.<item>) sit on top of the built-in price file.
+// A number sets the price, an empty value clears it ("confirmed on call"), "setting.min_price" sets the minimum.
+const PRICES_BASE = PRICES ? JSON.parse(JSON.stringify(PRICES.services)) : null;
+function applyPriceOverrides(){
+  if (!PRICES || !PRICES_BASE) return;
+  PRICES.services = JSON.parse(JSON.stringify(PRICES_BASE));
+  const o = CONTENT && CONTENT.prices;
+  if (!o || typeof o !== 'object') return;
+  Object.keys(o).forEach(id => {
+    const sv = PRICES.services[id], m = o[id];
+    if (!sv || !m || typeof m !== 'object') return;
+    Object.keys(m).forEach(k => {
+      const v = m[k];
+      if (k === 'setting.min_price'){ sv.settings.min_price = (v === '' || v == null) ? '' : String(Number(v)); return; }
+      if (!(k in sv.items) && !(sv.catalog || []).some(c => c.key === k)) return;   // only items that exist
+      if (v === '' || v == null){ delete sv.items[k]; return; }
+      const n = Number(v); if (Number.isFinite(n) && n >= 0) sv.items[k] = n;
+    });
+  });
+}
 function applyContent(){
+  applyPriceOverrides();
   SERVICES.forEach(sv => {
     if (!('_banner0' in sv)) sv._banner0 = sv.banner || null;
     const c = svcContent(sv.id), t = txt(c.banner && c.banner.title), x = txt(c.banner && c.banner.text);

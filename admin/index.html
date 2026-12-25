@@ -43,6 +43,8 @@ h2{font-size:17px;margin:0 0 4px}
 .filters label{margin:0 0 3px}
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
+.pcell input{width:110px}
+input.chg{border-color:#e08a00;background:#fff7e6}
 th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--bg);position:sticky;top:0}
 tr.main{cursor:pointer}
@@ -64,6 +66,7 @@ a{color:var(--primary-d)}
 <div class="wrap" id="app"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/app/prices.js"></script>
 <script>
 "use strict";
 const SUPABASE_URL = 'https://vmsvcbyxthsjnujyigly.supabase.co';
@@ -105,12 +108,14 @@ function shell(body){
       <div class="brand"><span class="mark"></span>Shyft On Admin</div>
       <div class="tabs">
         <button class="tab" data-t="content" aria-selected="${tab==='content'}">Content</button>
+        <button class="tab" data-t="prices" aria-selected="${tab==='prices'}">Prices</button>
         <button class="tab" data-t="leads" aria-selected="${tab==='leads'}">Leads</button>
       </div><div class="sp"></div>
       <button class="btn ghost small" id="out">Sign out</button></header>${body}`;
   $app.querySelectorAll('.tab').forEach(b => b.onclick = () => {
-    if (dirty && tab === 'content' && !confirm('You have unsaved changes. Leave without saving?')) return;
-    tab = b.dataset.t; dirty = false; tab === 'leads' ? (leads ? renderLeads() : loadLeads()) : renderContent();
+    if (dirty && tab !== 'leads' && !confirm('You have unsaved changes. Leave without saving?')) return;
+    tab = b.dataset.t; dirty = false;
+    if (tab === 'leads') leads ? renderLeads() : loadLeads(); else if (tab === 'prices') renderPrices(); else renderContent();
   });
   document.getElementById('out').onclick = async () => { await sb.auth.signOut(); session = null; renderLogin(); };
 }
@@ -201,9 +206,55 @@ async function uploadImage(file, id, kind){
 async function save(){
   const b = document.getElementById('save'); b.disabled = true; b.textContent = 'Saving...';
   const {error} = await sb.from('site_content').upsert({id:'main', data:content, updated_at:new Date().toISOString()});
-  if (error) { renderContent({err:true, text:'Could not save: ' + error.message}); return; }
-  dirty = false; renderContent({text:'Saved. The customer app shows it on the next load.'});
+  const again = tab === 'prices' ? renderPrices : renderContent;
+  if (error) { again({err:true, text:'Could not save: ' + error.message}); return; }
+  dirty = false; again({text:'Saved. The customer app shows it on the next load.'});
   window.scrollTo(0, 0);
+}
+
+/* ---------- prices ---------- */
+// The built-in prices come from /app/prices.js (generated from data/instaff_prices_v1.csv). What is typed here is saved as
+// content.prices.<service>.<item> and sits on top of them in the customer app. Only the prices that differ are saved.
+const PBASE = (window.INSTAFF_PRICES && window.INSTAFF_PRICES.services) || {};
+const PRICE_NOTE = {packing_tagging_scanning:'Booked on WhatsApp only, so these prices are not used.', equipment_deep_cleaning:'Quote only, nothing to price.'};
+const inr = n => '\u20B9' + Number(n).toLocaleString('en-IN');
+function pOver(id){ content.prices = content.prices || {}; return content.prices[id] = content.prices[id] || {}; }
+function renderPrices(note){
+  const rows = SERVICES.map(([id,name]) => {
+    const b = PBASE[id]; if (!b) return '';
+    const o = (content.prices && content.prices[id]) || {};
+    const lines = (b.catalog || []).map(c => {
+      const base = b.items[c.key], has = c.key in o, val = has ? o[c.key] : (base == null ? '' : base);
+      return `<tr><td>${esc(c.label || c.key)}</td><td class="hint">${esc(c.per)}</td>
+        <td class="pcell"><input type="number" min="0" step="0.5" data-p="${id}|${c.key}" value="${esc(val)}" placeholder="on call" class="${has?'chg':''}"></td>
+        <td class="hint">${has ? 'Built-in: ' + (base == null ? 'none' : inr(base)) : ''}</td></tr>`;
+    });
+    const minB = b.settings && b.settings.min_price;
+    if (minB !== undefined && minB !== ''){
+      const has = 'setting.min_price' in o, val = has ? o['setting.min_price'] : minB;
+      lines.push(`<tr><td><b>Minimum price</b></td><td class="hint">per booking</td>
+        <td class="pcell"><input type="number" min="0" step="0.5" data-p="${id}|setting.min_price" value="${esc(val)}" placeholder="none" class="${has?'chg':''}"></td>
+        <td class="hint">${has ? 'Built-in: ' + inr(minB) : ''}</td></tr>`);
+    }
+    if (!lines.length) return '';
+    return `<div class="card"><h2>${esc(name)}</h2>${PRICE_NOTE[id] ? `<div class="hint">${esc(PRICE_NOTE[id])}</div>` : ''}
+      <div class="tbl"><table><thead><tr><th>Item</th><th>Charged</th><th>Price (&#8377;)</th><th></th></tr></thead><tbody>${lines.join('')}</tbody></table></div></div>`;
+  }).join('');
+  shell(`${note ? `<div class="msg ${note.err?'err':'ok'}">${esc(note.text)}</div>` : ''}
+    <div class="card"><h2>Prices</h2><div class="hint">These are the prices customers see, before the first-booking offer. An empty price shows &ldquo;Confirmed on call&rdquo;. Changed prices are marked, with the built-in price beside them. The minimum price applies to the whole booking.</div></div>
+    <div class="grid">${rows}</div>
+    <div class="savebar"><button class="btn" id="save">Save prices</button><button class="btn ghost" id="preset" type="button">Reset all to built-in</button><span class="hint" id="sstate">${dirty?'Unsaved changes':'All saved'}</span></div>`);
+  $app.querySelectorAll('[data-p]').forEach(i => i.oninput = () => {
+    const [id,k] = i.dataset.p.split('|'), base = k === 'setting.min_price' ? (PBASE[id].settings || {}).min_price : PBASE[id].items[k];
+    const baseN = (base === undefined || base === '') ? null : Number(base), o = pOver(id), v = i.value.trim();
+    if (v === ''){ if (baseN === null) delete o[k]; else o[k] = ''; }
+    else { const n = Number(v); if (!Number.isFinite(n) || n < 0) return; if (n === baseN) delete o[k]; else o[k] = n; }
+    if (!Object.keys(o).length) delete content.prices[id];
+    i.classList.toggle('chg', k in o);
+    dirty = true; const st = document.getElementById('sstate'); if (st) st.textContent = 'Unsaved changes';
+  });
+  document.getElementById('save').onclick = save;
+  document.getElementById('preset').onclick = () => { if (confirm('Clear every changed price and go back to the built-in prices?')){ delete content.prices; dirty = true; renderPrices(); } };
 }
 
 /* ---------- leads report ---------- */

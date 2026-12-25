@@ -10,49 +10,49 @@ toilet_cleaning,setting.rate_per_worker_hour,,,
 toilet_cleaning,setting.min_price,223.5,,
 toilet_cleaning,setting.two_pro_extra,,,
 toilet_cleaning,setting.live,Y,,
-opening_closing,pkg_small,180,Small (0 to 20 seats),per booking
-opening_closing,pkg_medium,230,Medium (21 to 50 seats),per booking
-opening_closing,pkg_large,300,Large (51 to 75 seats),per booking
-opening_closing,pkg_xl,350,Extra Large (76 to 100 seats),per booking
+opening_closing,pkg_small,234,Small (0 to 20 seats),per booking
+opening_closing,pkg_medium,300,Medium (21 to 50 seats),per booking
+opening_closing,pkg_large,390,Large (51 to 75 seats),per booking
+opening_closing,pkg_xl,455,Extra Large (76 to 100 seats),per booking
 opening_closing,fan_qty,15,Fan cleaning,per fan
 opening_closing,sofa_qty,25,Sofa cleaning,per sofa
 opening_closing,carpet_sqft,40,Carpet cleaning (100 to 500 sqft),per 100 sqft
-opening_closing,outdoor_sqft,70,"Outdoor cleaning (250 to 1,500 sqft)",per 250 sqft
-opening_closing,glass_section_qty,50,High glass (up to 6 ft),per section
+opening_closing,outdoor_sqft,50,"Outdoor cleaning (250 to 1,500 sqft)",per 250 sqft
+opening_closing,glass_section_qty,35,High glass (up to 6 ft),per section
 opening_closing,setting.method,package,,
 opening_closing,setting.rate_per_worker_hour,,,
 opening_closing,setting.min_price,,,
 opening_closing,setting.two_pro_extra,,,
 opening_closing,setting.live,Y,,
-service_time_cleaning,dur_60,,60 minutes (price pending),per booking
-service_time_cleaning,dur_90,,90 minutes (price pending),per booking
-service_time_cleaning,dur_120,,120 minutes (price pending),per booking
-service_time_cleaning,dur_180,,180 minutes (price pending),per booking
+service_time_cleaning,dur_60,260,60 minutes (price pending),per booking
+service_time_cleaning,dur_90,300,90 minutes (price pending),per booking
+service_time_cleaning,dur_120,350,120 minutes (price pending),per booking
+service_time_cleaning,dur_180,430,180 minutes (price pending),per booking
 service_time_cleaning,dur_240,,240 minutes (price pending),per booking
 service_time_cleaning,setting.method,package,,
 service_time_cleaning,setting.rate_per_worker_hour,,,
 service_time_cleaning,setting.min_price,,,
 service_time_cleaning,setting.two_pro_extra,,,
 service_time_cleaning,setting.live,Y,,
-store_cleaning,SC01,200,"Up to 2,000 sqft",per booking
-store_cleaning,SC02,300,"2,001 to 4,000 sqft",per booking
-store_cleaning,SC03,380,"4,001 to 6,000 sqft",per booking
-store_cleaning,SC04,420,"6,001 to 8,000 sqft",per booking
-store_cleaning,SC05,460,"8,001 to 14,000 sqft",per booking
-store_cleaning,deep_rack_bays,15,Shelf & rack deep cleaning,per rack or bay
-store_cleaning,wall_area_sqft,15,Wall tile cleaning,per 100 sqft
-store_cleaning,ceiling_area_sqft,15,Ceiling dusting (up to 8 ft),per 100 sqft
-store_cleaning,fixture_count,15,Fixture cleaning,per 3 fixtures
-store_cleaning,exterior_rack_bays,15,Shelf & rack exterior dusting,per 3 racks
+store_cleaning,SC01,320,"Up to 2,000 sqft",per booking
+store_cleaning,SC02,400,"2,001 to 4,000 sqft",per booking
+store_cleaning,SC03,460,"4,001 to 6,000 sqft",per booking
+store_cleaning,SC04,520,"6,001 to 8,000 sqft",per booking
+store_cleaning,SC05,700,"8,001 to 14,000 sqft",per booking
+store_cleaning,deep_rack_bays,50,Shelf & rack deep cleaning,per rack or bay
+store_cleaning,wall_area_sqft,30,Wall tile cleaning,per 100 sqft
+store_cleaning,ceiling_area_sqft,100,Ceiling dusting (up to 8 ft),per booking
+store_cleaning,fixture_count,30,Fixture cleaning,per 3 fixtures
+store_cleaning,exterior_rack_bays,30,Shelf & rack exterior dusting,per 3 racks
 store_cleaning,setting.method,package,,
 store_cleaning,setting.rate_per_worker_hour,,,
 store_cleaning,setting.min_price,,,
 store_cleaning,setting.two_pro_extra,,,
 store_cleaning,setting.live,Y,,
-kitchen_equipment_cleaning,small,135,Small kitchen (up to 300 sq ft) (old base + wall tiles),per booking
-kitchen_equipment_cleaning,medium,190,Medium kitchen (301 to 600 sq ft) (old base + wall tiles),per booking
-kitchen_equipment_cleaning,large,245,Large kitchen (601 to 1,000 sq ft) (old base + wall tiles),per booking
-kitchen_equipment_cleaning,xl,280,Extra large kitchen (1,001 to 1,500 sq ft) (old base + wall tiles),per booking
+kitchen_equipment_cleaning,small,234,Small kitchen (up to 300 sq ft) (old base + wall tiles),per booking
+kitchen_equipment_cleaning,medium,300,Medium kitchen (301 to 600 sq ft) (old base + wall tiles),per booking
+kitchen_equipment_cleaning,large,390,Large kitchen (601 to 1,000 sq ft) (old base + wall tiles),per booking
+kitchen_equipment_cleaning,xl,445,Extra large kitchen (1,001 to 1,500 sq ft) (old base + wall tiles),per booking
 kitchen_equipment_cleaning,fridge_1door,30,Refrigerator, 1 door,each
 kitchen_equipment_cleaning,fridge_2door,45,Refrigerator, 2 doors,each
 kitchen_equipment_cleaning,fridge_3door,60,Refrigerator, 3 doors,each
@@ -76,25 +76,25 @@ kitchen_equipment_cleaning,setting.rate_per_worker_hour,,,
 kitchen_equipment_cleaning,setting.min_price,,,
 kitchen_equipment_cleaning,setting.two_pro_extra,,,
 kitchen_equipment_cleaning,setting.live,Y,,
-equipment_cleaning,base,100,Standalone visit (base charge),per booking
-equipment_cleaning,fridge_1door,30,Refrigerator, 1 door,each
-equipment_cleaning,fridge_2door,45,Refrigerator, 2 doors,each
+equipment_cleaning,base,140,Standalone visit (base charge),per booking
+equipment_cleaning,fridge_1door,40,Refrigerator, 1 door,each
+equipment_cleaning,fridge_2door,50,Refrigerator, 2 doors,each
 equipment_cleaning,fridge_3door,60,Refrigerator, 3 doors,each
-equipment_cleaning,freezer_140,30,Freezer, up to 140 L,each
-equipment_cleaning,freezer_300,45,Freezer, 141 to 300 L,each
+equipment_cleaning,freezer_140,40,Freezer, up to 140 L,each
+equipment_cleaning,freezer_300,50,Freezer, 141 to 300 L,each
 equipment_cleaning,freezer_750,60,Freezer, 301 to 750 L,each
-equipment_cleaning,gas_range,25,Gas range / hob,each
-equipment_cleaning,burner,25,Standalone stove / burner,each
-equipment_cleaning,griddle,25,Griddle / hot plate,each
-equipment_cleaning,deep_fryer,40,Deep fryer,each
-equipment_cleaning,oven,40,Oven,each
-equipment_cleaning,tandoor,40,Tandoor,each
-equipment_cleaning,microwave,25,Microwave,each
-equipment_cleaning,mixer,15,Mixer,each
-equipment_cleaning,grinder,25,Grinder,each
-equipment_cleaning,blender,15,Blender,each
-equipment_cleaning,chimney,40,Chimney / exhaust hood,each
-equipment_cleaning,dishwasher,25,Dishwasher,each
+equipment_cleaning,gas_range,40,Gas range / hob,each
+equipment_cleaning,burner,40,Standalone stove / burner,each
+equipment_cleaning,griddle,40,Griddle / hot plate,each
+equipment_cleaning,deep_fryer,60,Deep fryer,each
+equipment_cleaning,oven,60,Oven,each
+equipment_cleaning,tandoor,50,Tandoor,each
+equipment_cleaning,microwave,40,Microwave,each
+equipment_cleaning,mixer,35,Mixer,each
+equipment_cleaning,grinder,50,Grinder,each
+equipment_cleaning,blender,30,Blender,each
+equipment_cleaning,chimney,60,Chimney / exhaust hood,each
+equipment_cleaning,dishwasher,60,Dishwasher,each
 equipment_cleaning,setting.method,package,,
 equipment_cleaning,setting.rate_per_worker_hour,,,
 equipment_cleaning,setting.min_price,,,
@@ -105,10 +105,10 @@ equipment_deep_cleaning,setting.rate_per_worker_hour,,,
 equipment_deep_cleaning,setting.min_price,,,
 equipment_deep_cleaning,setting.two_pro_extra,,,
 equipment_deep_cleaning,setting.live,Y,,
-kst_dishwashing,dur_60,,60 minutes (price pending),per booking
-kst_dishwashing,dur_90,,90 minutes (price pending),per booking
-kst_dishwashing,dur_120,,120 minutes (price pending),per booking
-kst_dishwashing,dur_180,,180 minutes (price pending),per booking
+kst_dishwashing,dur_60,260,60 minutes (price pending),per booking
+kst_dishwashing,dur_90,300,90 minutes (price pending),per booking
+kst_dishwashing,dur_120,350,120 minutes (price pending),per booking
+kst_dishwashing,dur_180,430,180 minutes (price pending),per booking
 kst_dishwashing,oven_accessory_qty,15,Oven accessories,per item
 kst_dishwashing,tandoor_accessory_qty,15,Tandoor accessories,per item
 kst_dishwashing,crate_container_qty,10,Crates and containers,per item
@@ -121,17 +121,17 @@ kst_dishwashing,setting.rate_per_worker_hour,,,
 kst_dishwashing,setting.min_price,,,
 kst_dishwashing,setting.two_pro_extra,,,
 kst_dishwashing,setting.live,Y,,
-guest_assistance_server,dur_2,270,"2-hour block, per server",per server
-guest_assistance_server,dur_4,400,"4-hour block, per server",per server
-guest_assistance_server,extra_hour,90,"Extra hour on a 2-hour block, per server",per server per hour
+guest_assistance_server,dur_2,320,"2-hour block, per server",per server
+guest_assistance_server,dur_4,500,"4-hour block, per server",per server
+guest_assistance_server,extra_hour,120,"Extra hour on a 2-hour block, per server",per server per hour
 guest_assistance_server,setting.method,package,,
 guest_assistance_server,setting.rate_per_worker_hour,,,
 guest_assistance_server,setting.min_price,,,
 guest_assistance_server,setting.two_pro_extra,,,
 guest_assistance_server,setting.live,Y,,
-pos_support,dur_2,270,"2-hour block, per professional",per professional
-pos_support,dur_4,400,"4-hour block, per professional",per professional
-pos_support,extra_hour,90,"Extra hour on a 2-hour block, per professional",per professional per hour
+pos_support,dur_2,300,"2-hour block, per professional",per professional
+pos_support,dur_4,470,"4-hour block, per professional",per professional
+pos_support,extra_hour,100,"Extra hour on a 2-hour block, per professional",per professional per hour
 pos_support,setting.method,package,,
 pos_support,setting.rate_per_worker_hour,,,
 pos_support,setting.min_price,,,
@@ -139,26 +139,26 @@ pos_support,setting.two_pro_extra,,,
 pos_support,setting.live,Y,,
 busser_table_support,dur_2,270,"2-hour block, per person",per person
 busser_table_support,dur_4,400,"4-hour block, per person",per person
-busser_table_support,extra_hour,90,"Extra hour on a 2-hour block, per person",per person per hour
+busser_table_support,extra_hour,100,"Extra hour on a 2-hour block, per person",per person per hour
 busser_table_support,setting.method,package,,
 busser_table_support,setting.rate_per_worker_hour,,,
 busser_table_support,setting.min_price,,,
 busser_table_support,setting.two_pro_extra,,,
 busser_table_support,setting.live,Y,,
-stock_counting,retail.q1,120,"Retail, Up to 250 units",per booking
-stock_counting,retail.q2,150,"Retail, 251 to 500 units",per booking
-stock_counting,retail.q3,280,"Retail, 501 to 1,000 units",per booking
+stock_counting,retail.q1,180,"Retail, Up to 250 units",per booking
+stock_counting,retail.q2,230,"Retail, 251 to 500 units",per booking
+stock_counting,retail.q3,350,"Retail, 501 to 1,000 units",per booking
 stock_counting,retail.q4,420,"Retail, 1,001 to 2,000 units",per booking
-stock_counting,restaurant.q1,120,"Restaurant, Up to 250 units",per booking
-stock_counting,restaurant.q2,150,"Restaurant, 251 to 500 units",per booking
-stock_counting,restaurant.q3,280,"Restaurant, 501 to 1,000 units",per booking
+stock_counting,restaurant.q1,180,"Restaurant, Up to 250 units",per booking
+stock_counting,restaurant.q2,230,"Restaurant, 251 to 500 units",per booking
+stock_counting,restaurant.q3,350,"Restaurant, 501 to 1,000 units",per booking
 stock_counting,restaurant.q4,420,"Restaurant, 1,001 to 2,000 units",per booking
-stock_counting,fmcg.q1,120,"FMCG / Grocery, Up to 250 units",per booking
-stock_counting,fmcg.q2,150,"FMCG / Grocery, 251 to 500 units",per booking
-stock_counting,fmcg.q3,280,"FMCG / Grocery, 501 to 1,000 units",per booking
+stock_counting,fmcg.q1,180,"FMCG / Grocery, Up to 250 units",per booking
+stock_counting,fmcg.q2,230,"FMCG / Grocery, 251 to 500 units",per booking
+stock_counting,fmcg.q3,350,"FMCG / Grocery, 501 to 1,000 units",per booking
 stock_counting,fmcg.q4,420,"FMCG / Grocery, 1,001 to 2,000 units",per booking
-stock_counting,warehouse.q1,150,"Warehouse, Up to 250 units",per booking
-stock_counting,warehouse.q2,240,"Warehouse, 251 to 500 units",per booking
+stock_counting,warehouse.q1,180,"Warehouse, Up to 250 units",per booking
+stock_counting,warehouse.q2,230,"Warehouse, 251 to 500 units",per booking
 stock_counting,warehouse.q3,350,"Warehouse, 501 to 1,000 units",per booking
 stock_counting,warehouse.q4,480,"Warehouse, 1,001 to 2,000 units",per booking
 stock_counting,setting.method,package,,
@@ -190,28 +190,28 @@ packing_tagging_scanning,setting.min_price,,,
 packing_tagging_scanning,setting.two_pro_extra,,,
 packing_tagging_scanning,setting.live,Y,,
 garbage_waste,base,99,Base for the whole visit (applied once),per booking
-garbage_waste,small_dry,5,"Small (under-counter dustbin bag), dry waste",per item
-garbage_waste,small_wet,10,"Small (under-counter dustbin bag), wet waste",per item
-garbage_waste,small_mixed,15,"Small (under-counter dustbin bag), mixed waste",per item
-garbage_waste,regular_dry,10,"Regular (standard kitchen dustbin bag), dry waste",per item
-garbage_waste,regular_wet,15,"Regular (standard kitchen dustbin bag), wet waste",per item
-garbage_waste,regular_mixed,20,"Regular (standard kitchen dustbin bag), mixed waste",per item
-garbage_waste,large_dry,15,"Large (large commercial garbage bag), dry waste",per item
-garbage_waste,large_wet,25,"Large (large commercial garbage bag), wet waste",per item
-garbage_waste,large_mixed,30,"Large (large commercial garbage bag), mixed waste",per item
-garbage_waste,bulk_dry,30,"Bulk (large wheeled garbage bin), dry waste",per item
-garbage_waste,bulk_wet,45,"Bulk (large wheeled garbage bin), wet waste",per item
-garbage_waste,bulk_mixed,50,"Bulk (large wheeled garbage bin), mixed waste",per item
-garbage_waste,carton,5,Carton (empty or flattened cardboard box),per carton
+garbage_waste,small_dry,25,"Small (under-counter dustbin bag), dry waste",per item
+garbage_waste,small_wet,25,"Small (under-counter dustbin bag), wet waste",per item
+garbage_waste,small_mixed,35,"Small (under-counter dustbin bag), mixed waste",per item
+garbage_waste,regular_dry,40,"Regular (standard kitchen dustbin bag), dry waste",per item
+garbage_waste,regular_wet,40,"Regular (standard kitchen dustbin bag), wet waste",per item
+garbage_waste,regular_mixed,50,"Regular (standard kitchen dustbin bag), mixed waste",per item
+garbage_waste,large_dry,50,"Large (large commercial garbage bag), dry waste",per item
+garbage_waste,large_wet,50,"Large (large commercial garbage bag), wet waste",per item
+garbage_waste,large_mixed,60,"Large (large commercial garbage bag), mixed waste",per item
+garbage_waste,bulk_dry,70,"Bulk (large wheeled garbage bin), dry waste",per item
+garbage_waste,bulk_wet,70,"Bulk (large wheeled garbage bin), wet waste",per item
+garbage_waste,bulk_mixed,70,"Bulk (large wheeled garbage bin), mixed waste",per item
+garbage_waste,carton,2,Carton (empty or flattened cardboard box),per carton
 garbage_waste,setting.method,package,,
 garbage_waste,setting.rate_per_worker_hour,,,
 garbage_waste,setting.min_price,,,
 garbage_waste,setting.two_pro_extra,,,
 garbage_waste,setting.live,Y,,
 loading_unloading,base,180,Base charge for the whole booking (once),per booking
-loading_unloading,small,10,Small item (up to 10 kg),per item
-loading_unloading,medium,20,Medium item (11 to 25 kg),per item
-loading_unloading,large,30,Large item (26 to 50 kg),per item
+loading_unloading,small,20,Small item (up to 10 kg),per item
+loading_unloading,medium,30,Medium item (11 to 25 kg),per item
+loading_unloading,large,40,Large item (26 to 50 kg),per item
 loading_unloading,setting.method,package,,
 loading_unloading,setting.rate_per_worker_hour,,,
 loading_unloading,setting.min_price,,,

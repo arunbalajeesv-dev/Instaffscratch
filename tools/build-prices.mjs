@@ -45,7 +45,7 @@ if (header.join(',') !== EXPECTED.join(',')){
 
 const out = {version: 'v1', source: 'data/instaff_prices_v1.csv', all: {settings: {}}, services: {}};
 const seen = new Set(), problems = [];
-const svc = id => (out.services[id] = out.services[id] || {items: {}, settings: {}, questions: {}});
+const svc = id => (out.services[id] = out.services[id] || {items: {}, settings: {}, questions: {}, catalog: []});
 
 rows.forEach((r, i) => {
   const [service_id, item_key, value] = [r[0], r[1], r[2]].map(x => (x || '').trim());
@@ -63,6 +63,7 @@ rows.forEach((r, i) => {
     svc(service_id).questions[item_key.slice('question.'.length)] = value.toUpperCase() === 'Y';
   } else {
     if (service_id === '_all'){ problems.push(`line ${line}: _all can only hold settings`); return; }
+    svc(service_id).catalog.push({key: item_key, label: (r[3] || '').trim(), per: (r[4] || '').trim()});   // every priced row, even a blank one, so the admin can list it
     const n = Number(value);
     if (value === '' || !Number.isFinite(n) || n < 0){ problems.push(`line ${line}: ${service_id} / ${item_key} has no valid price ("${value}"), so it will show "Price confirmed on call"`); svc(service_id); return; }
     svc(service_id).items[item_key] = n;

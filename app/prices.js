@@ -27,19 +27,51 @@ window.INSTAFF_PRICES = {
     "two_pro_extra": "",
     "live": "Y"
    },
-   "questions": {}
+   "questions": {},
+   "catalog": [
+    {
+     "key": "base",
+     "label": "Base for the whole booking (floors, wall spot cleaning, touchpoints, drying)",
+     "per": "per booking"
+    },
+    {
+     "key": "wc_qty",
+     "label": "WC with cubicle",
+     "per": "each"
+    },
+    {
+     "key": "urinal_qty",
+     "label": "Urinals",
+     "per": "each"
+    },
+    {
+     "key": "wash_basin_qty",
+     "label": "Washbasins",
+     "per": "each"
+    },
+    {
+     "key": "mirror_qty",
+     "label": "Mirrors",
+     "per": "each"
+    },
+    {
+     "key": "countertop_qty",
+     "label": "Countertops",
+     "per": "each"
+    }
+   ]
   },
   "opening_closing": {
    "items": {
-    "pkg_small": 180,
-    "pkg_medium": 230,
-    "pkg_large": 300,
-    "pkg_xl": 350,
+    "pkg_small": 234,
+    "pkg_medium": 300,
+    "pkg_large": 390,
+    "pkg_xl": 455,
     "fan_qty": 15,
     "sofa_qty": 25,
     "carpet_sqft": 40,
-    "outdoor_sqft": 70,
-    "glass_section_qty": 50
+    "outdoor_sqft": 50,
+    "glass_section_qty": 35
    },
    "settings": {
     "method": "package",
@@ -50,10 +82,62 @@ window.INSTAFF_PRICES = {
    },
    "questions": {
     "same_price_open_close": true
-   }
+   },
+   "catalog": [
+    {
+     "key": "pkg_small",
+     "label": "Small (0 to 20 seats)",
+     "per": "per booking"
+    },
+    {
+     "key": "pkg_medium",
+     "label": "Medium (21 to 50 seats)",
+     "per": "per booking"
+    },
+    {
+     "key": "pkg_large",
+     "label": "Large (51 to 75 seats)",
+     "per": "per booking"
+    },
+    {
+     "key": "pkg_xl",
+     "label": "Extra Large (76 to 100 seats)",
+     "per": "per booking"
+    },
+    {
+     "key": "fan_qty",
+     "label": "Fan cleaning",
+     "per": "per fan"
+    },
+    {
+     "key": "sofa_qty",
+     "label": "Sofa cleaning",
+     "per": "per sofa"
+    },
+    {
+     "key": "carpet_sqft",
+     "label": "Carpet cleaning (100 to 500 sqft)",
+     "per": "per 100 sqft"
+    },
+    {
+     "key": "outdoor_sqft",
+     "label": "Outdoor cleaning (250 to 1,500 sqft)",
+     "per": "per 250 sqft"
+    },
+    {
+     "key": "glass_section_qty",
+     "label": "High glass (up to 6 ft)",
+     "per": "per section"
+    }
+   ]
   },
   "service_time_cleaning": {
-   "items": {},
+   "items": {
+    "dur_60": 260,
+    "dur_90": 300,
+    "dur_120": 350,
+    "dur_180": 430
+   },
    "settings": {
     "method": "package",
     "rate_per_worker_hour": "",
@@ -61,20 +145,47 @@ window.INSTAFF_PRICES = {
     "two_pro_extra": "",
     "live": "Y"
    },
-   "questions": {}
+   "questions": {},
+   "catalog": [
+    {
+     "key": "dur_60",
+     "label": "60 minutes (price pending)",
+     "per": "per booking"
+    },
+    {
+     "key": "dur_90",
+     "label": "90 minutes (price pending)",
+     "per": "per booking"
+    },
+    {
+     "key": "dur_120",
+     "label": "120 minutes (price pending)",
+     "per": "per booking"
+    },
+    {
+     "key": "dur_180",
+     "label": "180 minutes (price pending)",
+     "per": "per booking"
+    },
+    {
+     "key": "dur_240",
+     "label": "240 minutes (price pending)",
+     "per": "per booking"
+    }
+   ]
   },
   "store_cleaning": {
    "items": {
-    "SC01": 200,
-    "SC02": 300,
-    "SC03": 380,
-    "SC04": 420,
-    "SC05": 460,
-    "deep_rack_bays": 15,
-    "wall_area_sqft": 15,
-    "ceiling_area_sqft": 15,
-    "fixture_count": 15,
-    "exterior_rack_bays": 15
+    "SC01": 320,
+    "SC02": 400,
+    "SC03": 460,
+    "SC04": 520,
+    "SC05": 700,
+    "deep_rack_bays": 50,
+    "wall_area_sqft": 30,
+    "ceiling_area_sqft": 100,
+    "fixture_count": 30,
+    "exterior_rack_bays": 30
    },
    "settings": {
     "method": "package",
@@ -83,14 +194,66 @@ window.INSTAFF_PRICES = {
     "two_pro_extra": "",
     "live": "Y"
    },
-   "questions": {}
+   "questions": {},
+   "catalog": [
+    {
+     "key": "SC01",
+     "label": "Up to 2,000 sqft",
+     "per": "per booking"
+    },
+    {
+     "key": "SC02",
+     "label": "2,001 to 4,000 sqft",
+     "per": "per booking"
+    },
+    {
+     "key": "SC03",
+     "label": "4,001 to 6,000 sqft",
+     "per": "per booking"
+    },
+    {
+     "key": "SC04",
+     "label": "6,001 to 8,000 sqft",
+     "per": "per booking"
+    },
+    {
+     "key": "SC05",
+     "label": "8,001 to 14,000 sqft",
+     "per": "per booking"
+    },
+    {
+     "key": "deep_rack_bays",
+     "label": "Shelf & rack deep cleaning",
+     "per": "per rack or bay"
+    },
+    {
+     "key": "wall_area_sqft",
+     "label": "Wall tile cleaning",
+     "per": "per 100 sqft"
+    },
+    {
+     "key": "ceiling_area_sqft",
+     "label": "Ceiling dusting (up to 8 ft)",
+     "per": "per booking"
+    },
+    {
+     "key": "fixture_count",
+     "label": "Fixture cleaning",
+     "per": "per 3 fixtures"
+    },
+    {
+     "key": "exterior_rack_bays",
+     "label": "Shelf & rack exterior dusting",
+     "per": "per 3 racks"
+    }
+   ]
   },
   "kitchen_equipment_cleaning": {
    "items": {
-    "small": 135,
-    "medium": 190,
-    "large": 245,
-    "xl": 280,
+    "small": 234,
+    "medium": 300,
+    "large": 390,
+    "xl": 445,
     "fridge_1door": 30,
     "fridge_2door": 45,
     "fridge_3door": 60,
@@ -117,29 +280,141 @@ window.INSTAFF_PRICES = {
     "two_pro_extra": "",
     "live": "Y"
    },
-   "questions": {}
+   "questions": {},
+   "catalog": [
+    {
+     "key": "small",
+     "label": "Small kitchen (up to 300 sq ft) (old base + wall tiles)",
+     "per": "per booking"
+    },
+    {
+     "key": "medium",
+     "label": "Medium kitchen (301 to 600 sq ft) (old base + wall tiles)",
+     "per": "per booking"
+    },
+    {
+     "key": "large",
+     "label": "Large kitchen (601 to 1",
+     "per": "000 sq ft) (old base + wall tiles)"
+    },
+    {
+     "key": "xl",
+     "label": "Extra large kitchen (1",
+     "per": "001 to 1"
+    },
+    {
+     "key": "fridge_1door",
+     "label": "Refrigerator",
+     "per": "1 door"
+    },
+    {
+     "key": "fridge_2door",
+     "label": "Refrigerator",
+     "per": "2 doors"
+    },
+    {
+     "key": "fridge_3door",
+     "label": "Refrigerator",
+     "per": "3 doors"
+    },
+    {
+     "key": "freezer_140",
+     "label": "Freezer",
+     "per": "up to 140 L"
+    },
+    {
+     "key": "freezer_300",
+     "label": "Freezer",
+     "per": "141 to 300 L"
+    },
+    {
+     "key": "freezer_750",
+     "label": "Freezer",
+     "per": "301 to 750 L"
+    },
+    {
+     "key": "gas_range",
+     "label": "Gas range / hob",
+     "per": "each"
+    },
+    {
+     "key": "burner",
+     "label": "Standalone stove / burner",
+     "per": "each"
+    },
+    {
+     "key": "griddle",
+     "label": "Griddle / hot plate",
+     "per": "each"
+    },
+    {
+     "key": "deep_fryer",
+     "label": "Deep fryer",
+     "per": "each"
+    },
+    {
+     "key": "oven",
+     "label": "Oven",
+     "per": "each"
+    },
+    {
+     "key": "tandoor",
+     "label": "Tandoor",
+     "per": "each"
+    },
+    {
+     "key": "microwave",
+     "label": "Microwave",
+     "per": "each"
+    },
+    {
+     "key": "mixer",
+     "label": "Mixer",
+     "per": "each"
+    },
+    {
+     "key": "grinder",
+     "label": "Grinder",
+     "per": "each"
+    },
+    {
+     "key": "blender",
+     "label": "Blender",
+     "per": "each"
+    },
+    {
+     "key": "chimney",
+     "label": "Chimney / exhaust hood",
+     "per": "each"
+    },
+    {
+     "key": "dishwasher",
+     "label": "Dishwasher",
+     "per": "each"
+    }
+   ]
   },
   "equipment_cleaning": {
    "items": {
-    "base": 100,
-    "fridge_1door": 30,
-    "fridge_2door": 45,
+    "base": 140,
+    "fridge_1door": 40,
+    "fridge_2door": 50,
     "fridge_3door": 60,
-    "freezer_140": 30,
-    "freezer_300": 45,
+    "freezer_140": 40,
+    "freezer_300": 50,
     "freezer_750": 60,
-    "gas_range": 25,
-    "burner": 25,
-    "griddle": 25,
-    "deep_fryer": 40,
-    "oven": 40,
-    "tandoor": 40,
-    "microwave": 25,
-    "mixer": 15,
-    "grinder": 25,
-    "blender": 15,
-    "chimney": 40,
-    "dishwasher": 25
+    "gas_range": 40,
+    "burner": 40,
+    "griddle": 40,
+    "deep_fryer": 60,
+    "oven": 60,
+    "tandoor": 50,
+    "microwave": 40,
+    "mixer": 35,
+    "grinder": 50,
+    "blender": 30,
+    "chimney": 60,
+    "dishwasher": 60
    },
    "settings": {
     "method": "package",
@@ -148,7 +423,104 @@ window.INSTAFF_PRICES = {
     "two_pro_extra": "",
     "live": "Y"
    },
-   "questions": {}
+   "questions": {},
+   "catalog": [
+    {
+     "key": "base",
+     "label": "Standalone visit (base charge)",
+     "per": "per booking"
+    },
+    {
+     "key": "fridge_1door",
+     "label": "Refrigerator",
+     "per": "1 door"
+    },
+    {
+     "key": "fridge_2door",
+     "label": "Refrigerator",
+     "per": "2 doors"
+    },
+    {
+     "key": "fridge_3door",
+     "label": "Refrigerator",
+     "per": "3 doors"
+    },
+    {
+     "key": "freezer_140",
+     "label": "Freezer",
+     "per": "up to 140 L"
+    },
+    {
+     "key": "freezer_300",
+     "label": "Freezer",
+     "per": "141 to 300 L"
+    },
+    {
+     "key": "freezer_750",
+     "label": "Freezer",
+     "per": "301 to 750 L"
+    },
+    {
+     "key": "gas_range",
+     "label": "Gas range / hob",
+     "per": "each"
+    },
+    {
+     "key": "burner",
+     "label": "Standalone stove / burner",
+     "per": "each"
+    },
+    {
+     "key": "griddle",
+     "label": "Griddle / hot plate",
+     "per": "each"
+    },
+    {
+     "key": "deep_fryer",
+     "label": "Deep fryer",
+     "per": "each"
+    },
+    {
+     "key": "oven",
+     "label": "Oven",
+     "per": "each"
+    },
+    {
+     "key": "tandoor",
+     "label": "Tandoor",
+     "per": "each"
+    },
+    {
+     "key": "microwave",
+     "label": "Microwave",
+     "per": "each"
+    },
+    {
+     "key": "mixer",
+     "label": "Mixer",
+     "per": "each"
+    },
+    {
+     "key": "grinder",
+     "label": "Grinder",
+     "per": "each"
+    },
+    {
+     "key": "blender",
+     "label": "Blender",
+     "per": "each"
+    },
+    {
+     "key": "chimney",
+     "label": "Chimney / exhaust hood",
+     "per": "each"
+    },
+    {
+     "key": "dishwasher",
+     "label": "Dishwasher",
+     "per": "each"
+    }
+   ]
   },
   "equipment_deep_cleaning": {
    "items": {},
@@ -159,10 +531,15 @@ window.INSTAFF_PRICES = {
     "two_pro_extra": "",
     "live": "Y"
    },
-   "questions": {}
+   "questions": {},
+   "catalog": []
   },
   "kst_dishwashing": {
    "items": {
+    "dur_60": 260,
+    "dur_90": 300,
+    "dur_120": 350,
+    "dur_180": 430,
     "oven_accessory_qty": 15,
     "tandoor_accessory_qty": 15,
     "crate_container_qty": 10,
@@ -178,13 +555,70 @@ window.INSTAFF_PRICES = {
     "two_pro_extra": "",
     "live": "Y"
    },
-   "questions": {}
+   "questions": {},
+   "catalog": [
+    {
+     "key": "dur_60",
+     "label": "60 minutes (price pending)",
+     "per": "per booking"
+    },
+    {
+     "key": "dur_90",
+     "label": "90 minutes (price pending)",
+     "per": "per booking"
+    },
+    {
+     "key": "dur_120",
+     "label": "120 minutes (price pending)",
+     "per": "per booking"
+    },
+    {
+     "key": "dur_180",
+     "label": "180 minutes (price pending)",
+     "per": "per booking"
+    },
+    {
+     "key": "oven_accessory_qty",
+     "label": "Oven accessories",
+     "per": "per item"
+    },
+    {
+     "key": "tandoor_accessory_qty",
+     "label": "Tandoor accessories",
+     "per": "per item"
+    },
+    {
+     "key": "crate_container_qty",
+     "label": "Crates and containers",
+     "per": "per item"
+    },
+    {
+     "key": "trolley_qty",
+     "label": "Trolleys",
+     "per": "per trolley"
+    },
+    {
+     "key": "rack_qty",
+     "label": "Racks",
+     "per": "per rack"
+    },
+    {
+     "key": "dishwasher_machine_qty",
+     "label": "Dishwasher machine",
+     "per": "per machine"
+    },
+    {
+     "key": "bulk_sanitisation_qty",
+     "label": "Bulk sanitisation",
+     "per": "per session"
+    }
+   ]
   },
   "guest_assistance_server": {
    "items": {
-    "dur_2": 270,
-    "dur_4": 400,
-    "extra_hour": 90
+    "dur_2": 320,
+    "dur_4": 500,
+    "extra_hour": 120
    },
    "settings": {
     "method": "package",
@@ -193,13 +627,30 @@ window.INSTAFF_PRICES = {
     "two_pro_extra": "",
     "live": "Y"
    },
-   "questions": {}
+   "questions": {},
+   "catalog": [
+    {
+     "key": "dur_2",
+     "label": "2-hour block, per server",
+     "per": "per server"
+    },
+    {
+     "key": "dur_4",
+     "label": "4-hour block, per server",
+     "per": "per server"
+    },
+    {
+     "key": "extra_hour",
+     "label": "Extra hour on a 2-hour block, per server",
+     "per": "per server per hour"
+    }
+   ]
   },
   "pos_support": {
    "items": {
-    "dur_2": 270,
-    "dur_4": 400,
-    "extra_hour": 90
+    "dur_2": 300,
+    "dur_4": 470,
+    "extra_hour": 100
    },
    "settings": {
     "method": "package",
@@ -208,13 +659,30 @@ window.INSTAFF_PRICES = {
     "two_pro_extra": "",
     "live": "Y"
    },
-   "questions": {}
+   "questions": {},
+   "catalog": [
+    {
+     "key": "dur_2",
+     "label": "2-hour block, per professional",
+     "per": "per professional"
+    },
+    {
+     "key": "dur_4",
+     "label": "4-hour block, per professional",
+     "per": "per professional"
+    },
+    {
+     "key": "extra_hour",
+     "label": "Extra hour on a 2-hour block, per professional",
+     "per": "per professional per hour"
+    }
+   ]
   },
   "busser_table_support": {
    "items": {
     "dur_2": 270,
     "dur_4": 400,
-    "extra_hour": 90
+    "extra_hour": 100
    },
    "settings": {
     "method": "package",
@@ -223,24 +691,41 @@ window.INSTAFF_PRICES = {
     "two_pro_extra": "",
     "live": "Y"
    },
-   "questions": {}
+   "questions": {},
+   "catalog": [
+    {
+     "key": "dur_2",
+     "label": "2-hour block, per person",
+     "per": "per person"
+    },
+    {
+     "key": "dur_4",
+     "label": "4-hour block, per person",
+     "per": "per person"
+    },
+    {
+     "key": "extra_hour",
+     "label": "Extra hour on a 2-hour block, per person",
+     "per": "per person per hour"
+    }
+   ]
   },
   "stock_counting": {
    "items": {
-    "retail.q1": 120,
-    "retail.q2": 150,
-    "retail.q3": 280,
+    "retail.q1": 180,
+    "retail.q2": 230,
+    "retail.q3": 350,
     "retail.q4": 420,
-    "restaurant.q1": 120,
-    "restaurant.q2": 150,
-    "restaurant.q3": 280,
+    "restaurant.q1": 180,
+    "restaurant.q2": 230,
+    "restaurant.q3": 350,
     "restaurant.q4": 420,
-    "fmcg.q1": 120,
-    "fmcg.q2": 150,
-    "fmcg.q3": 280,
+    "fmcg.q1": 180,
+    "fmcg.q2": 230,
+    "fmcg.q3": 350,
     "fmcg.q4": 420,
-    "warehouse.q1": 150,
-    "warehouse.q2": 240,
+    "warehouse.q1": 180,
+    "warehouse.q2": 230,
     "warehouse.q3": 350,
     "warehouse.q4": 480
    },
@@ -253,7 +738,89 @@ window.INSTAFF_PRICES = {
    },
    "questions": {
     "price_follows_sku_factor": true
-   }
+   },
+   "catalog": [
+    {
+     "key": "retail.q1",
+     "label": "Retail, Up to 250 units",
+     "per": "per booking"
+    },
+    {
+     "key": "retail.q2",
+     "label": "Retail, 251 to 500 units",
+     "per": "per booking"
+    },
+    {
+     "key": "retail.q3",
+     "label": "Retail, 501 to 1,000 units",
+     "per": "per booking"
+    },
+    {
+     "key": "retail.q4",
+     "label": "Retail, 1,001 to 2,000 units",
+     "per": "per booking"
+    },
+    {
+     "key": "restaurant.q1",
+     "label": "Restaurant, Up to 250 units",
+     "per": "per booking"
+    },
+    {
+     "key": "restaurant.q2",
+     "label": "Restaurant, 251 to 500 units",
+     "per": "per booking"
+    },
+    {
+     "key": "restaurant.q3",
+     "label": "Restaurant, 501 to 1,000 units",
+     "per": "per booking"
+    },
+    {
+     "key": "restaurant.q4",
+     "label": "Restaurant, 1,001 to 2,000 units",
+     "per": "per booking"
+    },
+    {
+     "key": "fmcg.q1",
+     "label": "FMCG / Grocery, Up to 250 units",
+     "per": "per booking"
+    },
+    {
+     "key": "fmcg.q2",
+     "label": "FMCG / Grocery, 251 to 500 units",
+     "per": "per booking"
+    },
+    {
+     "key": "fmcg.q3",
+     "label": "FMCG / Grocery, 501 to 1,000 units",
+     "per": "per booking"
+    },
+    {
+     "key": "fmcg.q4",
+     "label": "FMCG / Grocery, 1,001 to 2,000 units",
+     "per": "per booking"
+    },
+    {
+     "key": "warehouse.q1",
+     "label": "Warehouse, Up to 250 units",
+     "per": "per booking"
+    },
+    {
+     "key": "warehouse.q2",
+     "label": "Warehouse, 251 to 500 units",
+     "per": "per booking"
+    },
+    {
+     "key": "warehouse.q3",
+     "label": "Warehouse, 501 to 1,000 units",
+     "per": "per booking"
+    },
+    {
+     "key": "warehouse.q4",
+     "label": "Warehouse, 1,001 to 2,000 units",
+     "per": "per booking"
+    }
+   ]
   },
   "packing_tagging_scanning": {
    "items": {
@@ -286,24 +853,116 @@ window.INSTAFF_PRICES = {
    "questions": {
     "price_follows_sku_factor": true,
     "price_follows_mixed_stock": true
-   }
+   },
+   "catalog": [
+    {
+     "key": "packing_only.small",
+     "label": "Packing only, up to 250 units",
+     "per": "per booking"
+    },
+    {
+     "key": "packing_only.medium",
+     "label": "Packing only, 251 to 500 units",
+     "per": "per booking"
+    },
+    {
+     "key": "packing_only.large",
+     "label": "Packing only, 501 to 1,000 units",
+     "per": "per booking"
+    },
+    {
+     "key": "tagging_only.small",
+     "label": "Tagging only, up to 250 units",
+     "per": "per booking"
+    },
+    {
+     "key": "tagging_only.medium",
+     "label": "Tagging only, 251 to 500 units",
+     "per": "per booking"
+    },
+    {
+     "key": "tagging_only.large",
+     "label": "Tagging only, 501 to 1,000 units",
+     "per": "per booking"
+    },
+    {
+     "key": "scanning_only.small",
+     "label": "Scanning only, up to 250 units",
+     "per": "per booking"
+    },
+    {
+     "key": "scanning_only.medium",
+     "label": "Scanning only, 251 to 500 units",
+     "per": "per booking"
+    },
+    {
+     "key": "scanning_only.large",
+     "label": "Scanning only, 501 to 1,000 units",
+     "per": "per booking"
+    },
+    {
+     "key": "packing_tagging.small",
+     "label": "Packing + Tagging, up to 250 units",
+     "per": "per booking"
+    },
+    {
+     "key": "packing_tagging.medium",
+     "label": "Packing + Tagging, 251 to 500 units",
+     "per": "per booking"
+    },
+    {
+     "key": "packing_tagging.large",
+     "label": "Packing + Tagging, 501 to 1,000 units",
+     "per": "per booking"
+    },
+    {
+     "key": "tagging_scanning.small",
+     "label": "Tagging + Scanning, up to 250 units",
+     "per": "per booking"
+    },
+    {
+     "key": "tagging_scanning.medium",
+     "label": "Tagging + Scanning, 251 to 500 units",
+     "per": "per booking"
+    },
+    {
+     "key": "tagging_scanning.large",
+     "label": "Tagging + Scanning, 501 to 1,000 units",
+     "per": "per booking"
+    },
+    {
+     "key": "packing_tagging_scanning.small",
+     "label": "Packing + Tagging + Scanning, up to 250 units",
+     "per": "per booking"
+    },
+    {
+     "key": "packing_tagging_scanning.medium",
+     "label": "Packing + Tagging + Scanning, 251 to 500 units",
+     "per": "per booking"
+    },
+    {
+     "key": "packing_tagging_scanning.large",
+     "label": "Packing + Tagging + Scanning, 501 to 1,000 units",
+     "per": "per booking"
+    }
+   ]
   },
   "garbage_waste": {
    "items": {
     "base": 99,
-    "small_dry": 5,
-    "small_wet": 10,
-    "small_mixed": 15,
-    "regular_dry": 10,
-    "regular_wet": 15,
-    "regular_mixed": 20,
-    "large_dry": 15,
-    "large_wet": 25,
-    "large_mixed": 30,
-    "bulk_dry": 30,
-    "bulk_wet": 45,
-    "bulk_mixed": 50,
-    "carton": 5
+    "small_dry": 25,
+    "small_wet": 25,
+    "small_mixed": 35,
+    "regular_dry": 40,
+    "regular_wet": 40,
+    "regular_mixed": 50,
+    "large_dry": 50,
+    "large_wet": 50,
+    "large_mixed": 60,
+    "bulk_dry": 70,
+    "bulk_wet": 70,
+    "bulk_mixed": 70,
+    "carton": 2
    },
    "settings": {
     "method": "package",
@@ -312,14 +971,86 @@ window.INSTAFF_PRICES = {
     "two_pro_extra": "",
     "live": "Y"
    },
-   "questions": {}
+   "questions": {},
+   "catalog": [
+    {
+     "key": "base",
+     "label": "Base for the whole visit (applied once)",
+     "per": "per booking"
+    },
+    {
+     "key": "small_dry",
+     "label": "Small (under-counter dustbin bag), dry waste",
+     "per": "per item"
+    },
+    {
+     "key": "small_wet",
+     "label": "Small (under-counter dustbin bag), wet waste",
+     "per": "per item"
+    },
+    {
+     "key": "small_mixed",
+     "label": "Small (under-counter dustbin bag), mixed waste",
+     "per": "per item"
+    },
+    {
+     "key": "regular_dry",
+     "label": "Regular (standard kitchen dustbin bag), dry waste",
+     "per": "per item"
+    },
+    {
+     "key": "regular_wet",
+     "label": "Regular (standard kitchen dustbin bag), wet waste",
+     "per": "per item"
+    },
+    {
+     "key": "regular_mixed",
+     "label": "Regular (standard kitchen dustbin bag), mixed waste",
+     "per": "per item"
+    },
+    {
+     "key": "large_dry",
+     "label": "Large (large commercial garbage bag), dry waste",
+     "per": "per item"
+    },
+    {
+     "key": "large_wet",
+     "label": "Large (large commercial garbage bag), wet waste",
+     "per": "per item"
+    },
+    {
+     "key": "large_mixed",
+     "label": "Large (large commercial garbage bag), mixed waste",
+     "per": "per item"
+    },
+    {
+     "key": "bulk_dry",
+     "label": "Bulk (large wheeled garbage bin), dry waste",
+     "per": "per item"
+    },
+    {
+     "key": "bulk_wet",
+     "label": "Bulk (large wheeled garbage bin), wet waste",
+     "per": "per item"
+    },
+    {
+     "key": "bulk_mixed",
+     "label": "Bulk (large wheeled garbage bin), mixed waste",
+     "per": "per item"
+    },
+    {
+     "key": "carton",
+     "label": "Carton (empty or flattened cardboard box)",
+     "per": "per carton"
+    }
+   ]
   },
   "loading_unloading": {
    "items": {
     "base": 180,
-    "small": 10,
-    "medium": 20,
-    "large": 30
+    "small": 20,
+    "medium": 30,
+    "large": 40
    },
    "settings": {
     "method": "package",
@@ -333,7 +1064,29 @@ window.INSTAFF_PRICES = {
     "price_follows_item_type": false,
     "price_follows_access": true,
     "price_follows_distance": true
-   }
+   },
+   "catalog": [
+    {
+     "key": "base",
+     "label": "Base charge for the whole booking (once)",
+     "per": "per booking"
+    },
+    {
+     "key": "small",
+     "label": "Small item (up to 10 kg)",
+     "per": "per item"
+    },
+    {
+     "key": "medium",
+     "label": "Medium item (11 to 25 kg)",
+     "per": "per item"
+    },
+    {
+     "key": "large",
+     "label": "Large item (26 to 50 kg)",
+     "per": "per item"
+    }
+   ]
   }
  }
 };

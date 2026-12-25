@@ -27,19 +27,19 @@ function loadApp(withPrices, tweak) {
 const CASES = [
   ['Toilet, 2 WC, 2 urinals, 2 basins, 1 mirror (rates +50%: base 148.5 + 90 + 60 + 45 + 15)', 359, 'toilet_cleaning',
     st => { Object.assign(st.qty, { wc_qty: 2, urinal_qty: 2, wash_basin_qty: 2, mirror_qty: 1, countertop_qty: 0 }); }],
-  ['Restaurant Ready, medium, 2 fans, 250 sqft carpet, 500 sqft outdoor', 520, 'opening_closing',
+  ['Restaurant Ready, medium, 2 fans, 250 sqft carpet, 500 sqft outdoor (300 + 30 + 120 + 100)', 550, 'opening_closing',
     st => { st.pkg = 'pkg_medium'; Object.assign(st.qty, { fan_qty: 2, carpet_sqft: 250, outdoor_sqft: 500 }); }],
-  ['Store, SC03, 10 deep racks, 250 sqft wall, 7 fixtures', 620, 'store_cleaning',
+  ['Store, SC03, 10 deep racks, 250 sqft wall, 7 fixtures (460 + 500 + 90 + 90)', 1140, 'store_cleaning',
     st => { st.size = 'SC03'; Object.assign(st.qty, { deep_rack_bays: 10, wall_area_sqft: 250, fixture_count: 7 }); }],
-  ['Counter Support, 1 fixer, 2 hours + 1 extra hour', 360, 'pos_support',
+  ['Counter Support, 1 fixer, 2 hours + 1 extra hour (300 + 100)', 400, 'pos_support',
     st => { st.dur = 'dur_2'; st.extra = 1; st.people = 1; }],
-  ['Waiter Service, 1 fixer, 4 hours', 400, 'guest_assistance_server',
+  ['Waiter Service, 1 fixer, 4 hours', 500, 'guest_assistance_server',
     st => { st.dur = 'dur_4'; st.extra = 0; st.people = 1; }],
   ['Stock Counting, warehouse, 501 to 1,000 units, 11 to 25 SKUs', 385, 'stock_counting',
     st => { st.stock_type = 'warehouse'; st.quantity_band = 'q3'; st.sku_band = 's2'; }],
   ['Packing + Tagging, 251 to 500 units, 6 to 10 SKUs, mixed stock', 469, 'packing_tagging_scanning',
     st => { st.task = 'packing_tagging'; st.qty_band = 'medium'; st.sku_band = 'sku_6_10'; st.stock_condition = 'mixed'; }],
-  ['Loading & Unloading together, 40 medium cartons + 10 large furniture, stairs to floor 2, 100 ft (+ base 180)', 3356, 'loading_unloading',
+  ['Loading & Unloading together, 40 medium cartons + 10 large furniture, stairs to floor 2, 100 ft (1600 x 1.75 x 1.10 x 1.5 + base 180)', 4800, 'loading_unloading',
     st => { Object.assign(st, { service_type: 'loading_unloading', ground_floor: false, service_lift: false, floor_number: 2, extraFt: 2,
       lines: [{ size: 'medium', qty: 40, types: ['carton_box'], crate: '', furn: '' },
               { size: 'large', qty: 10, types: ['furniture_equipment'], crate: '', furn: 'sofas' }] }); }]
@@ -143,9 +143,10 @@ console.log('\n--- Restaurant Housekeeping: duration only, price pending');
   check('Its first screen is the duration cards only (one step)', svc.steps.length, 1);
   let x = run('dur_120');
   check('120 min: 120 minutes on site, 1 professional', `${x.r.onsite}/${x.r.pros}`, '120/1');
-  check('Prices are pending, so the price is on call, not a number', x.p, null);
+  check('120 min is priced at 350', x.p, 350);
   x = run('dur_240');
   check('240 min is the longest online booking: 240 on site, 1 professional', `${x.r.onsite}/${x.r.pros}/${x.r.care || false}`, '240/1/false');
+  check('240 min has no price yet, so it is on call', x.p, null);
   x = run('dur_over');
   check('More than 4 hours goes to a call', `${!!x.r.care}/${x.p}`, 'true/null');
   x = run('dur_90', P => { P.services.service_time_cleaning.items.dur_90 = 400; });
@@ -159,18 +160,18 @@ console.log('\n--- Kitchen Cleaning, Equipment Cleaning and Equipment Deep Clean
     return { sv, st, r, T, p: T.w.priceFor(sv, st, r), q: T.w.eval('quoteFor')(sv, st, r) }; };
   // Equipment Cleaning
   let x = mk('equipment_cleaning', st => { st.qty.oven = 2; st.qty.mixer = 1; });
-  check('Equipment Cleaning: 2 ovens + 1 mixer = 100 base + 80 + 15', x.p, 195);
+  check('Equipment Cleaning: 2 ovens + 1 mixer = 140 base + 120 + 35', x.p, 295);
   check('...and 15 + 30 + 5 = 50 minutes', `${x.r.workload}/${x.r.onsite}/${x.r.pros}`, '50/50/1');
-  check('...first booking pays 25% off (146)', x.q.pay, 146);
+  check('...first booking pays 25% off (221)', x.q.pay, 221);
   check('Equipment Cleaning needs at least one unit', x.sv.valid(x.sv.init()), false);
   x = mk('equipment_cleaning', st => { st.qty.fridge_3door = 20; });
   check('Equipment Cleaning above 240 minutes goes to a call', `${!!x.r.care}/${x.p}`, 'true/null');
   // Kitchen Cleaning: base price pending
   x = mk('kitchen_equipment_cleaning', st => { st.size = 'medium'; st.qty.oven = 2; });
-  check('Kitchen Cleaning, medium + 2 ovens: base 190 (170 + 20 tiles) + 80 = 270', x.p, 270);
+  check('Kitchen Cleaning, medium + 2 ovens: base 300 + 80 = 380', x.p, 380);
   check('...time is the base 120 (90 + 30 for wall tiles) + 2 ovens 30 = 150', `${x.r.workload}/${x.r.onsite}`, '150/150');
-  check('...first booking pays 25% off (203)', x.q.pay, 203);
-  check('The four base prices are the old base + tiles: 135 / 190 / 245 / 280', ['small', 'medium', 'large', 'xl'].map(z => mk('kitchen_equipment_cleaning', st => { st.size = z; }).p).join('/'), '135/190/245/280');
+  check('...first booking pays 25% off (285)', x.q.pay, 285);
+  check('The four base prices: 234 / 300 / 390 / 445', ['small', 'medium', 'large', 'xl'].map(z => mk('kitchen_equipment_cleaning', st => { st.size = z; }).p).join('/'), '234/300/390/445');
   check('The four base times include the wall tiles: 85 / 120 / 145 / 200', ['small', 'medium', 'large', 'xl'].map(z => mk('kitchen_equipment_cleaning', st => { st.size = z; }).r.workload).join('/'), '85/120/145/200');
   const y = mk('kitchen_equipment_cleaning', st => { st.size = 'medium'; });
   x = mk('kitchen_equipment_cleaning', st => { st.size = 'medium'; Object.assign(st.qty, { oven: 2, mixer: 1 }); });
@@ -212,7 +213,7 @@ console.log('\n--- Restaurant Ready Cleaning: add-ons and the ready-by time');
   check('The service is named Restaurant Ready Cleaning', sv.name, 'Restaurant Ready Cleaning');
   check('It has five add-ons (stain removal is gone)', t.w.eval('OC_ADDONS').map(a => a.id).join(','), 'fan_qty,sofa_qty,carpet_sqft,outdoor_sqft,glass_section_qty');
   const run = (pkg, qty) => { const st = sv.init(); st.pkg = pkg; Object.assign(st.qty, qty || {}); const r = sv.calc(st); return { r, p: t.w.priceFor(sv, st, r) }; };
-  check('Seating packages: 60/90/120/150 minutes for 180/230/300/350', ['pkg_small', 'pkg_medium', 'pkg_large', 'pkg_xl'].map(k => { const x = run(k); return `${x.r.onsite}/${x.p}`; }).join(' '), '60/180 90/230 120/300 150/350');
+  check('Seating packages: 60/90/120/150 minutes for 234/300/390/455', ['pkg_small', 'pkg_medium', 'pkg_large', 'pkg_xl'].map(k => { const x = run(k); return `${x.r.onsite}/${x.p}`; }).join(' '), '60/234 90/300 120/390 150/455');
   check('Above 100 seats goes to a call', `${!!run('pkg_over').r.care}/${run('pkg_over').p}`, 'true/null');
   let x = run('pkg_xl', { fan_qty: 2 });
   check('170 minutes: one fixer', `${!!x.r.care}/${x.r.pros}`, 'false/1');
@@ -235,7 +236,7 @@ console.log('\n--- Dishwashing: duration, add-ons, 240-minute limit');
   check('Named Dishwashing', sv.name, 'Dishwashing');
   check('Seven add-ons', t.w.eval('DW_ADDONS').map(a => a.id).join(','), 'oven_accessory_qty,tandoor_accessory_qty,crate_container_qty,trolley_qty,rack_qty,dishwasher_machine_qty,bulk_sanitisation_qty');
   let x = run('dur_90');
-  check('90 min: 90 on site, 1 professional, price pending', `${x.r.onsite}/${x.r.pros}/${x.p}`, '90/1/null');
+  check('90 min: 90 on site, 1 professional, price 300', `${x.r.onsite}/${x.r.pros}/${x.p}`, '90/1/300');
   x = run('dur_180', { oven_accessory_qty: 2, trolley_qty: 3, dishwasher_machine_qty: 1, bulk_sanitisation_qty: 1 });
   check('Add-ons are inside the booked hours: 180 min stays 180, 1 professional, no call', `${!!x.r.care}/${x.r.onsite}/${x.r.pros}`, 'false/180/1');
   x = run('dur_60', { oven_accessory_qty: 20, rack_qty: 10 });
@@ -258,15 +259,15 @@ console.log('\n--- Garbage & Waste Movement');
   const run = (qty, tweak) => { const st = sv.init(); Object.assign(st.qty, qty); if (tweak) Object.assign(st, tweak); const r = sv.calc(st); return { r, p: t.w.priceFor(sv, st, r) }; };
   check('Named Garbage & Waste Movement', sv.name, 'Garbage & Waste Movement');
   let x = run({ regular_dry: 2, regular_wet: 3, carton: 4 });
-  check('Sheet example: 2 regular dry + 3 regular wet + 4 cartons = 184 / 30 min', `${x.p}/${x.r.onsite}`, '184/30');
+  check('Sheet example: 2 regular dry + 3 regular wet + 4 cartons = 99 + 208 = 307 / 30 min', `${x.p}/${x.r.onsite}`, '307/30');
   x = run({ small_dry: 1 });
-  check('One small dry bag: 10 + 1 = 11 min is lifted to the 20-minute minimum', `${x.p}/${x.r.onsite}`, '104/20');
+  check('One small dry bag: 10 + 1 = 11 min is lifted to the 20-minute minimum, 99 + 25 = 124', `${x.p}/${x.r.onsite}`, '124/20');
   x = run({ regular_dry: 2, regular_wet: 3, carton: 4 }, { dist: 'd100' });
-  check('51 to 100 ft: 99 + 85 x 1.15 = 197, 10 + 17 x 1.15 = 29.55 -> 30 min', `${x.p}/${x.r.onsite}`, '197/30');
+  check('51 to 100 ft: 99 + 208 x 1.15 = 338, 10 + 17 x 1.15 = 29.55 -> 30 min', `${x.p}/${x.r.onsite}`, '338/30');
   x = run({ regular_dry: 2, regular_wet: 3, carton: 4 }, { dist: 'd150', sameFloor: false, lift: true, floors: 2 });
-  check('101 to 150 ft, lift 2 floors: 85 x 1.30 x 1.10 = 121.55 -> 221; minutes 10 + 24.3 = 34.3 -> 35', `${x.p}/${x.r.onsite}`, '221/35');
+  check('101 to 150 ft, lift 2 floors: 208 x 1.30 x 1.10 = 297.44 + 99 = 396; minutes 10 + 24.3 = 34.3 -> 35', `${x.p}/${x.r.onsite}`, '396/35');
   x = run({ bulk_mixed: 3, large_wet: 2 }, { dist: 'd200', sameFloor: false, lift: false, floors: 4 });
-  check('Stairs 4 floors at 151 to 200 ft: (150 + 50) x 1.45 x 2 = 580 + 99 = 679', x.p, 679);
+  check('Stairs 4 floors at 151 to 200 ft: (210 + 100) x 1.45 x 2 = 899 + 99 = 998', x.p, 998);
   check('Over 200 ft is a quote', `${!!run({ small_dry: 1 }, { dist: 'dover' }).r.care}`, 'true');
   check('Stairs for 5 floors is a quote', `${!!run({ small_dry: 1 }, { sameFloor: false, lift: false, floors: 5 }).r.care}`, 'true');
   check('Lift for 6 floors is a quote', `${!!run({ small_dry: 1 }, { sameFloor: false, lift: true, floors: 6 }).r.care}`, 'true');
@@ -285,6 +286,23 @@ console.log('\n--- Garbage & Waste Movement');
   const t = loadApp(true);
   check('Packing, Tagging & Scanning is booked on WhatsApp only', !!t.byId('packing_tagging_scanning').whatsapp, true);
   check('No other service is WhatsApp-only', t.SERVICES.filter(s => s.whatsapp).length, 1);
+}
+
+console.log('\n--- Prices set in the admin Prices tab sit on top of the built-in prices');
+{
+  const t = loadApp(true), w = t.w;
+  const price = (id, tweak) => { const sv = t.byId(id), st = sv.init(); if (tweak) tweak(st); return w.priceFor(sv, st, sv.calc(st)); };
+  const before = price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); });
+  check('Built-in price for 1 WC alone is the minimum, 224', before, 224);
+  w.eval("CONTENT = {prices:{toilet_cleaning:{wc_qty:100}, service_time_cleaning:{dur_240:500}, kst_dishwashing:{dur_60:''}, nobody:{x:1}}}; applyContent();");
+  check('An admin WC price of 100 is used: 148.5 + 100 = 248.5, 249', price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); }), 249);
+  check('A price typed for a service with none yet (240 min housekeeping) is used', price('service_time_cleaning', st => { st.dur = 'dur_240'; }), 500);
+  check('A cleared price goes back to "confirmed on call"', price('kst_dishwashing', st => { st.pkg = 'dur_60'; }), null);
+  check('An unchanged price is untouched', price('service_time_cleaning', st => { st.dur = 'dur_120'; }), 350);
+  w.eval("CONTENT = {prices:{toilet_cleaning:{'setting.min_price':''}}}; applyContent();");
+  check('A cleared minimum price removes the minimum (148.5 + 45 = 193.5, 194)', price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); }), 194);
+  w.eval("CONTENT = {}; applyContent();");
+  check('Removing the admin prices restores the built-in ones', price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); }), 224);
 }
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');
