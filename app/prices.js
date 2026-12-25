@@ -23,7 +23,7 @@ window.INSTAFF_PRICES = {
    "settings": {
     "method": "package",
     "rate_per_worker_hour": "",
-    "min_price": "149",
+    "min_price": "",
     "two_pro_extra": "",
     "live": "Y"
    },

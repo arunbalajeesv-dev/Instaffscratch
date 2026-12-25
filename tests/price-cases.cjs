@@ -122,9 +122,9 @@ console.log('\n--- Toilet pilot rates: minimums and the 240-minute limit');
   const svc = t.byId('toilet_cleaning');
   const run = qty => { const st = svc.init(); st.qty = Object.assign({ wc_qty: 0, urinal_qty: 0, wash_basin_qty: 0, mirror_qty: 0, countertop_qty: 0 }, qty); const r = svc.calc(st); return { r, p: t.w.priceFor(svc, st, r), q: t.w.eval('quoteFor')(svc, st, r) }; };
   let x = run({ wc_qty: 1 });
-  check('1 WC alone: 99 + 30 = 129 is raised to the 149 minimum', x.p, 149);
+  check('1 WC alone: 99 + 30 = 129, no minimum price', x.p, 129);
   check('1 WC alone: 16 minutes is raised to 20', x.r.onsite, 20);
-  check('The launch offer is taken off the minimum too (149 -> 112)', x.q.pay, 112);
+  check('The launch offer comes off the plain price (129 -> 97)', x.q.pay, 97);
   x = run({ wc_qty: 2, urinal_qty: 2, wash_basin_qty: 2, mirror_qty: 1 });
   check('The example is 36 minutes of work, rounded to 40 on site', `${x.r.workload}/${x.r.onsite}/${x.r.pros}`, '36/40/1');
   x = run({ wc_qty: 38 });
@@ -290,7 +290,7 @@ console.log('\n--- Prices set in the admin Prices tab sit on top of the built-in
   const t = loadApp(true), w = t.w;
   const price = (id, tweak) => { const sv = t.byId(id), st = sv.init(); if (tweak) tweak(st); return w.priceFor(sv, st, sv.calc(st)); };
   const before = price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); });
-  check('Built-in price for 1 WC alone is the minimum, 149', before, 149);
+  check('Built-in price for 1 WC alone is 129 (no minimum)', before, 129);
   w.eval("CONTENT = {prices:{toilet_cleaning:{wc_qty:100}, service_time_cleaning:{dur_240:500}, kst_dishwashing:{dur_60:''}, nobody:{x:1}}}; applyContent();");
   check('An admin WC price of 100 is used: 99 + 100 = 199', price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); }), 199);
   check('A price typed for a service with none yet (240 min housekeeping) is used', price('service_time_cleaning', st => { st.dur = 'dur_240'; }), 500);
@@ -299,7 +299,7 @@ console.log('\n--- Prices set in the admin Prices tab sit on top of the built-in
   w.eval("CONTENT = {prices:{toilet_cleaning:{'setting.min_price':''}}}; applyContent();");
   check('A cleared minimum price removes the minimum (99 + 30 = 129)', price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); }), 129);
   w.eval("CONTENT = {}; applyContent();");
-  check('Removing the admin prices restores the built-in ones', price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); }), 149);
+  check('Removing the admin prices restores the built-in ones', price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); }), 129);
 }
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');

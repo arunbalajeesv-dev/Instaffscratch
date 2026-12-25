@@ -7,7 +7,7 @@ toilet_cleaning,mirror_qty,10,Mirrors,each
 toilet_cleaning,countertop_qty,10,Countertops,each
 toilet_cleaning,setting.method,package,,
 toilet_cleaning,setting.rate_per_worker_hour,,,
-toilet_cleaning,setting.min_price,149,,
+toilet_cleaning,setting.min_price,,,
 toilet_cleaning,setting.two_pro_extra,,,
 toilet_cleaning,setting.live,Y,,
 opening_closing,pkg_small,234,Small (0 to 20 seats),per booking
