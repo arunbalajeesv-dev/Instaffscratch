@@ -134,6 +134,16 @@ async function loadContentData(){
   content = (data && data.data) || {};
   content.home = content.home || {}; content.services = content.services || {};
 }
+// The built-in line under each service name on the app home; shown here as the placeholder.
+const BLURB = {
+  toilet_cleaning:'WCs, urinals, basins and mirrors', opening_closing:'Clean for opening and closing, any time of day',
+  service_time_cleaning:'Cleaning throughout operating hours', store_cleaning:'Floors, shelves and fixtures',
+  kitchen_equipment_cleaning:'Floors, sinks, counters and splash walls', equipment_cleaning:'Fridges, ovens, fryers and more', equipment_deep_cleaning:'Specialist quote for deep cleaning', kst_dishwashing:'Dishes, vessels and trolleys',
+  guest_assistance_server:'Seat, serve and look after guests', pos_support:'Counter help at busy hours',
+  busser_table_support:'Clear, reset and turn tables fast', stock_counting:'Shelf and storeroom counts',
+  packing_tagging_scanning:'Pack, label and scan orders', garbage_waste:'Waste moved to your collection point',
+  loading_unloading:'Unload deliveries, load dispatch'
+};
 // The built-in phrase at the top of each service page; shown here as the placeholder.
 const PHRASE = {
   toilet_cleaning:"Spotless washrooms your customers will notice",
@@ -171,12 +181,14 @@ function renderContent(note){
     <div class="grid">${SERVICES.map(([id,name]) => { const c = svcData(id), b = c.banner || {}; return `
       <div class="card"><h2>${esc(name)}</h2>
         <div class="imgs">${imgBox(id,'tile_image','Upload tile','Home list. Square.')}</div>
+        <label>Home page tagline <span class="hint">the line under the service name on the app home. Empty = built-in</span></label><input type="text" maxlength="60" data-tg="${id}" value="${esc(c.tagline||'')}" placeholder="${esc(BLURB[id]||'')}">
         <label>Service page phrase <span class="hint">empty = built-in</span></label><input type="text" maxlength="90" data-ph="${id}" value="${esc(c.phrase||'')}" placeholder="${esc(PHRASE[id]||'')}">
 </div>`; }).join('')}</div>
     <div class="savebar"><button class="btn" id="save">Save changes</button><span class="hint" id="sstate">${dirty?'Unsaved changes':'All saved'}</span></div>`);
   const mark = () => { dirty = true; const s = document.getElementById('sstate'); if (s) s.textContent = 'Unsaved changes'; };
   $app.querySelectorAll('[data-home]').forEach(i => i.oninput = () => {
     const k = i.dataset.home; content.home[k] = k === 'tags' ? i.value.split(',').map(t => t.trim()).filter(Boolean).slice(0,4) : i.value; mark(); });
+  $app.querySelectorAll('[data-tg]').forEach(i => i.oninput = () => { const c = svcData(i.dataset.tg); if (i.value.trim()) c.tagline = i.value; else delete c.tagline; mark(); });
   $app.querySelectorAll('[data-ph]').forEach(i => i.oninput = () => { const c = svcData(i.dataset.ph); if (i.value.trim()) c.phrase = i.value; else delete c.phrase; mark(); });
   $app.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
     const [id,k] = b.dataset.rm.split('|'); delete svcData(id)[k]; mark(); keep(); });

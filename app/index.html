@@ -2229,11 +2229,13 @@ function homeHeader(active){
   $top.querySelectorAll('.topnav button').forEach(t => t.onclick = () => { view = t.dataset.t; svc = null; render(); });
   document.getElementById('hloc').onclick = openLocation;
 }
+// The line under a service name on home: the admin's Home page tagline, else the built-in one.
+const blurbOf = id => txt(svcContent(id).tagline) || SVC_BLURB[id] || '';
 function rowHTML(s, f){
   const img = safeImg(svcContent(s.id).tile_image);
   return `<button class="svrow" data-s="${s.id}" data-f="${f.id}">
     ${img ? `<img class="svimg" src="${img}" alt="" loading="lazy">` : `<span class="svimg">${s.icon}</span>`}
-    <span class="svt"><b>${esc(s.name)}</b>${SVC_BLURB[s.id] ? `<span>${esc(SVC_BLURB[s.id])}</span>` : ''}</span>${ICO_CHEV}
+    <span class="svt"><b>${esc(s.name)}</b>${blurbOf(s.id) ? `<span>${esc(blurbOf(s.id))}</span>` : ''}</span>${ICO_CHEV}
   </button>`;
 }
 function renderHome(){
