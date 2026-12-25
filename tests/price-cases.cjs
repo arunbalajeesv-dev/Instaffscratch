@@ -237,9 +237,9 @@ console.log('\n--- Dishwashing: duration, add-ons, 240-minute limit');
   let x = run('dur_90');
   check('90 min: 90 on site, 1 professional, price pending', `${x.r.onsite}/${x.r.pros}/${x.p}`, '90/1/null');
   x = run('dur_180', { oven_accessory_qty: 2, trolley_qty: 3, dishwasher_machine_qty: 1, bulk_sanitisation_qty: 1 });
-  check('180 + 10 + 30 + 20 + 15 = 255 minutes is above 240, so a call', `${!!x.r.care}`, 'true');
-  x = run('dur_180', { oven_accessory_qty: 2, trolley_qty: 3, bulk_sanitisation_qty: 1 });
-  check('180 + 10 + 30 + 15 = 235 minutes: 1 professional', `${x.r.onsite}/${x.r.pros}`, '235/1');
+  check('Add-ons are inside the booked hours: 180 min stays 180, 1 professional, no call', `${!!x.r.care}/${x.r.onsite}/${x.r.pros}`, 'false/180/1');
+  x = run('dur_60', { oven_accessory_qty: 20, rack_qty: 10 });
+  check('Even many add-ons do not lengthen a 60 min booking', `${x.r.onsite}`, '60');
   x = run('dur_120', { oven_accessory_qty: 2, tandoor_accessory_qty: 1, crate_container_qty: 4, trolley_qty: 2, rack_qty: 1, dishwasher_machine_qty: 1, bulk_sanitisation_qty: 1 }, P => { P.services.kst_dishwashing.items.dur_120 = 200; });
   check('Package 200 + add-ons (30 + 15 + 40 + 20 + 10 + 40 + 40) = 395', x.p, 395);
 }
