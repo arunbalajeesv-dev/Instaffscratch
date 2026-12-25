@@ -1156,7 +1156,7 @@ const SC_SIZES = [
 ];
 const SC_ADDONS = [
   {id:'deep_rack_bays', name:'Shelf & rack deep cleaning', unit:'rack', mins:10, kind:'count', desc:'Deeper cleaning, per rack or bay'},
-  {id:'wall_area_sqft', name:'Wall cleaning', unit:'sqft', mins:5, block:100, kind:'area', max:10000, desc:'Accessible wall areas'},
+  {id:'wall_area_sqft', name:'Wall tile cleaning', unit:'sqft', mins:5, block:100, kind:'area', max:10000, desc:'Accessible wall tile areas'},
   {id:'ceiling_area_sqft', name:'Ceiling dusting', unit:'sqft', mins:5, block:100, kind:'area', max:10000, desc:'Reachable ceiling only, up to 8 ft'},
   {id:'fixture_count', name:'Fixture cleaning', unit:'fixture', mins:5, block:3, kind:'count'},
   {id:'exterior_rack_bays', name:'Shelf & rack exterior dusting', unit:'rack', mins:5, block:3, kind:'count', desc:'Racks or bays'}
@@ -1310,8 +1310,8 @@ const SERVICES = [
     included:['Floor cleaning: sweep or vacuum and mop accessible floors','Entrance cleaning: accessible entrance surfaces and glass doors',
       'Billing counter cleaning: checkout and billing counter surfaces','Display cleaning: accessible display surfaces, without moving products',
       'Trial room cleaning: floors, mirrors and accessible surfaces','Mirror and glass cleaning: accessible mirrors and glass partitions',
-      'Door and handle cleaning: doors, handles and touchpoints'],
-    includedNote:'Every store size gets the same seven tasks. A bigger store just takes longer.',
+      'Door and handle cleaning: doors, handles and touchpoints','Wall dusting: accessible wall surfaces'],
+    includedNote:'Every store size gets the same eight tasks. A bigger store just takes longer.',
     notIncluded:['Moving or removing stock','Areas above 8 ft','Special stain treatment','Heavy or specialist cleaning',
       'Equipment repair','Bulk waste disposal'],
     ready:null,

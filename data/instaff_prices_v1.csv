@@ -40,7 +40,7 @@ store_cleaning,SC03,380,"4,001 to 6,000 sqft",per booking
 store_cleaning,SC04,420,"6,001 to 8,000 sqft",per booking
 store_cleaning,SC05,460,"8,001 to 14,000 sqft",per booking
 store_cleaning,deep_rack_bays,15,Shelf & rack deep cleaning,per rack or bay
-store_cleaning,wall_area_sqft,15,Wall cleaning,per 100 sqft
+store_cleaning,wall_area_sqft,15,Wall tile cleaning,per 100 sqft
 store_cleaning,ceiling_area_sqft,15,Ceiling dusting (up to 8 ft),per 100 sqft
 store_cleaning,fixture_count,15,Fixture cleaning,per 3 fixtures
 store_cleaning,exterior_rack_bays,15,Shelf & rack exterior dusting,per 3 racks
