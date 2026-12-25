@@ -281,5 +281,11 @@ console.log('\n--- Garbage & Waste Movement');
   check('More than 25 product types goes to a call', `${!!run('s_more').care}/${run('s2').care || false}`, 'true/false');
 }
 
+{
+  const t = loadApp(true);
+  check('Packing, Tagging & Scanning is booked on WhatsApp only', !!t.byId('packing_tagging_scanning').whatsapp, true);
+  check('No other service is WhatsApp-only', t.SERVICES.filter(s => s.whatsapp).length, 1);
+}
+
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');
 process.exit(failed ? 1 : 0);

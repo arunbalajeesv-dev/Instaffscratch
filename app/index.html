@@ -1666,6 +1666,7 @@ const SERVICES = [
 /* ===== PACKING, TAGGING & SCANNING ===== */
 {
   id:'packing_tagging_scanning', name:'Packing, Tagging & Scanning', cat:'Operations', icon:I.box,
+  whatsapp:true,   // booked on WhatsApp only: the service page ends in a WhatsApp button, there is no online booking
   skipDetails:true, contentOnReview:true,
   tagline:'Packing, tagging and barcode scanning support',
   sub:'On-demand packing, tagging and barcode scanning support. You keep the material ready, we bring the hands.',
@@ -1679,8 +1680,8 @@ const SERVICES = [
       'Barcode labels, if applicable','Barcode scanner or scanning device and app','Any login or access needed for your system',
       'SKU list and product identification','Packing instructions','Tag and label placement instructions',
       'A staging or work area','Products ready at the work location'],
-    how:['Choose the task, the number of SKUs and how much stock','Tell us whether the stock is sorted or mixed, and the packaging',
-         'We work out the price and the approximate time']
+    how:['Tap Book on WhatsApp','Tell us the task, the number of product types, how much stock, and whether it is sorted or mixed',
+         'We confirm the price and the time with you on WhatsApp']
   },
   init:() => ({task:'packing_only', sku_band:'sku_2_5', qty_band:'small', stock_condition:'sorted', packaging_type:'carton', note:''}),
   steps:[
@@ -2097,7 +2098,7 @@ function trackOptions(r){
 function openService(t, facility){
   svc = t; if (facility !== undefined) svcFacility = facility;
   browsed = true;
-  st = svc.init(); stepIx = 0; view = svc.skipDetails ? 'form' : 'service';
+  st = svc.init(); stepIx = 0; view = (svc.skipDetails && !svc.whatsapp) ? 'form' : 'service';
   slot.mode = 'start'; slot.ready = null; slot.time = null;
   track('service_opened', {service_id:svc.id});
   render();
@@ -2496,6 +2497,11 @@ function renderService(){
     ${c.ready ? list('Please have ready', c.ready, c.readyDraft) : ''}
     ${UI.sec('How it works' + (c.howDraft?'<span class="draftbadge">draft</span>':''),
       `<div class="steps">${c.how.map((t,i) => `<div class="stepitem"><span class="stepnum">${i+1}</span><span class="steptext">${t}</span></div>`).join('')}</div>`)}`;
+  if (svc.whatsapp){
+    footerBar(`<a class="btn" id="go" data-wa="whatsapp_booking" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${waLink('Hi Shyft On, I would like to book ' + svc.name + '.')}" target="_blank" rel="noopener">Book on WhatsApp</a>`);
+    bindWaLinks($footer);
+    return;
+  }
   footerBar(`<button class="btn" id="go">${svc.block ? 'Check availability' : 'Check time and price'}</button>`);
   document.getElementById('go').onclick = () => { stepIx = 0; view = 'form'; render(); };
 }
