@@ -1550,16 +1550,23 @@ const SERVICES = [
       `Carrying distance up to ${LU_FT_INCLUDED} ft between the vehicle and the drop point`],
     notIncluded:['Basic stacking or arrangement, unless agreed separately'],
     ready:null,
-    how:['Choose the service, the access and the distance','Add each kind of item: size, how many and what type',
-         'We work out the price']
+    how:['Choose the service','Add each kind of item: size, how many and what type',
+         'Tell us the floor and any extra carrying distance','We work out the price']
   },
   init:() => ({service_type:'loading', ground_floor:true, service_lift:true, floor_number:1,
                extraFt:0, lines:[newLine()], note:''}),
   steps:[
     // No items exist yet on this step, so a time here would only reflect the placeholder line.
-    {title:'Service and access', build:st => {
-      let h = UI.q('What service do you need?','', UI.cards('service_type', LU_SERVICE, st.service_type, {}))
-        + UI.q('Is the destination on the ground floor?','Only the destination end affects the time.',
+    {title:'Service', build:st =>
+      UI.q('What service do you need?','', UI.cards('service_type', LU_SERVICE, st.service_type, {}))},
+    {title:'Items', bind:luBind, build:st =>
+      `<div class="q"><div class="qlabel">What are we moving?</div>
+        <div class="qhelp">Add one line for each kind of item. Mixed sizes go on separate lines.</div></div>`
+      + st.lines.map((l,i) => luLineCard(l, i, st.lines.length)).join('')
+      + `<button class="addline" id="addline">+ Add another item</button>`
+      },
+    {title:'Access', build:st => {
+      let h = UI.q('Is the destination on the ground floor?','Only the destination end affects the time.',
             UI.seg('ground_floor', [{v:'yes',n:'Ground floor'},{v:'no',n:'Upper floor'}], st.ground_floor?'yes':'no'));
       if (!st.ground_floor){
         h += UI.q('Is a service lift available?','', UI.seg('service_lift', [{v:'yes',n:'Lift'},{v:'no',n:'Stairs only'}], st.service_lift?'yes':'no'));
@@ -1574,13 +1581,7 @@ const SERVICES = [
           st.extraFt ? `${LU_FT_INCLUDED + st.extraFt*FT_STEP} ft in total` : `None beyond the ${LU_FT_INCLUDED} ft included`,
           st.extraFt, 0, 20, st.extraFt>0, {fmt:'ft25'}) + `</div>`);
       return h;
-    }},
-    {title:'Items', bind:luBind, build:st =>
-      `<div class="q"><div class="qlabel">What are we moving?</div>
-        <div class="qhelp">Add one line for each kind of item. Mixed sizes go on separate lines.</div></div>`
-      + st.lines.map((l,i) => luLineCard(l, i, st.lines.length)).join('')
-      + `<button class="addline" id="addline">+ Add another item</button>`
-      }
+    }}
   ],
   valid:st => st.lines.length > 0 && st.lines.every(luLineValid),
   calc:st => {
