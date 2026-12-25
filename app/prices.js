@@ -316,6 +316,7 @@ window.INSTAFF_PRICES = {
   },
   "loading_unloading": {
    "items": {
+    "base": 180,
     "small": 10,
     "medium": 20,
     "large": 30

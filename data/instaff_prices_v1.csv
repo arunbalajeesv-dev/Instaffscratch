@@ -208,6 +208,7 @@ garbage_waste,setting.rate_per_worker_hour,,,
 garbage_waste,setting.min_price,,,
 garbage_waste,setting.two_pro_extra,,,
 garbage_waste,setting.live,Y,,
+loading_unloading,base,180,Base charge for the whole booking (once),per booking
 loading_unloading,small,10,Small item (up to 10 kg),per item
 loading_unloading,medium,20,Medium item (11 to 25 kg),per item
 loading_unloading,large,30,Large item (26 to 50 kg),per item

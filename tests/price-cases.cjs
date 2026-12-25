@@ -39,7 +39,7 @@ const CASES = [
     st => { st.stock_type = 'warehouse'; st.quantity_band = 'q3'; st.sku_band = 's2'; }],
   ['Packing + Tagging, 251 to 500 units, 6 to 10 SKUs, mixed stock', 469, 'packing_tagging_scanning',
     st => { st.task = 'packing_tagging'; st.qty_band = 'medium'; st.sku_band = 'sku_6_10'; st.stock_condition = 'mixed'; }],
-  ['Loading & Unloading together, 40 medium cartons + 10 large furniture, stairs to floor 2, 100 ft', 3176, 'loading_unloading',
+  ['Loading & Unloading together, 40 medium cartons + 10 large furniture, stairs to floor 2, 100 ft (+ base 180)', 3356, 'loading_unloading',
     st => { Object.assign(st, { service_type: 'loading_unloading', ground_floor: false, service_lift: false, floor_number: 2, extraFt: 2,
       lines: [{ size: 'medium', qty: 40, types: ['carton_box'], crate: '', furn: '' },
               { size: 'large', qty: 10, types: ['furniture_equipment'], crate: '', furn: 'sofas' }] }); }]
