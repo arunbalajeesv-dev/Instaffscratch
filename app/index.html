@@ -2214,8 +2214,8 @@ const SVC_BLURB = {
 };
 const CAT_ORDER = ['Cleaning', 'Front of house', 'Operations'];
 // Services are listed by demand, most explored first (from the Nov-Dec test reports). New services with no data yet follow their neighbours.
-const DEMAND_ORDER = ['kst_dishwashing','opening_closing','guest_assistance_server','toilet_cleaning','pos_support','kitchen_equipment_cleaning',
-  'equipment_cleaning','equipment_deep_cleaning','service_time_cleaning','store_cleaning','stock_counting','packing_tagging_scanning',
+const DEMAND_ORDER = ['kst_dishwashing','opening_closing','guest_assistance_server','service_time_cleaning','toilet_cleaning','pos_support','kitchen_equipment_cleaning',
+  'equipment_cleaning','equipment_deep_cleaning','store_cleaning','stock_counting','packing_tagging_scanning',
   'busser_table_support','garbage_waste','loading_unloading'];
 const demandRank = id => { const i = DEMAND_ORDER.indexOf(id); return i < 0 ? 999 : i; };
 const ICO_CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
