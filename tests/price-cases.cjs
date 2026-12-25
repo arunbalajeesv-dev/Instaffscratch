@@ -274,5 +274,12 @@ console.log('\n--- Garbage & Waste Movement');
   check('Over 240 minutes is a call', `${!!run({ bulk_mixed: 30 }).r.care}`, 'true');
 }
 
+{
+  const t = loadApp(true), sv = t.byId('stock_counting');
+  const run = band => { const st = sv.init(); st.sku_band = band; return sv.calc(st); };
+  check('Stock Counting product types stop at 25: bands s1, s2 and a call', t.w.eval('SC_SKU').map(s => s.id).join(','), 's1,s2,s_more');
+  check('More than 25 product types goes to a call', `${!!run('s_more').care}/${run('s2').care || false}`, 'true/false');
+}
+
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');
 process.exit(failed ? 1 : 0);
