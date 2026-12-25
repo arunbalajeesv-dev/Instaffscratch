@@ -1213,7 +1213,7 @@ const SERVICES = [
   steps:[
     {title:'Fixtures', build:st => {
       const total = Object.values(st.qty).reduce((a,b)=>a+b,0);
-      return UI.q('How many of each?', 'Count each type across all the washrooms at your place. Floors, wall spot cleaning, touchpoints and drying are covered once, for the whole booking.',
+      return UI.q('How many fixtures need cleaning?', 'Enter the total number of toilets, urinals and washbasins across all your washrooms. All other standard washroom cleaning tasks are included.',
           `<div class="rows">` + TOILET_FIX.map(x => {
             const v = st.qty[x.id];
             return UI.stepRow('qty.'+x.id, x.name, '', v, 0, x.max, v>0);
