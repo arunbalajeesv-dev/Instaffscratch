@@ -1274,7 +1274,7 @@ const SERVICES = [
 /* ===== RESTAURANT HOUSEKEEPING (id kept as service_time_cleaning) ===== */
 {
   id:'service_time_cleaning', name:'Restaurant Housekeeping', cat:'Cleaning', icon:I.timer,
-  showApprox:true,   // direct hourly booking: the customer sees the approximate time
+  showApprox:'exact',   // direct hourly booking: the customer sees the booked time, without "approx."
   tagline:'Keep your restaurant clean throughout operating hours',
   sub:'Keep your restaurant clean throughout operating hours.',
   careReason:'More than 4 hours, or more than 1 professional',
@@ -1463,7 +1463,7 @@ const SERVICES = [
 /* ===== DISHWASHING (id kept as kst_dishwashing) ===== */
 {
   id:'kst_dishwashing', name:'Dishwashing', cat:'Cleaning', icon:I.dish,
-  showApprox:true,   // direct hourly booking: the customer sees the approximate time
+  showApprox:'exact',   // direct hourly booking: the customer sees the booked time, without "approx."
   tagline:'Utensil washing support for the time you book',
   sub:'Utensil washing support for the time you book.',
   skipDetails:true,
@@ -1734,7 +1734,7 @@ const SERVICES = [
 /* ===== GUEST ASSISTANCE & SERVER ===== */
 {
   id:'guest_assistance_server', name:'Waiter Service', cat:'Front of house', icon:I.person,
-  showApprox:true,   // direct hourly booking: the customer sees the approximate time
+  showApprox:'exact',   // direct hourly booking: the customer sees the booked time, without "approx."
   tagline:'Trained server support, booked by the hour',
   sub:'Trained server support for guest service, table management and dining operations.',
   skipDetails:true,
@@ -1759,7 +1759,7 @@ const SERVICES = [
 /* ===== POS SUPPORT ===== */
 {
   id:'pos_support', name:'Counter Support', cat:'Front of house', icon:I.pos,
-  showApprox:true,   // direct hourly booking: the customer sees the approximate time
+  showApprox:'exact',   // direct hourly booking: the customer sees the booked time, without "approx."
   tagline:'Counter cover for busy hours',
   sub:'Trained counter cover: taking orders and getting customers served and on their way.',
   skipDetails:true,
@@ -1787,7 +1787,7 @@ const SERVICES = [
 /* ===== BUSSER & TABLE SUPPORT ===== */
 {
   id:'busser_table_support', name:'Table Cleaning', cat:'Front of house', icon:I.tray,
-  showApprox:true,   // direct hourly booking: the customer sees the approximate time
+  showApprox:'exact',   // direct hourly booking: the customer sees the booked time, without "approx."
   tagline:'Clearing, wiping and resetting tables during service',
   sub:'Trained floor support that clears, wipes and resets tables so the next guests can sit down.',
   skipDetails:true,
@@ -2594,7 +2594,7 @@ function approxText(r){
   if (!svc || !svc.showApprox) return '';   // only Restaurant Ready and the hourly services tell the customer the approximate time
   const m = r.blocks ? Math.round(r.per*60) : r.onsite, h = Math.floor(m/60), mm = m % 60;
   const hs = h ? h + (h === 1 ? ' hr' : ' hrs') : '', ms = mm ? mm + (mm === 1 ? ' min' : ' mins') : '';
-  return 'Service will take approx. ' + [hs, ms].filter(Boolean).join(' & ');
+  return 'Service will take ' + (svc.showApprox === 'exact' ? '' : 'approx. ') + [hs, ms].filter(Boolean).join(' & ');
 }
 // The price of the selected service, worked out from the choices so far. Shown in the bottom bar from the first
 // step (it starts at the base price and follows every change), and on the review, date and checkout screens.
