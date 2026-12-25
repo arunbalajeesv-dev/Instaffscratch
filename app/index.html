@@ -2086,15 +2086,6 @@ function trackScreen(){
     return track('step_viewed', {service_id:svc.id, step:stepIx + 1, step_title:svc.steps[stepIx].title});
   if (view === 'care')
     return track('care_shown', Object.assign({reason:careReasonOf(r)}, selectionProps(r)));
-  if (view === 'review' && r && !r.care){
-    const q = quoteFor(svc, st, r);
-    trackOptions(r);
-    return track('review_viewed', {service_id:svc.id,
-      workload_minutes: r.workload,
-      professionals: r.blocks ? r.people : r.pros,
-      time_on_site_minutes: r.blocks ? r.per*60 : r.onsite,
-      price_shown: q !== null, price_rs: q && q.pay, list_price_rs: q && q.list, intro_offer: !!(q && q.off)});
-  }
   if (view === 'details' && leadMode !== 'care' && r && !r.care){
     const q = quoteFor(svc, st, r);
     return track('checkout_viewed', {service_id:svc.id, price_shown: q !== null, price_rs: q && q.pay, list_price_rs: q && q.list, intro_offer: !!(q && q.off)});
@@ -2108,6 +2099,17 @@ function selectionProps(r){
   try { const d = svc.init(); start = svc.rows(d, svc.calc(d)).map(([k,v]) => k + ': ' + v); } catch(e){}
   const changed = lines.filter(l => !start.includes(l));
   return {service_id:svc.id, service_name:svc.name, facility:svcFacility, choices:lines.join(' | '), changed:changed.join(' | '), changed_count:changed.length};
+}
+// There is no review page any more. The same events fire when the customer finishes the last step.
+function trackReview(r){
+  if (!r || r.care) return;
+  const q = quoteFor(svc, st, r);
+  trackOptions(r);
+  track('review_viewed', {service_id:svc.id,
+    workload_minutes: r.workload,
+    professionals: r.blocks ? r.people : r.pros,
+    time_on_site_minutes: r.blocks ? r.per*60 : r.onsite,
+    price_shown: q !== null, price_rs: q && q.pay, list_price_rs: q && q.list, intro_offer: !!(q && q.off)});
 }
 // One event per line on the review, so PostHog can count each option and add-on on its own.
 function trackOptions(r){
@@ -2135,7 +2137,6 @@ function renderView(){
   if (view === 'service')   return renderService();
   if (view === 'care')      return renderCare(r);
   if (view === 'form')      return renderForm(r);
-  if (view === 'review')    return renderReview(r);
   if (view === 'slot')      return renderSlot(r);
   if (view === 'details')   return renderDetails(r);
   if (view === 'done')      return renderDone();
@@ -2143,7 +2144,7 @@ function renderView(){
   if (view === 'profile')   return renderProfile();
 }
 
-function journey(){ return svc.steps.length + 3; }   // the service's own steps, then review, date and time, details
+function journey(){ return svc.steps.length + 2; }   // the service's own steps, then date and time, details
 // With a progress bar the "Step 1 of 4" text is left out; the bar alone says where you are.
 function bar(title, sub, steps, cur){
   $top.innerHTML = `<div class="tbrow">
@@ -2580,7 +2581,10 @@ function renderForm(r){
     if (rr.care){ view = 'care'; render(); return; }
     track('step_completed', Object.assign({step:stepIx + 1, step_title:step.title}, selectionProps(rr)));
     if (stepIx < svc.steps.length - 1){ stepIx++; render(); }
-    else { view = 'review'; render(); }
+    else {   // last step done: the terms, then the date and time (no review page)
+      trackReview(rr);
+      if (termsAccepted[svc.id]){ view = 'slot'; render(); } else openTerms(true);
+    }
   };
 }
 
@@ -2712,29 +2716,10 @@ function closeTerms(){ const el = document.getElementById('tsheet'); if (el) el.
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTerms(); });
 
 /* ---------- review ---------- */
-function renderReview(r){
-  const total = journey(), n = svc.steps.length;
-  bar(svc.name, `Step ${n+1} of ${total} · Review`, total, n);
-  const rows = svc.rows(st, r);
-  const head = '';
-
-  $screen.innerHTML = head
-    + UI.sec('Your booking', `<div class="list">${rows.map(([k,v]) =>
-        `<div class="li"><span class="k">${k}</span><span class="v">${esc(v)}</span></div>`).join('')
-}</div>`)
-    + (svc.contentOnReview ? contentHTML(svc, st, 'review') : '');
-  bindInputs();
-  footerBar(estimateLine(r) + `<button class="btn" id="next">Choose date and time</button>`);
-  document.getElementById('next').onclick = () => {
-    if (termsAccepted[svc.id]){ view = 'slot'; render(); }
-    else openTerms(true);
-  };
-}
-
 /* ---------- slot ---------- */
 function renderSlot(r){
   const total = journey(), n = svc.steps.length;
-  bar(svc.name, `Step ${n+2} of ${total} · Date and time`, total, n+1);
+  bar(svc.name, `Step ${n+1} of ${total} · Date and time`, total, n);
   const ds = days();
   const todayLeft = slotsFor(0).length > 0;
   if (!todayLeft && slot.day === 0){ slot.day = 1; slot.time = null; }   // nothing left today, start on tomorrow
@@ -2995,7 +2980,7 @@ function renderDetails(r){
   const care = leadMode === 'care';
   const total = journey(), n = svc.steps.length;
   if (care) bar(svc.name, 'Request a call back');
-  else bar(svc.name, `Step ${n+3} of ${total} · Your details`, total, n+2);
+  else bar(svc.name, `Step ${n+2} of ${total} · Your details`, total, n+1);
   const ds = days(), d = ds[slot.day];
   // A new customer proves their phone here, after they have seen the price: send a code, then the booking goes.
   const needOtp = OTP_ON && !verifiedPhone && !DEMO, codeStep = needOtp && su.step === 'code';
@@ -3315,8 +3300,7 @@ function goBack(){
     if (svc.skipDetails){ view = 'home'; svc = null; return render(); }
     view = 'service'; return render();
   }
-  if (view === 'review'){ view = 'form'; stepIx = svc.steps.length - 1; return render(); }
-  if (view === 'slot'){ view = 'review'; return render(); }
+  if (view === 'slot'){ view = 'form'; stepIx = svc.steps.length - 1; return render(); }
   if (view === 'details'){ leadError = ''; view = leadMode === 'care' ? 'care' : 'slot'; return render(); }
   view = 'home'; svc = null; render();
 }
