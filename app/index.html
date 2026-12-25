@@ -840,7 +840,7 @@ const OC_ADDONS = [
   {id:'sofa_qty', name:'Sofa cleaning', unit:'sofa', mins:5, kind:'count', desc:'Surface clean of seating upholstery, including under the cushions'},
   {id:'carpet_sqft', name:'Carpet cleaning', unit:'sqft', mins:15, block:100, kind:'area', max:500, desc:'Vacuum and spot clean'},
   {id:'outdoor_sqft', name:'Outdoor cleaning', unit:'sqft', mins:15, block:250, kind:'area', max:1500, desc:'Entrance, patio and seating outside'},
-  {id:'glass_section_qty', name:'High glass cleaning', unit:'section', mins:20, kind:'count', desc:'Glass up to 6 ft, counted by section'}
+  {id:'glass_section_qty', name:'High glass cleaning', unit:'section', mins:20, kind:'count', desc:'Glass up to 6 ft'}
 ];
 
 /* ---------- 3. Dishwashing (was KST / Dishwashing, new logic 24 Dec; id kept as kst_dishwashing) ---------- */
@@ -854,13 +854,13 @@ const DW_PACKAGES = [
 ];
 const DW_LIMIT = 240;
 const DW_ADDONS = [
-  {id:'oven_accessory_qty', name:'Oven accessories', unit:'accessory', mins:5, kind:'count', desc:'Per accessory'},
-  {id:'tandoor_accessory_qty', name:'Tandoor accessories', unit:'accessory', mins:5, kind:'count', desc:'Per accessory'},
-  {id:'crate_container_qty', name:'Crates and containers (bulk)', unit:'container', mins:5, kind:'count', desc:'Per container'},
-  {id:'trolley_qty', name:'Trolleys', unit:'trolley', mins:10, kind:'count', desc:'Per trolley'},
-  {id:'rack_qty', name:'Racks', unit:'rack', mins:10, kind:'count', desc:'Per rack'},
-  {id:'dishwasher_machine_qty', name:'Dishwasher machine cleaning', unit:'machine', mins:20, kind:'count', desc:'Per machine'},
-  {id:'bulk_sanitisation_qty', name:'Bulk sanitisation', unit:'session', mins:15, kind:'count', desc:'Per session'}
+  {id:'oven_accessory_qty', name:'Oven accessories', unit:'accessory', mins:5, kind:'count'},
+  {id:'tandoor_accessory_qty', name:'Tandoor accessories', unit:'accessory', mins:5, kind:'count'},
+  {id:'crate_container_qty', name:'Crates and containers (bulk)', unit:'container', mins:5, kind:'count'},
+  {id:'trolley_qty', name:'Trolleys', unit:'trolley', mins:10, kind:'count'},
+  {id:'rack_qty', name:'Racks', unit:'rack', mins:10, kind:'count'},
+  {id:'dishwasher_machine_qty', name:'Dishwasher machine cleaning', unit:'machine', mins:20, kind:'count'},
+  {id:'bulk_sanitisation_qty', name:'Bulk sanitisation', unit:'session', mins:15, kind:'count'}
 ];
 
 /* ---------- 4. Garbage & Waste Movement (new logic 24 Dec, replaces Garbage & Waste Handling; id kept as garbage_waste) ---------- */
@@ -1152,9 +1152,9 @@ const SC_SIZES = [
   {id:'CUSTOM', name:'Above 14,000 sqft', sub:'needs a call', care:true}
 ];
 const SC_ADDONS = [
-  {id:'deep_rack_bays', name:'Shelf & rack deep cleaning', unit:'rack', mins:10, kind:'count', desc:'Deeper cleaning, per rack or bay'},
+  {id:'deep_rack_bays', name:'Shelf & rack deep cleaning', unit:'rack', mins:10, kind:'count', desc:'Deeper clean of a rack or bay'},
   {id:'wall_area_sqft', name:'Wall tile cleaning', unit:'sqft', mins:5, block:100, kind:'area', max:10000, desc:'Accessible wall tile areas'},
-  {id:'ceiling_area_sqft', name:'Ceiling dusting', unit:'ceiling', mins:10, kind:'count', max:1, desc:'Reachable ceiling only, up to 8 ft. One charge for the whole store'},
+  {id:'ceiling_area_sqft', name:'Ceiling dusting', unit:'ceiling', mins:10, kind:'count', max:1, rate:'one charge for the whole store', desc:'Reachable ceiling only, up to 8 ft'},
   {id:'fixture_count', name:'Fixture cleaning', unit:'fixture', mins:5, block:3, kind:'count'},
   {id:'exterior_rack_bays', name:'Shelf & rack exterior dusting', unit:'rack', mins:5, block:3, kind:'count', desc:'Racks or bays'}
 ];
@@ -1167,7 +1167,8 @@ function addonMins(a, v){
 }
 function addonRate(a){
   if (a.rate) return a.rate;
-  return a.block ? `per ${unitText(a.block, a.unit)}` : '';   // minutes are never shown to the customer
+  // What one tap counts: "per fan", "per 100 sqft", "per 3 fixtures". Minutes are never shown to the customer.
+  return a.block > 1 ? `per ${unitText(a.block, a.unit)}` : `per ${a.unit}`;
 }
 function addonRows(list, qty){
   return `<div class="rows">` + list.map(a => {
