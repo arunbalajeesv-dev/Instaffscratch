@@ -1614,12 +1614,21 @@ const SERVICES = [
   skipDetails:true,
   careReason:'This needs a quote',
   content:{
-    included:['Moving securely packed dry, wet and mixed waste bags, bins and cartons','Movement to your designated collection point on the premises',
-      'Distance and floors travelled worked into the price and time'],
-    notIncluded:['Off-site disposal','Loose waste sorting','Hazardous waste','Leaking bags'],
-    ready:null,
+    included:['Collecting securely packed garbage bags and bins from designated areas','Handling dry, wet and mixed waste','Moving empty and flattened cartons',
+      'Carrying waste to the designated garbage collection point within the premises','Emptying garbage bins at the designated collection point',
+      'Returning reusable garbage bins to their original locations','Waste movement based on the selected quantity, floors and carrying distance'],
+    notIncluded:['Transportation of garbage outside the premises or designated collection area','Final waste disposal, recycling or processing',
+      'Segregation or sorting of mixed waste','Collection of loose or scattered garbage','Washing or deep cleaning garbage bins',
+      'Cleaning or sanitising waste storage areas','Handling biomedical, chemical, hazardous or industrial waste',
+      'Handling sharp objects, broken glass or unsafe materials that are not securely contained','Handling illegal or prohibited materials'],
+    ready:['Waste securely packed in bags or suitable bins','A designated garbage collection point within the premises',
+      'Clear and safe access to the collection point','Access to the service lift, if selected','Wheeled bins in working condition'],
     how:['Count your bags, bins and cartons','Tell us the distance and the floors the waste travels',
          'We work out the price']
+  },
+  disclaimer:{
+    title:'Before you confirm',
+    text:'The service is limited to the waste types, quantities, carrying distance and floors selected during booking.<br><br>Leaking, torn or improperly packed garbage bags will not be handled.<br><br>You are responsible for disclosing hazardous, restricted or illegal materials.<br><br>Shyft On and its fixers reserve the right to refuse unsafe, hazardous or illegal waste.<br><br>Shyft On and its fixers are not responsible for leakage or damage arising from inadequate packaging, subject to applicable law.<br><br>Additional quantities or movement requirements may attract additional charges.<br><br>Heavy loads or bins that cannot be moved safely require prior approval.'
   },
   init:() => ({qty:Object.fromEntries(GW_ITEMS.map(x => [x.id, 0])), dist:'d50', sameFloor:true, lift:true, floors:1}),
   steps:[
