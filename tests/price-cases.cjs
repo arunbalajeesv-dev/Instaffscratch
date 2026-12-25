@@ -249,7 +249,7 @@ console.log('\n--- Dishwashing: duration, add-ons, 240-minute limit');
   const t = loadApp(true);
   const sv = t.byId('kst_dishwashing');
   check('Dishwashing has no difficult-vessel option', JSON.stringify(sv.init()).includes('difficult'), false);
-  check('Dishwashing is a notice only (no tick)', `${!!sv.noTick}/${!!sv.disclaimer && !sv.disclaimer.accept}`, 'true/true');
+  check('No service skips the accept tick', t.SERVICES.filter(s => s.noTick).length, 0);
 }
 
 console.log('\n--- Garbage & Waste Movement');
