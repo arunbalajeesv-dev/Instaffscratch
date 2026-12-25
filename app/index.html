@@ -1062,13 +1062,11 @@ const LU_SERVICE = [
   {id:'unloading',         name:'Unloading only',      help:'Out of the vehicle',    mult:1.0},
   {id:'loading_unloading', name:'Loading & Unloading', help:'Both ends of the move', mult:1.75}
 ];
-// Minutes per item revised 21 Oct. XL and Heavy both go to a call.
+// Minutes per item revised 21 Oct. XL and Heavy are not offered for now (24 Dec).
 const LU_SIZE = [
   {id:'small',  label:'Small',  sub:'up to 10 kg', mins:1},
   {id:'medium', label:'Medium', sub:'11 to 25 kg', mins:2},
-  {id:'large',  label:'Large',  sub:'26 to 50 kg', mins:3},
-  {id:'xl',     label:'XL',     sub:'51 to 75 kg', mins:4, care:true},
-  {id:'heavy',  label:'Heavy',  sub:'above 75 kg', care:true}
+  {id:'large',  label:'Large',  sub:'26 to 50 kg', mins:3}
 ];
 const LU_TYPES = [
   {id:'carton_box', label:'Carton / Box', f:1.00},
@@ -1091,7 +1089,6 @@ function luLineCard(l, i, n){
     <div class="sectitle">Size and weight</div>
     <div class="chips">${LU_SIZE.map(s =>
       `<button class="chip" data-line="${i}" data-size="${s.id}" aria-pressed="${l.size===s.id}">${s.label}<span class="sub">${s.sub}</span></button>`).join('')}</div>
-    ${size.care ? `<div class="warnnote"><strong>Items above 50 kg.</strong> We take these over a call so the fixer can plan the lift safely.</div>` : ''}
     ${UI.stepRow('lines.' + i + '.qty', 'How many items?', 'Hold + to count up faster', l.qty, 1, 9999, false)}
     <div class="sectitle">Item type · pick all that apply</div>
     <div class="chips">${LU_TYPES.map(t =>
@@ -1547,8 +1544,7 @@ const SERVICES = [
   ],
   valid:st => st.lines.length > 0 && st.lines.every(luLineValid),
   calc:st => {
-    // Hard stops first, before any arithmetic: anything above 50 kg, then stairs above floor 6.
-    if (st.lines.some(l => LU_SIZE.find(x => x.id === l.size).care)) return {care:true, reason:'Items above 50 kg'};
+    // Hard stop first, before any arithmetic: stairs above floor 6.
     const a = accessFactor(st.ground_floor, st.service_lift, st.floor_number);
     if (a.stop) return {care:true, reason:`Stairs above floor ${STAIRS_MAX}`, a};
     a.label = a.mode === 'same' ? 'Ground floor' : `${a.mode === 'lift' ? 'Lift' : 'Stairs'}, floor ${st.floor_number}`;
