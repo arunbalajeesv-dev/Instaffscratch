@@ -1484,8 +1484,8 @@ const SERVICES = [
       UI.q('How long do you need?','',
         UI.cards('pkg', DW_PACKAGES, st.pkg, {sub:'sub'}))},
     {title:'Add-ons', build:st => ''
-      + UI.q('Anything beyond regular utensils?','All optional. Done within your booked hours, each one adds a small charge.',
-          addonRows(DW_ADDONS, st.qty))
+      + UI.q('Anything beyond regular utensils?','All optional.',
+          addonRows(DW_ADDONS, st.qty) + `<div class="note" style="margin-top:9px">Done within your booked hours.</div>`)
       }
   ],
   calc:st => {
