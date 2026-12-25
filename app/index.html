@@ -1668,13 +1668,22 @@ const SERVICES = [
   tagline:'Physical stock count, priced on product types and units',
   sub:'On-demand stock counting support, priced on how many product types and how many units.',
   content:{
-    included:null,
-    notIncluded:null,
-    ready:null,
+    included:['Counting incoming stock during vendor deliveries','Verifying received quantities against delivery invoices or challans',
+      'Product-wise and SKU-wise quantity counting','Manual or barcode-based counting, as selected','Recording actual quantities received',
+      'Reporting shortages or excess quantities to authorised staff','Rechecking quantities wherever discrepancies are identified',
+      'Physical counting of existing stock on shelves, racks and storage areas'],
+    notIncluded:['Inventory valuation or financial auditing','Updating or adjusting inventory in billing software',
+      'Reconciling physical stock with system inventory','Identifying reasons for stock shortages or discrepancies',
+      'Checking expiry dates or product quality','Stock arrangement, replenishment or labelling','Loading or unloading goods'],
+    ready:['Product list or SKU details and delivery invoices or challans, where applicable','Access to designated stock and storage areas',
+      'Barcode scanner or scanning device, if applicable','Authorised staff to provide guidance and verify the final count'],
     how:['Choose how you count and what kind of stock it is','Tell us how many product types and how many units',
          'We work out the price']
   },
-  contentNote:'The Included and Not included lists are still being written for this service. They will be filled before it goes live.',
+  disclaimer:{
+    title:'Before you confirm',
+    text:'Stock counting is limited to the product types and quantities selected during booking.<br><br>You must ensure stock is accessible and clearly identifiable.<br><br>Stock movement should be avoided during the counting process.<br><br>A counting variance of 5-8% may occur. Shyft On and its professionals (fixers) shall not be held responsible for discrepancies within the stated tolerance (up to 8%), subject to applicable law. This does not exclude liability for negligence or misconduct where applicable.<br><br>Final quantities must be verified by your authorised staff before accepting vendor deliveries or updating inventory records.<br><br>Shyft On and its professionals are not responsible for existing stock shortages, vendor discrepancies or errors arising from incorrect product information provided by you.'
+  },
   init:() => ({count_method:'manual', stock_type:'retail', sku_band:'s1', quantity_band:'q1', note:''}),
   steps:[
     {title:'Your stock', build:st => ''
