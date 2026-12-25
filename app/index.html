@@ -769,6 +769,8 @@ function contentHTML(s, st, where){
     h += UI.sec('Not included', `<div class="emptynote">To be confirmed</div>`);
   else if (c.notIncluded && c.notIncluded.length)
     h += UI.sec(c.notIncludedTitle || 'Not included', `<div class="plainlist muted"><ul>${c.notIncluded.map(t => `<li>${t}</li>`).join('')}</ul></div>`);
+  if (c.conditions && c.conditions.length)
+    h += UI.sec(c.conditionsTitle || 'Service conditions', `<div class="plainlist"><ul>${c.conditions.map(t => `<li>${t}</li>`).join('')}</ul></div>`);
   if (c.ready && c.ready.length)
     h += UI.sec('Please have ready' + (c.readyDraft ? '<span class="draftbadge">draft</span>' : ''),
       `<div class="plainlist"><ul>${c.ready.map(t => `<li>${t}</li>`).join('')}</ul></div>`);
@@ -1465,8 +1467,12 @@ const SERVICES = [
   content:{
     included:['Plates and bowls','Cups and glasses','Cutlery','Small cookware',
       'Regular pots and kadai under 30 L','GN containers','Trays','Other regular utensils'],
-    notIncludedTitle:'Service conditions',
-    notIncluded:['Continuous support for the booked time; clearing every accumulated utensil is not guaranteed',
+    notIncluded:['Kitchen surfaces, floors and equipment cleaning, booked as Kitchen Cleaning',
+      'Garbage, food waste and scrap removal, booked as Garbage & Waste Movement',
+      'Repair or replacement of broken, cracked or chipped items',
+      'Putting utensils away or restocking',
+      'Oversized or specialist vessels, such as very large or antique items'],
+    conditions:['Continuous support for the booked time; clearing every accumulated utensil is not guaranteed',
       'You provide water, a washing station, dishwashing equipment, dishwashing soap or liquid and other cleaning supplies, and the necessary utilities'],
     ready:null,
     how:['Choose how long you need a professional','Add anything beyond regular utensils',
