@@ -260,7 +260,7 @@ function renderPrices(note){
       <div class="tbl"><table><thead><tr><th>Item</th><th>Charged</th><th>Price (&#8377;)</th><th></th></tr></thead><tbody>${lines.join('')}</tbody></table></div></div>`;
   }
   shell(`${note ? `<div class="msg ${note.err?'err':'ok'}">${esc(note.text)}</div>` : ''}
-    <div class="card"><h2>Prices</h2><div class="hint">These are the prices customers see, before the first-booking offer. Pick a service on the left. An empty price shows &ldquo;Confirmed on call&rdquo;. Changed prices are marked, with the built-in price beside them. Changes in every service are saved together with Save prices.</div></div>
+    <div class="card"><h2>Prices</h2><div class="hint">These are the prices customers see, before the Launch offer (25% off). Pick a service on the left. An empty price shows &ldquo;Confirmed on call&rdquo;. Changed prices are marked, with the built-in price beside them. Changes in every service are saved together with Save prices.</div></div>
     <div class="pwrap"><nav class="pnavs">${nav}</nav><div class="ppage">${page}</div></div>
     <div class="savebar"><button class="btn" id="save">Save prices</button><button class="btn ghost" id="preset" type="button">Reset all to built-in</button><span class="hint" id="sstate">${dirty?'Unsaved changes':'All saved'}</span></div>`);
   $app.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { priceSvc = b.dataset.ps; renderPrices(); window.scrollTo(0, 0); });

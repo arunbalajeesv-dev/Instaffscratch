@@ -103,17 +103,17 @@ console.log('\n--- Safety rules');
   check('show_price_as is Fixed (label "Price")', w.eval('priceLabel')(), 'Price');
 }
 
-console.log('\n--- Launch offer: normal price, 25% off the first booking');
+console.log('\n--- Launch offer: 25% off every booking');
 {
   const t = loadApp(true);
   const svc = t.byId('toilet_cleaning'), st = svc.init();
   CASES[0][3](st);
   const quote = () => t.w.eval('quoteFor')(svc, st, svc.calc(st));
-  check('1st booking: price 359, pays 269', `${quote().list}/${quote().pay}/${quote().off}`, '359/269/true');
-  t.w.eval("bookings.push({status:'care'})");
-  check('A call back does not use up the offer', quote().pay, 269);
+  check('Launch offer: price 359, pays 269', `${quote().list}/${quote().pay}/${quote().off}`, '359/269/true');
   t.w.eval("bookings.push({status:'ok'})");
-  check('2nd booking pays the normal price', `${quote().pay}/${quote().off}`, '359/false');
+  check('2nd booking also gets the offer', `${quote().list}/${quote().pay}/${quote().off}`, '359/269/true');
+  t.w.eval("bookings.push({status:'ok'}); bookings.push({status:'ok'})");
+  check('Every later booking gets it too', quote().pay, 269);
 }
 
 console.log('\n--- Toilet pilot rates: minimums and the 240-minute limit');
@@ -150,7 +150,7 @@ console.log('\n--- Restaurant Housekeeping: duration only, price pending');
   x = run('dur_over');
   check('More than 4 hours goes to a call', `${!!x.r.care}/${x.p}`, 'true/null');
   x = run('dur_90', P => { P.services.service_time_cleaning.items.dur_90 = 400; });
-  check('With a price filled in (400) it prices and the first booking gets 25% off', `${x.p}/${x.q.pay}`, '400/300');
+  check('With a price filled in (400) it prices and the Launch offer takes 25% off', `${x.p}/${x.q.pay}`, '400/300');
 }
 
 console.log('\n--- Kitchen Cleaning, Equipment Cleaning and Equipment Deep Cleaning');
@@ -162,7 +162,7 @@ console.log('\n--- Kitchen Cleaning, Equipment Cleaning and Equipment Deep Clean
   let x = mk('equipment_cleaning', st => { st.qty.oven = 2; st.qty.mixer = 1; });
   check('Equipment Cleaning: 2 ovens + 1 mixer = 140 base + 120 + 35', x.p, 295);
   check('...and 15 + 30 + 5 = 50 minutes', `${x.r.workload}/${x.r.onsite}/${x.r.pros}`, '50/50/1');
-  check('...first booking pays 25% off (221)', x.q.pay, 221);
+  check('...Launch offer pays 25% off (221)', x.q.pay, 221);
   check('Equipment Cleaning needs at least one unit', x.sv.valid(x.sv.init()), false);
   x = mk('equipment_cleaning', st => { st.qty.fridge_3door = 20; });
   check('Equipment Cleaning above 240 minutes goes to a call', `${!!x.r.care}/${x.p}`, 'true/null');
@@ -170,7 +170,7 @@ console.log('\n--- Kitchen Cleaning, Equipment Cleaning and Equipment Deep Clean
   x = mk('kitchen_equipment_cleaning', st => { st.size = 'medium'; st.qty.oven = 2; });
   check('Kitchen Cleaning, medium + 2 ovens: base 300 + 80 = 380', x.p, 380);
   check('...time is the base 120 (90 + 30 for wall tiles) + 2 ovens 30 = 150', `${x.r.workload}/${x.r.onsite}`, '150/150');
-  check('...first booking pays 25% off (285)', x.q.pay, 285);
+  check('...Launch offer pays 25% off (285)', x.q.pay, 285);
   check('The four base prices: 234 / 300 / 390 / 445', ['small', 'medium', 'large', 'xl'].map(z => mk('kitchen_equipment_cleaning', st => { st.size = z; }).p).join('/'), '234/300/390/445');
   check('The four base times include the wall tiles: 85 / 120 / 145 / 200', ['small', 'medium', 'large', 'xl'].map(z => mk('kitchen_equipment_cleaning', st => { st.size = z; }).r.workload).join('/'), '85/120/145/200');
   const y = mk('kitchen_equipment_cleaning', st => { st.size = 'medium'; });

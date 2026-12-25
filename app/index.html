@@ -1886,14 +1886,13 @@ function priceFor(s, st, r){
   }
 }
 const inr = n => '\u20B9' + Number(n).toLocaleString('en-IN');
-// Launch offer: INTRO_OFF off a customer's first booking; later bookings pay the price from app/prices.js.
+// Launch offer: INTRO_OFF off every booking (from 25 Dec; it used to be the first booking only).
 // The app counts the bookings made on this phone; the team checks the mobile number in the Sheet.
-const INTRO_OFF = 0.25, INTRO_BOOKINGS = 1;
-const offerNumber = () => bookings.filter(b => b.status === 'ok').length + 1;   // which booking this would be
+const INTRO_OFF = 0.25;
 function quoteFor(s, st, r){
   const base = priceFor(s, st, r);
   if (base === null) return null;
-  const off = offerNumber() <= INTRO_BOOKINGS;
+  const off = true;
   return {list: base, pay: off ? Math.round(base * (1 - INTRO_OFF)) : base, off};
 }
 const priceLabel = () => { const m = String(pSet('', 'show_price_as')).toLowerCase(); return m && m !== 'fixed' ? 'Estimated price' : 'Price'; };   // Fixed or blank: "Price"
@@ -2264,7 +2263,7 @@ function renderHome(){
       </div>
       ${hbImg ? `<img src="${hbImg}" alt="">` : ''}
     </div>
-    <div class="payafter">${ICO_PAY}<span><b>${INTRO_OFF*100}% off your first booking</b>Pay only after the service is completed.</span></div>
+    <div class="payafter">${ICO_PAY}<span><b>Launch offer: ${INTRO_OFF*100}% off every booking</b>Pay only after the service is completed.</span></div>
     ${waSaveHTML('home_top')}
     <h1 class="bizq">What type of business are you?</h1>
     <div class="bizpick" role="tablist" aria-label="Type of business">
@@ -2595,9 +2594,9 @@ function estimateLine(r){
   if (q === null) return `<div class="estimate"><span class="estk">Price</span><span class="estv tbcv">Confirmed on call</span></div>`;
   return q.off
     ? `<div class="estimate brk"><div class="estl"><span>${priceLabel()}</span><span>${inr(q.list)}</span></div>
-        <div class="estl disc"><span>First booking offer, ${INTRO_OFF*100}% off</span><span>\u2212${inr(q.list - q.pay)}</span></div>
+        <div class="estl disc"><span>Launch offer, ${INTRO_OFF*100}% off</span><span>\u2212${inr(q.list - q.pay)}</span></div>
         <div class="estl pay"><span>You pay</span><span class="estv">${inr(q.pay)}</span></div>
-        <small class="offnote">On your first booking, checked by mobile number.</small></div>`
+        </div>`
     : `<div class="estimate"><span class="estk">${priceLabel()}</span><span class="estv">${inr(q.list)}</span></div>`;
 }
 
@@ -2818,7 +2817,7 @@ function buildLead(r, ref){
     onsite: care ? '' : (r.blocks ? hhmm(r.per*60) + ' each' : hhmm(r.onsite)),
     details: (care ? ['Reason: ' + careReasonOf(r)] : []).concat(lines,
       !care && slot.ready ? ['Ready by ' + fmt12(slot.ready) + ' (start time worked out from the time on site)'] : [],
-      !care && q && q.off ? ['Offer: ' + (INTRO_OFF*100) + '% off first booking, price before discount Rs ' + q.list + ' (check the number)'] : []).join(' | '),
+      !care && q && q.off ? ['Launch offer: ' + (INTRO_OFF*100) + '% off, price before discount Rs ' + q.list] : []).join(' | '),
     note: st.note || '',
     name: lead.name.trim(), business: lead.business.trim(),
     phone: '+91' + normPhone(lead.phone), area: lead.area.trim(),
