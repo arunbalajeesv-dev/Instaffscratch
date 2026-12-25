@@ -172,18 +172,12 @@ function renderContent(note){
       <div class="card"><h2>${esc(name)}</h2>
         <div class="imgs">${imgBox(id,'tile_image','Upload tile','Home list. Square.')}</div>
         <label>Service page phrase <span class="hint">empty = built-in</span></label><input type="text" maxlength="90" data-ph="${id}" value="${esc(c.phrase||'')}" placeholder="${esc(PHRASE[id]||'')}">
-        <label>Banner title <span class="hint">empty = built-in</span></label><input type="text" data-b="${id}|title" value="${esc(b.title||'')}">
-        <label>Banner text</label><textarea data-b="${id}|text">${esc(b.text||'')}</textarea>
-        <label class="chk"><input type="checkbox" data-boff="${id}" ${c.banner_off?'checked':''}> Hide this service's banner</label>
-        <div class="hint">Shown under Important in the &ldquo;Before you book&rdquo; popup. A custom banner needs both a title and text.</div></div>`; }).join('')}</div>
+</div>`; }).join('')}</div>
     <div class="savebar"><button class="btn" id="save">Save changes</button><span class="hint" id="sstate">${dirty?'Unsaved changes':'All saved'}</span></div>`);
   const mark = () => { dirty = true; const s = document.getElementById('sstate'); if (s) s.textContent = 'Unsaved changes'; };
   $app.querySelectorAll('[data-home]').forEach(i => i.oninput = () => {
     const k = i.dataset.home; content.home[k] = k === 'tags' ? i.value.split(',').map(t => t.trim()).filter(Boolean).slice(0,4) : i.value; mark(); });
-  $app.querySelectorAll('[data-b]').forEach(i => i.oninput = () => {
-    const [id,k] = i.dataset.b.split('|'); const c = svcData(id); c.banner = c.banner || {}; c.banner[k] = i.value; mark(); });
   $app.querySelectorAll('[data-ph]').forEach(i => i.oninput = () => { const c = svcData(i.dataset.ph); if (i.value.trim()) c.phrase = i.value; else delete c.phrase; mark(); });
-  $app.querySelectorAll('[data-boff]').forEach(i => i.onchange = () => { svcData(i.dataset.boff).banner_off = i.checked; mark(); });
   $app.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
     const [id,k] = b.dataset.rm.split('|'); delete svcData(id)[k]; mark(); keep(); });
   $app.querySelectorAll('[data-up]').forEach(i => i.onchange = async () => {

@@ -2004,10 +2004,7 @@ function applyContent(){
   applyPriceOverrides();
   SERVICES.forEach(sv => {
     if (!('_banner0' in sv)) sv._banner0 = sv.banner || null;
-    const c = svcContent(sv.id), t = txt(c.banner && c.banner.title), x = txt(c.banner && c.banner.text);
-    if (c.banner_off) sv.banner = null;
-    else if (t && x) sv.banner = {title:esc(t), text:esc(x)};
-    else sv.banner = sv._banner0;
+    sv.banner = sv._banner0;   // banners typed in the admin are not used for now; only the built-in notices show
   });
 }
 async function loadContent(){
