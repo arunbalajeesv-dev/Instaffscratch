@@ -13,17 +13,12 @@ window.INSTAFF_PRICES = {
  "services": {
   "toilet_cleaning": {
    "items": {
-    "base": 99,
-    "wc_qty": 30,
-    "urinal_qty": 20,
-    "wash_basin_qty": 15,
-    "mirror_qty": 10,
-    "countertop_qty": 10
+    "base": 99
    },
    "settings": {
     "method": "package",
     "rate_per_worker_hour": "",
-    "min_price": "149",
+    "min_price": "",
     "two_pro_extra": "",
     "live": "Y"
    },
@@ -35,28 +30,8 @@ window.INSTAFF_PRICES = {
      "per": "per booking"
     },
     {
-     "key": "wc_qty",
-     "label": "WC with cubicle",
-     "per": "each"
-    },
-    {
-     "key": "urinal_qty",
-     "label": "Urinals",
-     "per": "each"
-    },
-    {
-     "key": "wash_basin_qty",
-     "label": "Washbasins",
-     "per": "each"
-    },
-    {
-     "key": "mirror_qty",
-     "label": "Mirrors",
-     "per": "each"
-    },
-    {
-     "key": "countertop_qty",
-     "label": "Countertops",
+     "key": "fixture_qty",
+     "label": "Fixtures (toilets, urinals and washbasins)",
      "per": "each"
     }
    ]

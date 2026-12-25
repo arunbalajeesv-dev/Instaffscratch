@@ -814,16 +814,12 @@ function big(v,l){ return `<div class="bigblock"><span class="bigv">${v}</span><
 
 /* ---------- 1. Toilet Cleaning ---------- */
 // Pilot rates, 23 Dec: one flat base for the whole booking (no facility size), the cubicle time is inside the WC line.
-// Minimum price (149) is the setting.min_price row in the price file. The 25% launch offer is taken off AFTER that minimum.
+// One fixture count (toilets + urinals + washbasins), one price per fixture. No minimum price. The 25% launch offer comes off the total.
 const TOILET_BASE_MIN = 10;      // floors, wall spot cleaning, touchpoints and drying, once across all washrooms
 const TOILET_MIN_MINS = 20;      // shortest visit
 const TOILET_LIMIT = 240;        // one fixer, 4 hours at most; above this the booking goes to a call
 const TOILET_FIX = [
-  {id:'wc_qty', name:'WC with cubicle', min:6, max:100},
-  {id:'urinal_qty', name:'Urinals', min:3, max:100},
-  {id:'wash_basin_qty', name:'Washbasins', min:3, max:100},
-  {id:'mirror_qty', name:'Mirrors', min:2, max:100},
-  {id:'countertop_qty', name:'Countertops', min:2, max:50}
+  {id:'fixture_qty', name:'Fixtures', min:7, max:200}   // toilets, urinals and washbasins counted together; mirrors and counters come with the standard clean
 ];
 
 /* ---------- 2. Restaurant Ready Cleaning (was Opening & Closing, new logic 24 Dec; id kept as opening_closing) ---------- */
@@ -1196,30 +1192,30 @@ const SERVICES = [
 {
   id:'toilet_cleaning', name:'Toilet Cleaning', cat:'Cleaning', icon:I.wc,
   skipDetails:true, contentOnReview:true,
-  tagline:'Washroom cleaning priced on your fixture counts',
+  tagline:'Washroom cleaning priced per fixture',
   sub:'Routine washroom cleaning for restaurants, stores and other business premises.',
   careReason:'This is a large job for one fixer',
   content:{
-    included:['Clean Indian and Western WCs and urinals','Wipe cubicle doors, partitions and handles','Clean basins, taps, mirrors and counters',
+    included:['Clean Indian and Western WCs and urinals','Wipe cubicle doors, partitions and handles','Clean basins, taps, mirrors and countertops',
       'Wipe flush buttons and other touchpoints','Spot-clean splashes on accessible walls','Scrub, mop and dry washroom floors'],
     notIncluded:['Heavy stains, limescale or acid washing','Drain or toilet unblocking and repairs','Ceilings, vents and exhaust fans',
       'Emptying bins or removing waste','Sewage spills or hazardous waste cleanup'],
     ready:['Cleaning material, provided by the facility'],
-    how:['Count each type of fixture across all your washrooms',
+    how:['Count your toilets, urinals and washbasins across all your washrooms',
          'Floors, wall spot cleaning, touchpoints and drying are covered once by the base',
          'We work out the price and the approximate time']
   },
-  init:() => ({qty:{wc_qty:1, urinal_qty:0, wash_basin_qty:1, mirror_qty:1, countertop_qty:0}, note:''}),
+  init:() => ({qty:{fixture_qty:2}, note:''}),
   steps:[
     {title:'Fixtures', build:st => {
       const total = Object.values(st.qty).reduce((a,b)=>a+b,0);
-      return UI.q('How many of each?', 'Count each type across all the washrooms at your place. Floors, wall spot cleaning, touchpoints and drying are covered once, for the whole booking.',
+      return UI.q('How many fixtures need cleaning?', 'Enter the total number of toilets, urinals and washbasins across all your washrooms. All other standard washroom cleaning tasks are included.',
           `<div class="rows">` + TOILET_FIX.map(x => {
             const v = st.qty[x.id];
             return UI.stepRow('qty.'+x.id, x.name, '', v, 0, x.max, v>0);
           }).join('') + `</div>`)
         + (total === 0 ? `<div class="warnnote"><strong>Pick at least one fixture.</strong> There is nothing to clean yet.</div>` : '')
-        + `<div class="note" style="margin-top:9px">For large public facilities, or if you think you need more than one fixer, choose your counts anyway. We will take it over a call and WhatsApp.</div>`
+        + `<div class="note" style="margin-top:9px">For large public facilities, or if you think you need more than one fixer, enter your count anyway. We will take it over a call and WhatsApp.</div>`
         ;
     }}
   ],
@@ -2203,7 +2199,7 @@ let pendingSvc = (() => {
 
 // One line under each service name on home.
 const SVC_BLURB = {
-  toilet_cleaning:'WCs, urinals, basins and mirrors', opening_closing:'Best suited for opening and closing',
+  toilet_cleaning:'Washroom cleaning, priced per fixture', opening_closing:'Best suited for opening and closing',
   service_time_cleaning:'Cleaning throughout operating hours', store_cleaning:'Floors, shelves and fixtures',
   kitchen_equipment_cleaning:'Floors, sinks, counters and splash walls', equipment_cleaning:'Fridges, ovens, fryers and more', equipment_deep_cleaning:'Specialist quote for deep cleaning', kst_dishwashing:'Dishes, vessels and trolleys',
   guest_assistance_server:'Seat, serve and look after guests', pos_support:'Counter help at busy hours',
