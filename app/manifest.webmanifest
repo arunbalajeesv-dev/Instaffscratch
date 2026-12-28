@@ -1,0 +1,19 @@
+{
+  "id": "/app/",
+  "name": "Shyft On",
+  "short_name": "Shyft On",
+  "description": "Trained local fixers for your business, booked by the shift.",
+  "lang": "en-IN",
+  "start_url": "/app/?source=app",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EEEEEE",
+  "theme_color": "#EEEEEE",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {"src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
