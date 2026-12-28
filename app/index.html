@@ -97,6 +97,25 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .screen.slideback{animation:slideback .2s ease-out}
 @media (prefers-reduced-motion:reduce){.screen.slidefwd,.screen.slideback{animation:none}.btn,.card,.chip,.tab{transition:none}}
 
+
+/* ---- tile-grid home (try it with ?ui=grid, back with ?ui=classic) ---- */
+.sgridh{margin:0;font-family:var(--display);font-size:19px;font-weight:800;letter-spacing:-.02em;text-align:center;padding:4px 0 0}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;flex:0 0 auto}
+.scard{position:relative;display:flex;flex-direction:column;text-align:left;background:var(--white);border:1px solid var(--card-border);border-radius:16px;overflow:hidden;padding:0;font:inherit;color:var(--text)}
+.scard .simg{aspect-ratio:1/1;width:100%;object-fit:cover;display:grid;place-items:center;background:#F0F3F7;color:var(--primary)}
+.scard .simg svg{width:34px;height:34px}
+.scard .sbody{padding:9px 9px 11px;display:flex;flex-direction:column;gap:5px;flex:1}
+.scard .sname{font-size:13px;font-weight:700;line-height:1.25;letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.scard .sprice{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.scard .sprice s{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:5px}
+.scard .sfrom{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+.scard .newtag{position:absolute;top:8px;left:8px;background:var(--primary);color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 7px;border-radius:7px}
+.biz.slim{height:auto;flex-direction:row;gap:7px;padding:9px 12px;white-space:nowrap}
+.bizscroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;flex:0 0 auto}
+.bizscroll::-webkit-scrollbar{display:none}
+.bizscroll .biz{flex:0 0 auto;height:auto;flex-direction:row;gap:7px;padding:10px 14px;font-size:13px}
+.bizscroll .biz svg{width:18px;height:18px}
+
 /* ---- tab bar ---- */
 .tabbar{flex:0 0 auto;background:var(--white);border-top:1px solid var(--card-border);
   display:flex;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
@@ -2353,6 +2372,31 @@ function homeHeader(active){
 }
 // The line under a service name on home: the admin's Home page tagline, else the built-in one.
 const blurbOf = id => txt(svcContent(id).tagline) || SVC_BLURB[id] || '';
+// "From" price on a tile: the price of the service's starting choice, with the launch offer taken off.
+const NEW_SERVICES = ['kitchen_prep'];
+// The smallest booking of each service, so "from" really is the lowest price.
+const TILE_START = {
+  toilet_cleaning:st => { Object.assign(st.qty, {wc_qty:1, urinal_qty:0, wash_basin_qty:0, mirror_qty:0, countertop_qty:0}); },
+  opening_closing:st => { st.pkg = 'pkg_small'; },
+  kitchen_equipment_cleaning:st => { st.size = 'small'; },
+  guest_assistance_server:st => { st.dur = 'dur_2'; }, pos_support:st => { st.dur = 'dur_2'; }, busser_table_support:st => { st.dur = 'dur_2'; }
+};
+function tilePrice(s){
+  try {
+    const stt = s.init(); if (TILE_START[s.id]) TILE_START[s.id](stt);
+    const rr = s.calc(stt), q = quoteFor(s, stt, rr);
+    return q && q.list ? q : null;
+  } catch(e){ return null; }
+}
+function tileHTML(s, f){
+  const img = safeImg(svcContent(s.id).tile_image), q = tilePrice(s);
+  return `<button class="scard" data-s="${s.id}" data-f="${f.id}">
+    ${img ? `<img class="simg" src="${img}" alt="" loading="lazy">` : `<span class="simg">${s.icon}</span>`}
+    ${NEW_SERVICES.includes(s.id) ? '<span class="newtag">NEW</span>' : ''}
+    <span class="sbody"><span class="sname">${esc(s.name)}</span>
+      ${q ? `<span class="sprice"><span class="sfrom">from</span>${inr(q.pay)}${q.pay < q.list ? `<s>${inr(q.list)}</s>` : ''}</span>` : `<span class="sprice"><span class="sfrom">price on</span>request</span>`}</span>
+  </button>`;
+}
 function rowHTML(s, f){
   const img = safeImg(svcContent(s.id).tile_image);
   return `<button class="svrow" data-s="${s.id}" data-f="${f.id}">
@@ -2360,6 +2404,13 @@ function rowHTML(s, f){
     <span class="svt"><b>${esc(s.name)}</b>${blurbOf(s.id) ? `<span>${esc(blurbOf(s.id))}</span>` : ''}</span>${ICO_CHEV}
   </button>`;
 }
+// The tile-grid home is a preview: ?ui=grid turns it on for this phone, ?ui=classic turns it off.
+let UI_GRID = false;
+try {
+  const u = new URLSearchParams(location.search).get('ui');
+  if (u === 'grid') localStorage.setItem('instaff.ui', 'grid'); else if (u === 'classic') localStorage.removeItem('instaff.ui');
+  UI_GRID = localStorage.getItem('instaff.ui') === 'grid';
+} catch(e){}
 function renderHome(){
   if (pendingSvc){
     const p = pendingSvc; pendingSvc = null;
@@ -2377,6 +2428,26 @@ function renderHome(){
   const hbImg = safeImg(svcContent('service_time_cleaning').tile_image);
   const live = f.services.filter(serviceLive).map(byId).filter(Boolean).sort((a, b) => demandRank(a.id) - demandRank(b.id));
   const groups = CAT_ORDER.map(cat => [cat, live.filter(s => s.cat === cat)]).filter(([, l]) => l.length);
+  if (UI_GRID){
+    $screen.innerHTML = `
+      <div class="payafter">${ICO_PAY}<span><b>Launch offer: ${INTRO_OFF*100}% off every booking</b>Pay only after the service is completed.</span></div>
+      <div class="bizscroll" role="tablist" aria-label="Type of business">
+        ${FACILITIES.map(x => `<button class="biz" role="tab" data-filter="${x.id}" aria-selected="${x.id === f.id}">${x.icon}<span>${x.name}</span></button>`).join('')}
+      </div>
+      <h1 class="sgridh">Services we offer</h1>
+      <div class="sgrid">${live.map(s => tileHTML(s, f)).join('')}</div>
+      ${f.more ? `<div class="svsoon">${esc(f.more)}</div>` : ''}`;
+    $screen.querySelectorAll('.biz').forEach(c => c.onclick = () => {
+      if (c.dataset.filter === homeFilter) return;
+      homeFilter = c.dataset.filter; track('facility_selected', {facility:homeFilter});
+      try { localStorage.setItem('instaff.facility', homeFilter); } catch(e){}
+      lastScreenKey = ''; render();
+    });
+    $screen.querySelectorAll('.scard').forEach(b => b.onclick = () => openService(byId(b.dataset.s), b.dataset.f));
+    bindWaLinks($screen);
+    tabs('home');
+    return;
+  }
   $screen.innerHTML = `
     <div class="hb2d">
       <div class="hbtext">
