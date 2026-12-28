@@ -99,7 +99,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 
 
 /* ---- tile-grid home (try it with ?ui=grid, back with ?ui=classic) ---- */
-.sgridh{margin:0;font-family:var(--display);font-size:19px;font-weight:800;letter-spacing:-.02em;text-align:center;padding:4px 0 0}
+.sgroup{display:flex;flex-direction:column;gap:12px;flex:0 0 auto}
+.sgridh{margin:0;font-family:var(--display);font-size:19px;font-weight:800;letter-spacing:-.02em;padding:4px 2px 0}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;flex:0 0 auto}
 .scard{position:relative;display:flex;flex-direction:column;text-align:left;background:var(--white);border:1px solid var(--card-border);border-radius:16px;overflow:hidden;padding:0;font:inherit;color:var(--text)}
 .scard .simg{aspect-ratio:1/1;width:100%;object-fit:cover;display:grid;place-items:center;background:#F0F3F7;color:var(--primary)}
@@ -2404,12 +2405,12 @@ function rowHTML(s, f){
     <span class="svt"><b>${esc(s.name)}</b>${blurbOf(s.id) ? `<span>${esc(blurbOf(s.id))}</span>` : ''}</span>${ICO_CHEV}
   </button>`;
 }
-// The tile-grid home is a preview: ?ui=grid turns it on for this phone, ?ui=classic turns it off.
-let UI_GRID = false;
+// The tile-grid home is the default. ?ui=classic switches this phone back to the old list, ?ui=grid back to the tiles.
+let UI_GRID = true;
 try {
   const u = new URLSearchParams(location.search).get('ui');
-  if (u === 'grid') localStorage.setItem('instaff.ui', 'grid'); else if (u === 'classic') localStorage.removeItem('instaff.ui');
-  UI_GRID = localStorage.getItem('instaff.ui') === 'grid';
+  if (u === 'classic') localStorage.setItem('instaff.ui', 'classic'); else if (u === 'grid') localStorage.removeItem('instaff.ui');
+  UI_GRID = localStorage.getItem('instaff.ui') !== 'classic';
 } catch(e){}
 function renderHome(){
   if (pendingSvc){
@@ -2434,8 +2435,8 @@ function renderHome(){
       <div class="bizscroll" role="tablist" aria-label="Type of business">
         ${FACILITIES.map(x => `<button class="biz" role="tab" data-filter="${x.id}" aria-selected="${x.id === f.id}">${x.icon}<span>${x.name}</span></button>`).join('')}
       </div>
-      <h1 class="sgridh">Services we offer</h1>
-      <div class="sgrid">${live.map(s => tileHTML(s, f)).join('')}</div>
+      ${groups.map(([cat, l]) => `<section class="sgroup" aria-label="${esc(cat)}"><h2 class="sgridh">${esc(cat)}</h2>
+        <div class="sgrid">${l.map(s => tileHTML(s, f)).join('')}</div></section>`).join('')}
       ${f.more ? `<div class="svsoon">${esc(f.more)}</div>` : ''}`;
     $screen.querySelectorAll('.biz').forEach(c => c.onclick = () => {
       if (c.dataset.filter === homeFilter) return;
