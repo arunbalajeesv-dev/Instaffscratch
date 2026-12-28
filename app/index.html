@@ -79,6 +79,24 @@ button{font-family:inherit;cursor:pointer}
 .btn.ghost{background:none;color:var(--muted);min-height:36px;font-size:13.5px}
 .btn.alt{background:var(--white);color:var(--ptext);border:1.5px solid var(--tint-border)}
 
+
+/* ---- app feel: touch behaviour, press feedback, screen transitions (28 Dec) ---- */
+html,body{overscroll-behavior-y:none}
+*{touch-action:manipulation}
+button,.card,.chip,.row,.tab,.topbar,.bottombar,.tabbar,.bar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+.btn,.card,.chip,.tab,.pbtn,.slot,.day,.iconbtn,.seg button,.stepper button,.acceptrow{transition:transform .09s ease,background-color .15s,border-color .15s,box-shadow .15s}
+.btn:active:not(:disabled),.card:active,.chip:active,.pbtn:active,.slot:active,.day:active:not(:disabled),.acceptrow:active{transform:scale(.975)}
+.tab:active,.iconbtn:active,.stepper button:active:not(:disabled),.seg button:active{transform:scale(.92)}
+.iconbtn{width:44px;height:44px;margin-left:-10px}
+#app .stepper button{width:44px;height:44px;border-radius:13px}
+#app .stepper{gap:2px}
+@keyframes slidefwd{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes slideback{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.screen.slidefwd{animation:slidefwd .2s ease-out}
+.screen.slideback{animation:slideback .2s ease-out}
+@media (prefers-reduced-motion:reduce){.screen.slidefwd,.screen.slideback{animation:none}.btn,.card,.chip,.tab{transition:none}}
+
 /* ---- tab bar ---- */
 .tabbar{flex:0 0 auto;background:var(--white);border-top:1px solid var(--card-border);
   display:flex;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
@@ -1989,6 +2007,28 @@ let verifiedPhone = '';
 try { verifiedPhone = localStorage.getItem('instaff.verified') || ''; } catch(e){}
 // location | home | bookings | service | form | review | slot | done | care
 let view = 'home';   // home | bookings | service | form | review | slot | details | done | care
+
+// Android back button: inside a booking it goes back one step instead of leaving the app. One history entry stands guard
+// while a booking screen is open; leaving the booking takes it away again.
+const GUARD_VIEWS = ['service', 'form', 'review', 'slot', 'details', 'care', 'location', 'done'];
+let backGuard = false, ignorePop = false;
+function syncBackGuard(){
+  const inFlow = GUARD_VIEWS.includes(view);
+  if (inFlow && !backGuard){ try { history.pushState({shyft:1}, ''); backGuard = true; } catch(e){} }
+  else if (!inFlow && backGuard){ backGuard = false; ignorePop = true; try { history.back(); } catch(e){ ignorePop = false; } }
+}
+window.addEventListener('popstate', () => {
+  if (ignorePop){ ignorePop = false; return; }
+  if (!backGuard) return;                       // not ours: the page is leaving normally
+  backGuard = false;
+  if (document.getElementById('tsheet')){ closeTerms(); syncBackGuard(); return; }   // back closes the terms sheet first
+  goBack();
+});
+// A short buzz on taps (Android phones; ignored elsewhere).
+function buzz(ms){ try { if (navigator.vibrate) navigator.vibrate(ms); } catch(e){} }
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('.btn:not(:disabled),.card,.chip,.tab,.pbtn,.slot,.seg button,.day:not(:disabled),.stepper button:not(:disabled)')) buzz(8);
+}, {passive:true});
 let svc = null;             // active service definition
 let st = {};                // active service answers
 let stepIx = 0;             // 0-based index into svc.steps
@@ -2128,6 +2168,7 @@ function placeFab(){
 let lastScreenKey = '';
 let lastTrackedKey = '';
 let lastView = '';
+let navDir = 'fwd';   // 'back' while going back, so the new screen slides in from the left
 function render(){
   const k = [view, svc ? svc.id : '', stepIx, leadMode].join('|');
   $screen.parentElement.dataset.view = view;   // lets the stylesheet pick a column width per screen
@@ -2142,6 +2183,12 @@ function render(){
     if (view === 'home' && FLOW_VIEWS.includes(was)) setTimeout(() => maybeExit('back_to_home'), 400);
   }
   $screen.scrollTop = top;
+  if (k !== lastScreenKey && lastScreenKey !== ''){   // a new screen slides in; a redraw of the same screen does not
+    $screen.classList.remove('slidefwd', 'slideback'); void $screen.offsetWidth;
+    $screen.classList.add(navDir === 'back' ? 'slideback' : 'slidefwd');
+  }
+  navDir = 'fwd';
+  syncBackGuard();
   lastScreenKey = k;
   // Screen events fire once per screen, not on every redraw of the same screen.
   if (k !== lastTrackedKey){ lastTrackedKey = k; trackScreen(); }
@@ -3120,6 +3167,7 @@ function renderDetails(r){
 
 /* ---------- confirmation ---------- */
 function renderDone(){
+  buzz([25, 50, 25]);   // booking sent
   const b = bookings[0];
   const care = b.status === 'care';
   if (!SERVICE_AVAILABLE && !DEMO) return renderNotAvailable(b, care);
@@ -3336,6 +3384,7 @@ function refreshFooter(){
 
 /* ---------- back ---------- */
 function goBack(){
+  navDir = 'back';
   if (view === 'location'){
     if (locPrev){ Object.assign(lead, {area:locPrev.area, address:locPrev.address, lat:locPrev.lat, lng:locPrev.lng, pinSrc:locPrev.pinSrc}); view = locPrev.from; locPrev = null; }
     else view = 'home';
