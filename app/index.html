@@ -2397,7 +2397,7 @@ function tileHTML(s, f){
     ${NEW_SERVICES.includes(s.id) ? '<span class="newtag">NEW</span>' : ''}
     <span class="sbody"><span class="sname">${esc(s.name)}</span>
       ${blurbOf(s.id) ? `<span class="stag">${esc(blurbOf(s.id))}</span>` : ''}
-      ${q ? `<span class="sprice"><span class="sfrom">from</span>${inr(q.pay)}${q.pay < q.list ? `<s>${inr(q.list)}</s>` : ''}</span>` : `<span class="sprice"><span class="sfrom">price on</span>request</span>`}</span>
+      ${q ? `<span class="sprice"><span class="sfrom">Starting from</span>${inr(q.pay)}${q.pay < q.list ? `<s>${inr(q.list)}</s>` : ''}</span>` : `<span class="sprice"><span class="sfrom">price on</span>request</span>`}</span>
   </button>`;
 }
 function rowHTML(s, f){
