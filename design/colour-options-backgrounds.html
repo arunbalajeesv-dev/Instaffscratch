@@ -1,0 +1,177 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shyft On colour options, background options</title>
+<style>
+body{margin:0;background:#cfd5de;color:#14213a;font:15px/1.5 Inter,system-ui,sans-serif;padding:28px 20px 60px}
+h1{font:800 28px 'Plus Jakarta Sans',Inter,sans-serif;margin:0 0 4px}
+.intro{max-width:1180px;margin:0 auto 24px;color:#3b4660}
+.pal{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.pal span{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}.pal i{width:22px;height:22px;border-radius:6px;border:1px solid #0002}
+.opt{max-width:1180px;margin:0 auto 28px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:22px;padding:22px;overflow:hidden}
+.oh{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.oh h2{margin:0;font:800 22px 'Plus Jakarta Sans',Inter,sans-serif}.oh p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.sw{display:flex;gap:6px}.sw i{width:30px;height:30px;border-radius:9px;border:1px solid #0002}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:1fr}}
+.site{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px}
+.nav{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--muted);margin-bottom:22px}.nav u{margin-left:auto}
+.brand{display:flex;align-items:center;gap:7px;font:800 15px 'Plus Jakarta Sans',Inter,sans-serif;color:var(--fg)}
+.brand i{width:9px;height:9px;border-radius:2px;background:var(--primary);transform:rotate(45deg)}
+u{text-decoration:none;background:var(--primary);color:var(--ink);font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:9px;display:inline-block}
+s{text-decoration:none;border:1px solid var(--line);color:var(--fg);font-weight:600;font-size:12.5px;padding:8px 14px;border-radius:9px;display:inline-block;background:var(--surface)}
+.eye{color:var(--link);font-weight:700;letter-spacing:.12em;font-size:10.5px}
+.site h3{font:800 32px/1.05 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:-.03em;margin:8px 0 10px}.site h3 em{font-style:normal;color:var(--link)}
+.lead{color:var(--muted);margin:0 0 14px;font-size:14px}.btns{display:flex;gap:8px;margin-bottom:18px}
+.board{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:11.5px}
+.board span{padding:9px 8px;border-radius:7px;background:var(--surface);border:1px solid var(--line)}
+.board .gap{border:1.5px dashed var(--warn);color:var(--warn);background:transparent}
+.phone{background:var(--bg);border:7px solid #1b2231;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;height:560px}
+.ph-top{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 14px 10px}
+.ph-body{flex:1;padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.ph-body small{color:var(--muted);font-weight:700;font-size:11px}
+.ph-body h4{margin:0;font:800 21px/1.1 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:-.025em}
+.ban{background:var(--ban);color:var(--banfg);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:5px;border:1px solid var(--line)}
+.ban b{font:800 14px 'Plus Jakarta Sans',Inter,sans-serif}.ban span{font-size:11px;color:var(--banmut)}
+.ban div{display:flex;gap:5px}.ban em{font-style:normal;font-size:10px;font-weight:700;background:var(--tagbg);color:var(--tagfg);padding:3px 8px;border-radius:99px}
+.chips{display:flex;gap:6px}.chips u,.chips s{padding:5px 11px;border-radius:99px;font-size:11px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.t{aspect-ratio:1;border-radius:14px;background:var(--tilebg);border:1px solid var(--line);color:var(--tileic);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.t span{font-size:10px;color:var(--fg);font-weight:600}
+.ph-bar{background:var(--surface);border-top:1px solid var(--line);padding:10px 14px}.ph-bar u{display:block;text-align:center;padding:12px;border-radius:12px;font-size:13.5px}
+.ct{margin-top:14px;color:var(--muted);font-size:12.5px}.ct span{opacity:.85}
+</style></head><body>
+<div class="intro"><h1>Shyft On colour options, background options</h1>
+<p>The design you chose: white cards, blue buttons, a banner fading from blue to cyan, and yellow tags. Only the page background changes between these six. Tell me the one you like, or a mix.</p>
+<div class="pal"><span><i style="background:#2373F4"></i>#2373F4</span><span><i style="background:#578EF5"></i>#578EF5</span><span><i style="background:#65D0F4"></i>#65D0F4</span><span><i style="background:#F2F7A0"></i>#F2F7A0</span><span><i style="background:#EEEEEE"></i>#EEEEEE</span></div></div>
+
+<section class="opt" style="--bg:#E1F6FD;--surface:#FFFFFF;--line:#C9E3F0;--primary:#2373F4;--ink:#FFFFFF;--link:#2373F4;--tint:#E6EFFE;--ban:linear-gradient(120deg,#2373F4 0%,#578EF5 55%,#65D0F4 100%);--banfg:#FFFFFF;--banmut:#EAF1FE;--tilebg:#FFFFFF;--tileic:#2373F4;--tagbg:#F2F7A0;--tagfg:#0E1B33;--muted:#586277;--fg:#0E1B33;--warn:#C8432B">
+ <header class="oh"><div><h2>Sky Tint</h2><p>Very pale tint of your cyan. Fresh and clean (the one you picked).</p></div><div class="sw"><i style="background:#E1F6FD"></i><i style="background:#FFFFFF"></i><i style="background:#2373F4"></i><i style="background:#578EF5"></i><i style="background:#65D0F4"></i><i style="background:#F2F7A0"></i></div></header>
+ <div class="stage">
+  <div class="site">
+   <div class="nav"><b class="brand"><i></i>Shyft On</b><span>Services</span><span>How it works</span><u>Book a service</u></div>
+   <small class="eye">FLEXIBLE STAFF FOR BUSINESSES</small>
+   <h3>Short-staffed today? <em>Book</em> cover in minutes.</h3>
+   <p class="lead">Trained local Fixers by the shift.</p>
+   <div class="btns"><u>Book a Shyft</u><s>What is a Fixer?</s></div>
+   <div class="board"><span>Morning</span><span class="gap">Open · week off</span><span>Evening</span></div>
+  </div>
+  <div class="phone">
+   <div class="ph-top"><b class="brand"><i></i>Shyft On</b></div>
+   <div class="ph-body"><small>Good morning</small><h4>What do you need today?</h4>
+    <div class="ban"><b>Trained staff for your business</b><span>Cleaning, front of house and operations.</span><div><em>By the hour</em><em>By the job</em></div></div>
+    <div class="chips"><u>All</u><s>Restaurants</s><s>Retail</s></div>
+    <div class="tiles"><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v3M5 12h14M7 21h10l1-9H6z"/></svg><span>Cleaning</span></div><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Opening</span></div><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/></svg><span>Server</span></div></div></div>
+   <div class="ph-bar"><u>Continue</u></div>
+  </div>
+ </div>
+ <footer class="ct">Small grey text on this background 5.5:1 · dark text 15.4:1 · button text 4.3:1 <span>(4.5 or more is comfortable for small text)</span></footer>
+</section>
+<section class="opt" style="--bg:#EEEEEE;--surface:#FFFFFF;--line:#D9DEE6;--primary:#2373F4;--ink:#FFFFFF;--link:#2373F4;--tint:#E6EFFE;--ban:linear-gradient(120deg,#2373F4 0%,#578EF5 55%,#65D0F4 100%);--banfg:#FFFFFF;--banmut:#EAF1FE;--tilebg:#FFFFFF;--tileic:#2373F4;--tagbg:#F2F7A0;--tagfg:#0E1B33;--muted:#586277;--fg:#0E1B33;--warn:#C8432B">
+ <header class="oh"><div><h2>Cloud Grey</h2><p>Your #EEEEEE. Neutral, lets the blue banner and buttons stand out most.</p></div><div class="sw"><i style="background:#EEEEEE"></i><i style="background:#FFFFFF"></i><i style="background:#2373F4"></i><i style="background:#578EF5"></i><i style="background:#65D0F4"></i><i style="background:#F2F7A0"></i></div></header>
+ <div class="stage">
+  <div class="site">
+   <div class="nav"><b class="brand"><i></i>Shyft On</b><span>Services</span><span>How it works</span><u>Book a service</u></div>
+   <small class="eye">FLEXIBLE STAFF FOR BUSINESSES</small>
+   <h3>Short-staffed today? <em>Book</em> cover in minutes.</h3>
+   <p class="lead">Trained local Fixers by the shift.</p>
+   <div class="btns"><u>Book a Shyft</u><s>What is a Fixer?</s></div>
+   <div class="board"><span>Morning</span><span class="gap">Open · week off</span><span>Evening</span></div>
+  </div>
+  <div class="phone">
+   <div class="ph-top"><b class="brand"><i></i>Shyft On</b></div>
+   <div class="ph-body"><small>Good morning</small><h4>What do you need today?</h4>
+    <div class="ban"><b>Trained staff for your business</b><span>Cleaning, front of house and operations.</span><div><em>By the hour</em><em>By the job</em></div></div>
+    <div class="chips"><u>All</u><s>Restaurants</s><s>Retail</s></div>
+    <div class="tiles"><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v3M5 12h14M7 21h10l1-9H6z"/></svg><span>Cleaning</span></div><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Opening</span></div><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/></svg><span>Server</span></div></div></div>
+   <div class="ph-bar"><u>Continue</u></div>
+  </div>
+ </div>
+ <footer class="ct">Small grey text on this background 5.3:1 · dark text 14.8:1 · button text 4.3:1 <span>(4.5 or more is comfortable for small text)</span></footer>
+</section>
+<section class="opt" style="--bg:#F2EFE7;--surface:#FFFFFF;--line:#E0DCCF;--primary:#2373F4;--ink:#FFFFFF;--link:#2373F4;--tint:#E6EFFE;--ban:linear-gradient(120deg,#2373F4 0%,#578EF5 55%,#65D0F4 100%);--banfg:#FFFFFF;--banmut:#EAF1FE;--tilebg:#FFFFFF;--tileic:#2373F4;--tagbg:#F2F7A0;--tagfg:#0E1B33;--muted:#586277;--fg:#0E1B33;--warn:#C8432B">
+ <header class="oh"><div><h2>Warm Paper</h2><p>Warm off-white from your other palette. Soft and friendly.</p></div><div class="sw"><i style="background:#F2EFE7"></i><i style="background:#FFFFFF"></i><i style="background:#2373F4"></i><i style="background:#578EF5"></i><i style="background:#65D0F4"></i><i style="background:#F2F7A0"></i></div></header>
+ <div class="stage">
+  <div class="site">
+   <div class="nav"><b class="brand"><i></i>Shyft On</b><span>Services</span><span>How it works</span><u>Book a service</u></div>
+   <small class="eye">FLEXIBLE STAFF FOR BUSINESSES</small>
+   <h3>Short-staffed today? <em>Book</em> cover in minutes.</h3>
+   <p class="lead">Trained local Fixers by the shift.</p>
+   <div class="btns"><u>Book a Shyft</u><s>What is a Fixer?</s></div>
+   <div class="board"><span>Morning</span><span class="gap">Open · week off</span><span>Evening</span></div>
+  </div>
+  <div class="phone">
+   <div class="ph-top"><b class="brand"><i></i>Shyft On</b></div>
+   <div class="ph-body"><small>Good morning</small><h4>What do you need today?</h4>
+    <div class="ban"><b>Trained staff for your business</b><span>Cleaning, front of house and operations.</span><div><em>By the hour</em><em>By the job</em></div></div>
+    <div class="chips"><u>All</u><s>Restaurants</s><s>Retail</s></div>
+    <div class="tiles"><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v3M5 12h14M7 21h10l1-9H6z"/></svg><span>Cleaning</span></div><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Opening</span></div><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/></svg><span>Server</span></div></div></div>
+   <div class="ph-bar"><u>Continue</u></div>
+  </div>
+ </div>
+ <footer class="ct">Small grey text on this background 5.3:1 · dark text 14.9:1 · button text 4.3:1 <span>(4.5 or more is comfortable for small text)</span></footer>
+</section>
+<section class="opt" style="--bg:#C8DFDB;--surface:#FFFFFF;--line:#A9CBC6;--primary:#2373F4;--ink:#FFFFFF;--link:#2373F4;--tint:#E6EFFE;--ban:linear-gradient(120deg,#2373F4 0%,#578EF5 55%,#65D0F4 100%);--banfg:#FFFFFF;--banmut:#EAF1FE;--tilebg:#FFFFFF;--tileic:#2373F4;--tagbg:#F2F7A0;--tagfg:#0E1B33;--muted:#3B4A5A;--fg:#0E1B33;--warn:#C8432B">
+ <header class="oh"><div><h2>Mint</h2><p>Your mint. Calm and natural, a little greener.</p></div><div class="sw"><i style="background:#C8DFDB"></i><i style="background:#FFFFFF"></i><i style="background:#2373F4"></i><i style="background:#578EF5"></i><i style="background:#65D0F4"></i><i style="background:#F2F7A0"></i></div></header>
+ <div class="stage">
+  <div class="site">
+   <div class="nav"><b class="brand"><i></i>Shyft On</b><span>Services</span><span>How it works</span><u>Book a service</u></div>
+   <small class="eye">FLEXIBLE STAFF FOR BUSINESSES</small>
+   <h3>Short-staffed today? <em>Book</em> cover in minutes.</h3>
+   <p class="lead">Trained local Fixers by the shift.</p>
+   <div class="btns"><u>Book a Shyft</u><s>What is a Fixer?</s></div>
+   <div class="board"><span>Morning</span><span class="gap">Open · week off</span><span>Evening</span></div>
+  </div>
+  <div class="phone">
+   <div class="ph-top"><b class="brand"><i></i>Shyft On</b></div>
+   <div class="ph-body"><small>Good morning</small><h4>What do you need today?</h4>
+    <div class="ban"><b>Trained staff for your business</b><span>Cleaning, front of house and operations.</span><div><em>By the hour</em><em>By the job</em></div></div>
+    <div class="chips"><u>All</u><s>Restaurants</s><s>Retail</s></div>
+    <div class="tiles"><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v3M5 12h14M7 21h10l1-9H6z"/></svg><span>Cleaning</span></div><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Opening</span></div><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/></svg><span>Server</span></div></div></div>
+   <div class="ph-bar"><u>Continue</u></div>
+  </div>
+ </div>
+ <footer class="ct">Small grey text on this background 6.5:1 · dark text 12.3:1 · button text 4.3:1 <span>(4.5 or more is comfortable for small text)</span></footer>
+</section>
+<section class="opt" style="--bg:#66A3BF;--surface:#FFFFFF;--line:#0E1B3325;--primary:#2373F4;--ink:#FFFFFF;--link:#2373F4;--tint:#E6EFFE;--ban:linear-gradient(120deg,#2373F4 0%,#578EF5 55%,#65D0F4 100%);--banfg:#FFFFFF;--banmut:#EAF1FE;--tilebg:#FFFFFF;--tileic:#2373F4;--tagbg:#F2F7A0;--tagfg:#0E1B33;--muted:#0E1B33;--fg:#0E1B33;--warn:#C8432B">
+ <header class="oh"><div><h2>Steel Blue</h2><p>Your steel blue. The deepest background; white cards pop strongly.</p></div><div class="sw"><i style="background:#66A3BF"></i><i style="background:#FFFFFF"></i><i style="background:#2373F4"></i><i style="background:#578EF5"></i><i style="background:#65D0F4"></i><i style="background:#F2F7A0"></i></div></header>
+ <div class="stage">
+  <div class="site">
+   <div class="nav"><b class="brand"><i></i>Shyft On</b><span>Services</span><span>How it works</span><u>Book a service</u></div>
+   <small class="eye">FLEXIBLE STAFF FOR BUSINESSES</small>
+   <h3>Short-staffed today? <em>Book</em> cover in minutes.</h3>
+   <p class="lead">Trained local Fixers by the shift.</p>
+   <div class="btns"><u>Book a Shyft</u><s>What is a Fixer?</s></div>
+   <div class="board"><span>Morning</span><span class="gap">Open · week off</span><span>Evening</span></div>
+  </div>
+  <div class="phone">
+   <div class="ph-top"><b class="brand"><i></i>Shyft On</b></div>
+   <div class="ph-body"><small>Good morning</small><h4>What do you need today?</h4>
+    <div class="ban"><b>Trained staff for your business</b><span>Cleaning, front of house and operations.</span><div><em>By the hour</em><em>By the job</em></div></div>
+    <div class="chips"><u>All</u><s>Restaurants</s><s>Retail</s></div>
+    <div class="tiles"><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v3M5 12h14M7 21h10l1-9H6z"/></svg><span>Cleaning</span></div><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Opening</span></div><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/></svg><span>Server</span></div></div></div>
+   <div class="ph-bar"><u>Continue</u></div>
+  </div>
+ </div>
+ <footer class="ct">Small grey text on this background 6.2:1 · dark text 6.2:1 · button text 4.3:1 <span>(4.5 or more is comfortable for small text)</span></footer>
+</section>
+<section class="opt" style="--bg:#FAFCD5;--surface:#FFFFFF;--line:#E6EAA8;--primary:#2373F4;--ink:#FFFFFF;--link:#2373F4;--tint:#E6EFFE;--ban:linear-gradient(120deg,#2373F4 0%,#578EF5 55%,#65D0F4 100%);--banfg:#FFFFFF;--banmut:#EAF1FE;--tilebg:#FFFFFF;--tileic:#2373F4;--tagbg:#F2F7A0;--tagfg:#0E1B33;--muted:#586277;--fg:#0E1B33;--warn:#C8432B">
+ <header class="oh"><div><h2>Butter</h2><p>A pale tint of your yellow. Sunny and light, a distinctive look.</p></div><div class="sw"><i style="background:#FAFCD5"></i><i style="background:#FFFFFF"></i><i style="background:#2373F4"></i><i style="background:#578EF5"></i><i style="background:#65D0F4"></i><i style="background:#F2F7A0"></i></div></header>
+ <div class="stage">
+  <div class="site">
+   <div class="nav"><b class="brand"><i></i>Shyft On</b><span>Services</span><span>How it works</span><u>Book a service</u></div>
+   <small class="eye">FLEXIBLE STAFF FOR BUSINESSES</small>
+   <h3>Short-staffed today? <em>Book</em> cover in minutes.</h3>
+   <p class="lead">Trained local Fixers by the shift.</p>
+   <div class="btns"><u>Book a Shyft</u><s>What is a Fixer?</s></div>
+   <div class="board"><span>Morning</span><span class="gap">Open · week off</span><span>Evening</span></div>
+  </div>
+  <div class="phone">
+   <div class="ph-top"><b class="brand"><i></i>Shyft On</b></div>
+   <div class="ph-body"><small>Good morning</small><h4>What do you need today?</h4>
+    <div class="ban"><b>Trained staff for your business</b><span>Cleaning, front of house and operations.</span><div><em>By the hour</em><em>By the job</em></div></div>
+    <div class="chips"><u>All</u><s>Restaurants</s><s>Retail</s></div>
+    <div class="tiles"><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v3M5 12h14M7 21h10l1-9H6z"/></svg><span>Cleaning</span></div><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Opening</span></div><div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/></svg><span>Server</span></div></div></div>
+   <div class="ph-bar"><u>Continue</u></div>
+  </div>
+ </div>
+ <footer class="ct">Small grey text on this background 5.8:1 · dark text 16.3:1 · button text 4.3:1 <span>(4.5 or more is comfortable for small text)</span></footer>
+</section>
+</body></html>
