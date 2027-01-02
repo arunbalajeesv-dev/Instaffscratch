@@ -316,5 +316,13 @@ console.log('\n--- Prices set in the admin Prices tab sit on top of the built-in
   check('Removing the admin prices restores the built-in ones', price('toilet_cleaning', st => { Object.assign(st.qty, { wc_qty: 1, wash_basin_qty: 0, mirror_qty: 0 }); }), 129);
 }
 
+// Service area: only Chennai district pincodes can be booked.
+{
+  const { w } = loadApp(true);
+  const ok = (pincode, address) => { Object.assign(w.eval('lead'), {pincode, address: address || ''}); return w.eval('pinOk()'); };
+  check('Chennai pincodes are accepted (Mylapore, Ambattur, Sholinganallur)', ['600004', '600053', '600119'].every(p => ok(p)), true);
+  check('Outside pincodes are refused (Tambaram, Avadi, Bengaluru, blank)', ['600045', '600054', '560034', ''].some(p => ok(p)), false);
+  check('A saved address outside the area is refused even with a Chennai pincode', ok('600040', '1 MG Road, Bengaluru 560034, India'), false);
+}
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');
 process.exit(failed ? 1 : 0);
