@@ -2357,6 +2357,8 @@ const SVC_BLURB = {
   loading_unloading:'Unload deliveries, load dispatch'
 };
 const CAT_ORDER = ['Cleaning', 'Front of house', 'Operations'];
+// Business types that show the home sections in a different order.
+const CAT_ORDER_FOR = {retail:['Operations', 'Front of house', 'Cleaning'], warehouse:['Operations', 'Cleaning', 'Front of house']};
 // Services are listed by demand, most explored first (from the Nov-Dec test reports). New services with no data yet follow their neighbours.
 const DEMAND_ORDER = ['kst_dishwashing','opening_closing','guest_assistance_server','service_time_cleaning','toilet_cleaning','pos_support','kitchen_equipment_cleaning','kitchen_prep',
   'equipment_cleaning','equipment_deep_cleaning','store_cleaning','stock_counting','packing_tagging_scanning',
@@ -2435,7 +2437,7 @@ function renderHome(){
   if (!hbTags.length) hbTags.push('Instant booking', 'Trained fixers');
   const hbImg = safeImg(svcContent('service_time_cleaning').tile_image);
   const live = f.services.filter(serviceLive).map(byId).filter(Boolean).sort((a, b) => demandRank(a.id) - demandRank(b.id));
-  const groups = CAT_ORDER.map(cat => [cat, live.filter(s => s.cat === cat)]).filter(([, l]) => l.length);
+  const groups = (CAT_ORDER_FOR[f.id] || CAT_ORDER).map(cat => [cat, live.filter(s => s.cat === cat)]).filter(([, l]) => l.length);
   if (UI_GRID){
     $screen.innerHTML = `
       <div class="payafter">${ICO_PAY}<span><b>Launch offer: ${INTRO_OFF*100}% off every booking</b>Pay only after the service is completed.</span></div>
