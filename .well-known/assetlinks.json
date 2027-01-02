@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.shyfton.app",
+      "sha256_cert_fingerprints": [
+        "AD:34:0E:B5:FD:D0:62:0E:3B:CD:3D:6C:26:CE:F8:F3:2D:5E:51:DD:F9:9D:7E:B3:CA:61:85:F1:CE:AD:E4:E3"
+      ]
+    }
+  }
+]
